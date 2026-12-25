@@ -1,6 +1,7 @@
 # Tiến độ — scan-vb
 
-## Hiện trạng: v1.1 (25/12/2026) — đã đưa lên GitHub quyethsr-eng/SCAN_VB; v1.1 thêm nút Gửi Zalo (Web Share kèm file)
+## Hiện trạng: v2.0 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+v1.1: nút Gửi Zalo (Web Share kèm file). v2.0: Kho tập tin (lưu bản scan, ảnh nhỏ, ngày giờ, số trang), tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu/xóa, sao lưu-khôi phục .zip, thanh dưới có nút chụp lớn. Thư mục: để bản sau. OCR/Word: để sau.
 Đã làm: chụp/chọn ảnh (nhiều ảnh), tự dò viền + kéo 4 góc, nắn phẳng phối cảnh, xoay, sắp thứ tự (◀ ▶), xóa,
 Màu/Xám/Đen trắng, làm phẳng nền + cân sáng giữ màu dấu đỏ/chữ ký xanh, gộp PDF (tự ghi PDF, không thư viện),
 3 mức chất lượng, gợi ý tên file (Loại_SốKýHiệu_Ngày) sửa được, Lưu/Chia sẻ (iOS: Lưu vào Tệp), offline (service worker),
