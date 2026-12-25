@@ -59,3 +59,7 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 
 ## v2.9.1 (25/12/2026) — sửa lỗi camera trong app không mở được trên iPhone
 - Người dùng báo "Không mở được camera trực tiếp" (ảnh chụp màn hình, 2.9). Chưa biết tên lỗi gốc vì bản cũ nuốt lỗi. Bản này: thử lần lượt 4 mức yêu cầu camera, chờ hình tối đa 4 giây, báo đúng tên lỗi và cách khắc phục (quyền camera, mở bằng Safari, camera đang bị app khác dùng), không tự bật camera máy khi lỗi. Đã thử bằng giả lập từng loại lỗi trên Chrome, chưa thử iPhone thật.
+
+## v2.10 (25/12/2026) — Nén để gửi
+- Kho > Thêm… > "Nén để gửi" (và nút "Nén để gửi" ở màn hình sau khi tạo PDF): 3 mức Gọn (cạnh dài 2000 px ~170 dpi), Nhỏ (1500 px ~130 dpi), Nhỏ nhất (1100 px ~95 dpi); hiện dung lượng mới rồi Gửi Zalo / Chia sẻ / Mở xem / Lưu thành file mới. File gốc không đổi. Trang Đen trắng và trang vốn đã nhỏ giữ nguyên.
+- Đo trên file giả 3 trang (mức Nét 250 dpi, 2,5 MB): Gọn 1,0 MB (-60%), Nhỏ 563 KB (-78%), Nhỏ nhất 308 KB (-88%). Chữ ở mức Nhỏ vẫn đọc rõ khi xem 100 dpi.
