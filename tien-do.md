@@ -28,3 +28,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - [ ] Chốt cách đặt tên file hồ sơ [CẦN BỔ SUNG: mẫu tên file / sổ lưu trữ]
 - [ ] Đồng ý đẩy lên GitHub Pages (repo công khai scan-vb)
 - [ ] Kiểm thử đầy đủ (pm-kiem-thu-html) trên ảnh thật
+
+## v2.5 (25/12/2026) — chụp hàng loạt + bố cục gọn
+- Camera "Quét hàng loạt" kiểu CamScanner: khung dò viền trực tiếp tô màu, nút chụp lớn giữa, nút Hoàn tác (xóa trang vừa chụp), nút Xong, ảnh thu nhỏ trang vừa chụp có số trang + nút "Sửa đổi" (mở trình sửa phủ lên camera, đóng lại về camera). Tự chụp bật mặc định. Mỗi lần chụp lấy 3 khung liên tiếp, giữ khung nét nhất.
+- Nút máy ảnh giữa thanh dưới theo cài đặt "Quét hàng loạt" (mặc định) hoặc "Camera máy" (Menu > Cài đặt).
+- Bố cục mới: Trang chủ (ô tìm kiếm, lưới 8 công cụ tròn, "Gần đây" 5 file, chạm một file để mở Gửi Zalo/Xem/Thêm), thanh dưới 5 mục (Trang chủ, Tập tin, máy ảnh, Đang làm, Cài đặt). Chữ/nút toàn app nhỏ hơn (nút 38-42px, chữ 13-15px).
+- Chưa thử trên iPhone thật: độ phân giải camera trực tiếp của Safari (khung báo kích thước ngay trên màn hình camera).
