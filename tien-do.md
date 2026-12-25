@@ -71,3 +71,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 ## v2.12 (25/12/2026) — Thanh trượt độ rõ chữ + Hồ sơ
 - Trình sửa trang, tab màu: thanh trượt "Độ rõ chữ" 0–2 (bước 0,1) thay 3 nút; nút "Giữ để so với ảnh gốc" hiện ảnh chưa xử lý khi giữ.
 - Thẻ Hồ sơ: trường `ho` trên file; nút Hồ sơ ở thanh chọn để gắn/bỏ; lọc Kho theo hồ sơ; Chọn tất cả rồi Gửi Zalo/Chia sẻ/Ghép cả hồ sơ. Sao lưu/khôi phục giữ hồ sơ.
+
+## v2.13 (25/12/2026) — Đọc chữ tự động (OCR)
+- Hộp "Tạo PDF": nút "Đọc chữ trang đầu để gợi ý (OCR)" điền Loại, Số ký hiệu, Ngày và tên file; có mục xem chữ máy đọc để đối chiếu. Chạy trên máy, thư viện tesseract.js nhúng ở thư mục ocr/ (xem ocr/NGUON.md), tiếng Việt, không gọi mạng ngoài.
+- Dữ liệu OCR (~9 MB) chỉ tải khi bấm lần đầu, lưu cache riêng scanvb-ocr nên không tải lại khi đổi phiên bản.
+- Đã thử trên văn bản giả tự tạo (Quyết định, Công văn): đúng loại, số, ngày. Chưa thử ảnh thật/iPhone.

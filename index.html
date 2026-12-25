@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
+  Nhật ký: 2.13 - Đọc chữ tự động (OCR tiếng Việt, chạy trên máy) gợi ý loại, số ký hiệu, ngày, tên file.
+   2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
    2.11 - Thùng rác: file xóa khỏi Kho nằm trong Thùng rác 30 ngày, khôi phục hoặc xóa hẳn được; nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu. 2.10 - Nén để gửi: nén file PDF trong Kho xuống 3 mức (Gọn / Nhỏ / Nhỏ nhất), xem dung lượng mới rồi Gửi Zalo, Chia sẻ hoặc lưu thành file mới; file gốc giữ nguyên. 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
 -->
 <style>
@@ -351,7 +352,8 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <h3>Tạo file PDF</h3>
   <div id="exForm">
     <label class="f">Loại văn bản
-      <select id="fLoai"><option>Quyết định</option><option>Tờ trình</option><option>Công văn</option><option>Kế hoạch</option><option>Báo cáo</option><option>Thông báo</option><option>Biên bản</option><option>Giấy mời</option><option value="">(Khác / không ghi)</option></select></label>
+      <select id="fLoai"><option>Quyết định</option><option>Tờ trình</option><option>Công văn</option><option>Kế hoạch</option><option>Báo cáo</option><option>Thông báo</option><option>Biên bản</option><option>Giấy mời</option><option>Nghị quyết</option><option>Hướng dẫn</option><option>Chương trình</option><option value="">(Khác / không ghi)</option></select></label>
+    <button id="ocrBtn" style="width:100%;margin-bottom:6px">Đọc chữ trang đầu để gợi ý (OCR)</button><div class="note" id="ocrNote" style="display:none"></div>
     <label class="f">Số ký hiệu (ví dụ 123/QĐ-TRG)<input type="text" id="fSo" autocomplete="off" autocapitalize="characters"></label>
     <label class="f">Ngày văn bản<input type="date" id="fNgay"></label>
     <label class="f">Tên file (sửa được)<input type="text" id="fTen" autocomplete="off"></label><div class="chips" id="fChips"></div>
@@ -440,7 +442,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.12';
+const VERSION = '2.13';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -966,6 +968,39 @@ $('#exBack').onclick=()=>{ $('#exForm').style.display=''; $('#exDone').style.dis
 $('#exNew').onclick=async()=>{ if(!await ask('Xóa các trang?','Các trang hiện tại sẽ bị xóa để bắt đầu tài liệu mới. Hãy chắc là bạn đã lưu file PDF.')) return;
   pages=[]; draftDocId=null; await dbClear(); saveOrder(); $('#ovExport').classList.remove('show'); render(); setView('home'); };
 for(const id of ['#fLoai','#fSo','#fNgay']) $(id).addEventListener('input',suggestName);
+/* ---------- OCR chạy trên máy (tesseract.js nhúng sẵn trong thư mục ocr/, không gọi mạng ngoài) ---------- */
+const LOAI_MA={'QĐ':'Quyết định','QD':'Quyết định','TTR':'Tờ trình','TT':'Thông tư','CV':'Công văn','KH':'Kế hoạch','BC':'Báo cáo','TB':'Thông báo','BB':'Biên bản','GM':'Giấy mời','NQ':'Nghị quyết','HD':'Hướng dẫn','HDI':'Hướng dẫn','CTR':'Chương trình','CT':'Chương trình'};
+const LOAI_CHU=[['QUYẾT ĐỊNH','Quyết định'],['TỜ TRÌNH','Tờ trình'],['KẾ HOẠCH','Kế hoạch'],['BÁO CÁO','Báo cáo'],['THÔNG BÁO','Thông báo'],['BIÊN BẢN','Biên bản'],['GIẤY MỜI','Giấy mời'],['NGHỊ QUYẾT','Nghị quyết'],['HƯỚNG DẪN','Hướng dẫn'],['CHƯƠNG TRÌNH','Chương trình']];
+function parseVB(text){
+  const t=text.replace(/\r/g,''), r={so:'',ngay:'',loai:''};
+  const m=t.match(/S[ốôo0]\s*[:;.,]?\s*(\d{1,4}\s*\/\s*[\p{L}0-9.]+(?:\s*-\s*[\p{L}0-9.]+)*)/u);
+  if(m) r.so=m[1].replace(/\s*\/\s*/g,'/').replace(/\s*-\s*/g,'-').replace(/\s+/g,'').toUpperCase();
+  let d=t.match(/ngày\s*(\d{1,2})\s*tháng\s*(\d{1,2})\s*năm\s*(\d{4})/i); if(!d) d=t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(20\d\d)/);
+  if(d){ const D=+d[1],M=+d[2],Y=+d[3], dt=new Date(Y,M-1,D); if(Y>=1990&&Y<=2100&&dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D) r.ngay=`${Y}-${String(M).padStart(2,'0')}-${String(D).padStart(2,'0')}`; }
+  const code=(r.so.match(/\/([A-ZĐ]+)(?:-|$)/)||[])[1]; if(code&&LOAI_MA[code]) r.loai=LOAI_MA[code];
+  if(!r.loai){ const up=t.toUpperCase(); for(const [k,v] of LOAI_CHU){ if(new RegExp('(^|\\n)\\s*'+k+'\\s*($|\\n)').test(up)){ r.loai=v; break; } } }
+  if(!r.loai&&/\bV\s*\/\s*v\b/i.test(t)) r.loai='Công văn';
+  return r;
+}
+let ocrBusy=false;
+function loadScript(src){ return new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=()=>no(new Error('Không tải được '+src)); document.head.appendChild(e); }); }
+function simdOK(){ try{ return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); }catch(e){ return false; } }
+async function ocrCanvas(c,onStat){
+  if(!window.Tesseract) await loadScript('ocr/tesseract.min.js');
+  const wk=await Tesseract.createWorker('vie',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/tesseract-core-'+(simdOK()?'simd-':'')+'lstm.wasm.js',langPath:'ocr/lang',gzip:true,cacheMethod:'none',workerBlobURL:false,logger:m=>{ if(onStat&&m.status) onStat(m.status,m.progress); }});
+  try{ const {data}=await wk.recognize(c); return data.text||''; } finally { try{ await wk.terminate(); }catch(e){} }
+}
+$('#ocrBtn').onclick=async()=>{ if(ocrBusy) return; if(!pages.length){ toast('Chưa có trang để đọc'); return; } ocrBusy=true; const btn=$('#ocrBtn'), note=$('#ocrNote'); btn.disabled=true; note.style.display=''; note.textContent='Đang chuẩn bị đọc chữ… (lần đầu tải bộ đọc khoảng 3 MB, chạy trên máy)';
+  try{ const full=await renderPage(pages[0],2339), h=Math.round(full.height*0.5), c=mk(full.width,h); c.getContext('2d').drawImage(full,0,0,full.width,h,0,0,full.width,h); full.width=1;
+    const VI={'loading tesseract core':'Đang nạp bộ đọc','initializing tesseract':'Đang khởi động','loading language traineddata':'Đang nạp dữ liệu tiếng Việt','initializing api':'Đang khởi động','recognizing text':'Đang đọc chữ'};
+    const text=await ocrCanvas(c,(st,pr)=>{ note.textContent=(VI[st]||'Đang xử lý')+(st==='recognizing text'?' '+Math.round(pr*100)+'%':'…'); }); c.width=1;
+    const r=parseVB(text), got=[]; 
+    if(r.loai){ $('#fLoai').value=r.loai; got.push('loại: '+r.loai); } if(r.so){ $('#fSo').value=r.so; got.push('số: '+r.so); } if(r.ngay){ $('#fNgay').value=r.ngay; got.push('ngày: '+r.ngay.split('-').reverse().join('/')); }
+    nameDirty=false; suggestName();
+    note.textContent=got.length?'Đề xuất của máy (không phải kết quả chắc chắn): '+got.join(' · ')+'. Hãy đối chiếu với văn bản rồi sửa nếu sai.':'Không nhận ra số ký hiệu hoặc ngày. Ảnh có thể mờ hoặc nghiêng; nhập tay hoặc chụp lại.';
+    const dt=document.createElement('details'); dt.innerHTML='<summary>Xem chữ máy đọc được</summary>'; const pre=document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto'; pre.textContent=text.trim().slice(0,1500); dt.appendChild(pre); note.appendChild(dt);
+  }catch(e){ note.textContent='Không đọc được chữ: '+e.message+'. Kiểm tra mạng ở lần đầu mở bộ đọc, hoặc nhập tay.'; }
+  btn.disabled=false; ocrBusy=false; };
 $('#fTen').addEventListener('input',()=>{ nameDirty=true; });
 $('#btnMenu').onclick=()=>{ syncCap(); $('#mnTrash').textContent='Thùng rác'+(trash.length?` (${trash.length})`:''); $('#mnInfo').textContent='Phiên bản '+VERSION+'. Để cập nhật bản mới, bấm “Làm mới / cập nhật phần mềm”: chỉ xóa bộ nhớ đệm của phần mềm, các file trong Kho và trang đang làm vẫn còn. Không xóa “dữ liệu trang web” của Safari vì sẽ mất Kho.'; $('#ovMenu').classList.add('show'); };
 $('#mnClose').onclick=()=>$('#ovMenu').classList.remove('show');
