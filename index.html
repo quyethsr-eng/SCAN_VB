@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.11 - Thùng rác: file xóa khỏi Kho nằm trong Thùng rác 30 ngày, khôi phục hoặc xóa hẳn được; nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu. 2.10 - Nén để gửi: nén file PDF trong Kho xuống 3 mức (Gọn / Nhỏ / Nhỏ nhất), xem dung lượng mới rồi Gửi Zalo, Chia sẻ hoặc lưu thành file mới; file gốc giữ nguyên. 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
+  Nhật ký: 2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
+   2.11 - Thùng rác: file xóa khỏi Kho nằm trong Thùng rác 30 ngày, khôi phục hoặc xóa hẳn được; nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu. 2.10 - Nén để gửi: nén file PDF trong Kho xuống 3 mức (Gọn / Nhỏ / Nhỏ nhất), xem dung lượng mới rồi Gửi Zalo, Chia sẻ hoặc lưu thành file mới; file gốc giữ nguyên. 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
 -->
 <style>
 :root{
@@ -303,14 +304,14 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <section class="card" style="padding:10px">
     <input type="search" id="qLib" placeholder="Tìm theo tên file…" autocomplete="off">
     <div class="row"><select id="sortLib" style="margin:0;flex:1"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option><option value="name">Tên A → Z</option></select>
-    <button id="selAll" class="ghost">Chọn tất cả</button></div>
+    <select id="fHo" style="margin:0;flex:1"></select><button id="selAll" class="ghost">Chọn tất cả</button></div>
   </section>
   <div id="libList"></div>
 </div>
 </main>
 
 <div class="bar" id="barDraft"><div class="in"><button id="btnPrev">Xem trước</button><button id="btnExport" class="primary" style="flex:2">Tạo PDF</button></div></div>
-<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div></div>
+<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div></div>
 <nav id="nav">
   <button class="tab" id="tabHome"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Trang chủ</button>
   <button class="tab" id="tabLib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tập tin</button>
@@ -333,7 +334,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <div class="tools" id="toolsColor" style="display:none">
     <div class="seg" id="edMode"><button data-v="color">Màu</button><button data-v="gray">Xám</button><button data-v="bw">Đen trắng</button></div>
     <div class="row"><label for="edEnh">Làm phẳng nền, cân bằng sáng</label><span class="switch"><input type="checkbox" id="edEnh"><i></i></span></div>
-    <div class="row" style="display:block"><label>Làm rõ chữ</label><div class="seg" id="edSharp" style="margin-top:6px"><button data-v="0">Tắt</button><button data-v="1">Vừa</button><button data-v="2">Mạnh</button></div></div>
+    <div class="row" style="display:block"><label for="edSh">Độ rõ chữ: <b id="edShV">1</b></label><input type="range" id="edSh" min="0" max="2" step="0.1" value="1"><button id="edCmp" style="margin-top:6px;width:100%">Giữ để so với ảnh gốc</button></div>
     <div class="row" style="display:block"><label for="edBr">Độ sáng: <b id="edBrV">0</b></label><input type="range" id="edBr" min="-30" max="30" step="1" value="0"></div>
   </div>
   <div class="foot"><button id="edRetake" style="display:none">Chụp lại</button><button id="edCancel">Hủy</button><button id="edOk" class="primary">Xong</button></div>
@@ -368,6 +369,8 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 </div></div>
 
 <!-- Đổi tên -->
+<div class="ov" id="ovHo"><div class="sheet"><h3>Gắn vào hồ sơ</h3><div class="note" id="hoNote"></div><input type="text" id="hoInp" placeholder="Tên hồ sơ, vd. Hồ sơ nhân sự 2026" autocomplete="off"><div class="chips" id="hoChips"></div>
+  <div class="btns"><button id="hoNo">Hủy</button><button id="hoClear">Bỏ khỏi hồ sơ</button><button id="hoYes" class="primary">Gắn</button></div></div></div>
 <div class="ov" id="ovRename"><div class="sheet"><h3>Đổi tên file</h3><input type="text" id="rnInp" autocomplete="off"><div class="chips" id="rnChips"></div>
   <div class="btns"><button id="rnNo">Hủy</button><button id="rnYes" class="primary">Lưu tên</button></div></div></div>
 <!-- Thao tác một file -->
@@ -437,7 +440,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.11';
+const VERSION = '2.12';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -739,7 +742,7 @@ function enhance(c,p){
     const lo=24, hi=clamp(236-br,150,255), lut=new Uint8Array(256); for(let v=0;v<256;v++) lut[v]=clamp(Math.round(Math.pow(clamp((v-lo)/(hi-lo),0,1),1.12)*255),0,255);
     for(let i=0;i<d.length;i+=4){ for(let k2=0;k2<3;k2++){ const bv=B[i+k2]<50?50:B[i+k2]; let v=d[i+k2]*255/bv; if(v>255)v=255; d[i+k2]=lut[v|0]; } }
   } else if(br){ const gain=1+br/100; for(let i=0;i<d.length;i+=4){ d[i]=clamp(d[i]*gain,0,255); d[i+1]=clamp(d[i+1]*gain,0,255); d[i+2]=clamp(d[i+2]*gain,0,255); } }
-  if(sharp) sharpen(d,w,h,sharp===2?1.7:1.0);
+  if(sharp) sharpen(d,w,h,sharp<=1?sharp:1+(sharp-1)*0.7);
   if(mode==='gray'||mode==='bw'){
     const hist=new Uint32Array(256);
     for(let i=0;i<d.length;i+=4){ const y=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0; d[i]=d[i+1]=d[i+2]=y; hist[y]++; }
@@ -858,7 +861,7 @@ let pvTimer=0, pvSeq=0;
 function updatePreview(){ clearTimeout(pvTimer); pvTimer=setTimeout(async()=>{ const seq=++pvSeq; const st=$('#edStage');
   const c=await renderPage(ed.w,Math.max(700,Math.min(1100,Math.max(st.clientWidth,st.clientHeight)*1.5)),ed.base); if(seq!==pvSeq){c.width=1;return;}
   $('#pv').src=c.toDataURL('image/jpeg',0.85); c.width=1; },120); }
-function syncColorUI(){ document.querySelectorAll('#edSharp button').forEach(b=>b.classList.toggle('on',+b.dataset.v===ed.w.sharp)); document.querySelectorAll('#edMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===ed.w.mode)); $('#edEnh').checked=!!ed.w.enhance; $('#edBr').value=ed.w.bright; $('#edBrV').textContent=ed.w.bright; }
+function syncColorUI(){ $('#edSh').value=ed.w.sharp; $('#edShV').textContent=(+ed.w.sharp).toFixed(1); document.querySelectorAll('#edMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===ed.w.mode)); $('#edEnh').checked=!!ed.w.enhance; $('#edBr').value=ed.w.bright; $('#edBrV').textContent=ed.w.bright; }
 function closeEditor(){ $('#editor').classList.remove('show'); if($('#cam').classList.contains('show')){ cam.paused=false; cam.prev=null; cam.stable=0; cam.armed=false; setTimeout(syncCamUI,0); } if(ed.rotated&&ed.rotated!==ed.base) ed.rotated.width=1; ed.base=ed.rotated=ed.view=null; ed.p=null; }
 async function editRotate(times){ rotatePage(ed.w,times); buildView(); }
 
@@ -974,7 +977,11 @@ $('#edAuto').onclick=()=>{ ed.w.corners=detectCorners(ed.rotated); drawCrop(); }
 $('#edFull').onclick=()=>{ ed.w.corners=FULL(); drawCrop(); };
 $('#edRotL').onclick=()=>editRotate(3); $('#edRotR').onclick=()=>editRotate(1);
 $('#edMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ed.w.mode=b.dataset.v; syncColorUI(); updatePreview(); });
-$('#edSharp').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ed.w.sharp=+b.dataset.v; syncColorUI(); updatePreview(); });
+$('#edSh').addEventListener('input',e=>{ ed.w.sharp=+e.target.value; $('#edShV').textContent=ed.w.sharp.toFixed(1); updatePreview(); });
+let cmpOn=false;
+async function cmpShow(on){ const pv=$('#pv'); if(on){ cmpOn=true; const st=$('#edStage'); const w0={...ed.w,mode:'color',enhance:false,sharp:0,bright:0}; const c=await renderPage(w0,Math.max(700,Math.min(1100,Math.max(st.clientWidth,st.clientHeight)*1.5)),ed.base); if(!cmpOn){c.width=1;return;} pv.dataset.keep=pv.src; pv.src=c.toDataURL('image/jpeg',0.85); c.width=1; $('#edCmp').textContent='Đang xem ảnh gốc (chưa xử lý)'; }
+  else { if(!cmpOn) return; cmpOn=false; if(pv.dataset.keep) pv.src=pv.dataset.keep; $('#edCmp').textContent='Giữ để so với ảnh gốc'; } }
+{ const b=$('#edCmp'); b.addEventListener('pointerdown',e=>{ e.preventDefault(); cmpShow(true); }); for(const ev of ['pointerup','pointercancel','pointerleave']) b.addEventListener(ev,()=>cmpShow(false)); b.addEventListener('contextmenu',e=>e.preventDefault()); }
 $('#edEnh').addEventListener('change',e=>{ ed.w.enhance=e.target.checked; updatePreview(); });
 $('#edBr').addEventListener('input',e=>{ ed.w.bright=+e.target.value; $('#edBrV').textContent=ed.w.bright; updatePreview(); });
 $('#edCancel').onclick=closeEditor;
@@ -1014,7 +1021,7 @@ function setView(v){ view=v; $('#viewHome').style.display=v==='home'?'':'none'; 
 function docRow(d){
   const el=document.createElement('div'); el.className='doc'+(openDocId===d.id?' open':'');
   el.innerHTML='<div class="hd"><img class="th" alt=""><div><div class="nm"></div><div class="mt"></div></div><input type="checkbox" aria-label="Chọn"></div><div class="ac"><button class="zl">Gửi Zalo</button><button class="vw">Xem</button><button class="mr">Thêm…</button></div>';
-  el.querySelector('.th').src=d.thumb||''; el.querySelector('.nm').textContent=d.name; el.querySelector('.mt').textContent=`${fmtDate(d.created)}  ·  ${d.pages} trang  ·  ${fmtSize(d.size)}`;
+  el.querySelector('.th').src=d.thumb||''; el.querySelector('.nm').textContent=d.name; el.querySelector('.mt').textContent=`${d.ho?'['+d.ho+']  ·  ':''}${fmtDate(d.created)}  ·  ${d.pages} trang  ·  ${fmtSize(d.size)}`;
   const cb=el.querySelector('input'); cb.checked=sel.has(d.id); cb.onchange=()=>{ cb.checked?sel.add(d.id):sel.delete(d.id); renderLib(); };
   el.querySelector('.hd').addEventListener('click',e=>{ if(e.target.closest('input')) return; openDocId=(openDocId===d.id?null:d.id); renderLib(); });
   el.querySelector('.zl').onclick=()=>shareFiles([toFile(d)],true); el.querySelector('.vw').onclick=()=>viewDoc(d); el.querySelector('.mr').onclick=()=>openDocMenu(d);
@@ -1025,6 +1032,10 @@ function renderBackupBanner(){
   if((view==='home'||view==='lib')&&docs.length&&(Date.now()-last>day||fresh>=5)){ bn.style.display='';
     $('#bkText').textContent=!last?`Kho có ${docs.length} file nhưng chưa sao lưu lần nào. Nếu xóa dữ liệu Safari hoặc đổi máy, các file sẽ mất.`:(Date.now()-last>day?`Đã hơn 7 ngày chưa sao lưu Kho (${fresh} file mới). Nếu xóa dữ liệu Safari, các file sẽ mất.`:`Có ${fresh} file mới chưa sao lưu. Nên sao lưu để khỏi mất.`); } else bn.style.display='none';
 }
+function hoList(){ return [...new Set(docs.map(d=>d.ho).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})); }
+function fillHo(){ const f=$('#fHo'), cur=f.value, L=hoList(); const sig=L.join('|')+'#'+docs.filter(d=>!d.ho).length; if(f.dataset.sig===sig) return; f.dataset.sig=sig;
+  f.textContent=''; const add=(v,t)=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; f.appendChild(o); };
+  add('','Tất cả hồ sơ'); for(const h of L) add(h,'Hồ sơ: '+h+' ('+docs.filter(d=>d.ho===h).length+')'); if(L.length) add('\u0000','Chưa gắn hồ sơ'); f.value=[...f.options].some(o=>o.value===cur)?cur:''; f.style.display=L.length?'':'none'; }
 function renderLib(){
   const bar=((view==='lib'||view==='home')&&sel.size); $('#barSel').style.display=bar?'':'none'; $('#selMerge').style.display=sel.size>=2?'':'none'; $('#barDraft').style.display=view==='draft'?'':'none';
   for(const id of [...sel]) if(!docs.some(d=>d.id===id)) sel.delete(id);
@@ -1032,7 +1043,7 @@ function renderLib(){
   renderBackupBanner();
   if(view==='home') return renderHome();
   if(view!=='lib') return;
-  const q=plain($('#qLib').value.trim()), mode=$('#sortLib').value; let list=docs.filter(d=>!q||plain(d.name).includes(q));
+  const q=plain($('#qLib').value.trim()), mode=$('#sortLib').value; fillHo(); const fh=$('#fHo').value; let list=docs.filter(d=>(!q||plain(d.name).includes(q))&&(!fh||(fh==='\u0000'?!d.ho:d.ho===fh)));
   list.sort((a,b)=>mode==='old'?a.created-b.created:mode==='name'?a.name.localeCompare(b.name,'vi',{numeric:true}):b.created-a.created);
   const box=$('#libList'); box.textContent='';
   if(!list.length){ const e=document.createElement('div'); e.className='card empty'; e.textContent=docs.length?'Không có file nào khớp.':'Kho đang trống. Bấm nút máy ảnh ở giữa để scan văn bản đầu tiên.'; box.appendChild(e); }
@@ -1097,7 +1108,7 @@ async function backupAll(){
   if(!docs.length) return toast('Kho đang trống, chưa có gì để sao lưu'); await busy('Đang gói file sao lưu…'); 
   try{ const files=[], meta=[], used=new Set();
     for(const d of docs){ let base=sanitizeName(d.name), f=base, i=2; while(used.has(f.toLowerCase())) f=`${base} (${i++})`; used.add(f.toLowerCase());
-      files.push({name:f+'.pdf',data:new Uint8Array(await d.blob.arrayBuffer())}); const m={file:f+'.pdf',name:d.name,created:d.created,pages:d.pages}; 
+      files.push({name:f+'.pdf',data:new Uint8Array(await d.blob.arrayBuffer())}); const m={file:f+'.pdf',name:d.name,created:d.created,pages:d.pages,ho:d.ho||''}; 
       if(d.thumb){ m.thumb='.thumbs/'+f+'.jpg'; files.push({name:m.thumb,data:dataUrlBytes(d.thumb)}); } meta.push(m); }
     files.push({name:'scanvb-meta.json',data:new TextEncoder().encode(JSON.stringify({app:'scan-vb',version:VERSION,docs:meta}))});
     const z=buildZip(files), t=new Date(), z2=v=>String(v).padStart(2,'0'); const name=`ScanVB_saoluu_${t.getFullYear()}-${z2(t.getMonth()+1)}-${z2(t.getDate())}.zip`;
@@ -1111,7 +1122,7 @@ async function restoreFrom(file){
     if(mj){ list=JSON.parse(new TextDecoder().decode(mj)).docs||[]; } else { list=ents.filter(x=>/\.pdf$/i.test(x.name)).map(x=>({file:x.name,name:x.name.replace(/\.pdf$/i,''),created:Date.now(),pages:0})); }
     for(const m of list){ const data=by.get(m.file); if(!data) continue; if(docs.some(d=>d.name===m.name&&d.size===data.length)){ skip++; continue; }
       let thumb=''; if(m.thumb&&by.get(m.thumb)){ const b=by.get(m.thumb); let s=''; for(let i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); thumb='data:image/jpeg;base64,'+btoa(s); }
-      const d={id:uid(),name:uniqueName(m.name),created:m.created||Date.now(),blob:new Blob([data.slice()],{type:'application/pdf'}),pages:m.pages||0,size:data.length,thumb}; docs.push(d); await docPut(d); add++; }
+      const d={id:uid(),name:uniqueName(m.name),created:m.created||Date.now(),blob:new Blob([data.slice()],{type:'application/pdf'}),pages:m.pages||0,size:data.length,thumb}; if(m.ho) d.ho=m.ho; docs.push(d); await docPut(d); add++; }
     toast(`Đã khôi phục ${add} file${skip?`, bỏ qua ${skip} file đã có`:''}`,4500);
   }catch(e){ toast('Không khôi phục được: '+e.message,6000); }
   unbusy(); setView('lib');
@@ -1128,8 +1139,8 @@ function syncCap(){ document.querySelectorAll('#segCap button').forEach(b=>b.cla
 $('#segFrame').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.frame=b.dataset.v; saveSettings(); syncCap(); });
 $('#segCamD').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.camDetect=b.dataset.v==='1'; saveSettings(); syncCap(); });
 $('#segCap').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.capMode=b.dataset.v; saveSettings(); syncCap(); toast(settings.capMode==='batch'?'Nút giữa: Quét hàng loạt':'Nút giữa: Camera máy',2000); });
-$('#qLib').addEventListener('input',renderLib); $('#sortLib').addEventListener('change',renderLib);
-$('#selAll').onclick=()=>{ const q=plain($('#qLib').value.trim()); const vis=docs.filter(d=>!q||plain(d.name).includes(q)); const all=vis.every(d=>sel.has(d.id)); vis.forEach(d=>all?sel.delete(d.id):sel.add(d.id)); renderLib(); };
+$('#qLib').addEventListener('input',renderLib); $('#fHo').addEventListener('change',renderLib); $('#sortLib').addEventListener('change',renderLib);
+$('#selAll').onclick=()=>{ const q=plain($('#qLib').value.trim()); const fh=$('#fHo').value; const vis=docs.filter(d=>(!q||plain(d.name).includes(q))&&(!fh||(fh==='\u0000'?!d.ho:d.ho===fh))); const all=vis.every(d=>sel.has(d.id)); vis.forEach(d=>all?sel.delete(d.id):sel.add(d.id)); renderLib(); };
 const selFiles=()=>docs.filter(d=>sel.has(d.id)).map(toFile);
 $('#selZalo').onclick=()=>shareFiles(selFiles(),true); $('#selShare').onclick=()=>shareFiles(selFiles(),false); $('#selDel').onclick=()=>delDocs([...sel]);
 $('#dcClose').onclick=()=>$('#ovDoc').classList.remove('show');
@@ -1332,6 +1343,11 @@ $('#dcPages').onclick=()=>{ $('#ovDoc').classList.remove('show'); openPM(curDoc)
 async function mergeDocs(ids){ const list=docs.filter(d=>ids.includes(d.id)).sort((a,b)=>a.created-b.created); if(list.length<2) return; await busy('Đang ghép file…'); try{ const all=[]; for(const d of list){ const its=await docItems(d); all.push(...its); } all[0].th=await itemThumb(all[0]);
     const d=await makeDocFrom(all,list[0].name+'_ghép'); sel.clear(); renderLib(); toast(`Đã ghép ${list.length} file thành “${d.name}” (${d.pages} trang). Các file gốc giữ nguyên.`,5000); }catch(e){ toast('Lỗi ghép: '+e.message,5000); } unbusy(); }
 $('#selMerge').onclick=()=>mergeDocs([...sel]);
+$('#selHo').onclick=()=>{ const ids=[...sel]; if(!ids.length) return; const cur=[...new Set(ids.map(i=>(docs.find(d=>d.id===i)||{}).ho).filter(Boolean))]; $('#hoNote').textContent=`Gắn ${ids.length} file đã chọn vào một hồ sơ. Sau đó lọc theo hồ sơ rồi "Chọn tất cả" để gửi hoặc ghép cả hồ sơ.`; $('#hoInp').value=cur.length===1?cur[0]:'';
+  const ch=$('#hoChips'); ch.textContent=''; for(const h of hoList()){ const b=document.createElement('button'); b.className='chip'; b.textContent=h; b.onclick=()=>{ $('#hoInp').value=h; }; ch.appendChild(b); }
+  $('#ovHo').classList.add('show'); setTimeout(()=>$('#hoInp').focus(),150);
+  const setHo=async v=>{ for(const i of ids){ const d=docs.find(x=>x.id===i); if(!d) continue; if(v) d.ho=v; else delete d.ho; await docPut(d); } $('#ovHo').classList.remove('show'); renderLib(); toast(v?`Đã gắn ${ids.length} file vào hồ sơ "${v}"`:'Đã bỏ khỏi hồ sơ'); };
+  $('#hoNo').onclick=()=>$('#ovHo').classList.remove('show'); $('#hoClear').onclick=()=>setHo(''); $('#hoYes').onclick=()=>{ const v=$('#hoInp').value.trim().slice(0,60); if(!v){ toast('Nhập tên hồ sơ'); return; } setHo(v); }; };
 
 /* ================= THỬ ĐỘ NÉT CAMERA (v2.8) ================= */
 const ts={};

@@ -67,3 +67,7 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 ## v2.11 (25/12/2026) — Thùng rác + nhắc sao lưu
 - Xóa file trong Kho nay chuyển vào Thùng rác (Cài đặt > Thùng rác) 30 ngày, khôi phục hoặc xóa hẳn được, quá hạn tự xóa khi mở app. Sao lưu không gồm file trong thùng rác.
 - Nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu.
+
+## v2.12 (25/12/2026) — Thanh trượt độ rõ chữ + Hồ sơ
+- Trình sửa trang, tab màu: thanh trượt "Độ rõ chữ" 0–2 (bước 0,1) thay 3 nút; nút "Giữ để so với ảnh gốc" hiện ảnh chưa xử lý khi giữ.
+- Thẻ Hồ sơ: trường `ho` trên file; nút Hồ sơ ở thanh chọn để gắn/bỏ; lọc Kho theo hồ sơ; Chọn tất cả rồi Gửi Zalo/Chia sẻ/Ghép cả hồ sơ. Sao lưu/khôi phục giữ hồ sơ.
