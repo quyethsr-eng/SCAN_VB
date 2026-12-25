@@ -1,6 +1,9 @@
 # Tiến độ — scan-vb
 
-## Hiện trạng: v2.1 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+## Hiện trạng: v2.2 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+v2.2: làm rõ chữ (làm nét độ sáng + tăng tương phản, Tắt/Vừa/Mạnh), PDF mặc định 200 dpi q0,80 (Nét 300 dpi q0,86), camera trực tiếp hiện độ phân giải và cảnh báo khi thấp (Safari thường chỉ cho video ~1080p nên chữ kém nét hơn ảnh chụp thường), nút 'Chụp nét nhất' (camera máy), kéo 4 góc khung ngay trên camera, khung tự chọn được giữ cho các trang kế. Còn yếu: chồng giấy so le cùng màu (dò viền nhận nhầm), phải kéo góc tay.
+
+### Bản 2.1
 v2.1: dò viền mới (nhiều cách + chấm điểm; thử trên 54 cảnh giả: bàn trắng 0,49→0,99, TB 0,83→0,84 và 0,90→0,94), camera trực tiếp có khung viền + tự chụp khi giữ yên, chụp liên tục, kính lúp kéo góc, cảnh báo mờ/tối/viền chưa chắc. Ngưỡng mờ/tối (QBLUR=40, QDARK=80) chưa chỉnh trên ảnh điện thoại thật.
 
 ### Bản 2.0
