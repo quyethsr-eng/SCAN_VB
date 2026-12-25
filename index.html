@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.15 - Camera: chốt khung hình ngay lúc bấm chụp (không chờ ảnh tĩnh, không lấy thêm khung sau), xử lý ảnh chạy nền để chụp tiếp ngay.
+  Nhật ký: 2.16 - Chuyển PDF trong Kho sang Word (.docx) bằng OCR chạy trên máy, từ ít tin cậy được tô vàng để soát.
+   2.15 - Camera: chốt khung hình ngay lúc bấm chụp (không chờ ảnh tĩnh, không lấy thêm khung sau), xử lý ảnh chạy nền để chụp tiếp ngay.
    2.14 - Nén tách lớp chữ/nền (thử nghiệm, tùy chọn khi tạo PDF).
    2.13 - Đọc chữ tự động (OCR tiếng Việt, chạy trên máy) gợi ý loại, số ký hiệu, ngày, tên file.
    2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
@@ -381,7 +382,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <div class="btns"><button id="rnNo">Hủy</button><button id="rnYes" class="primary">Lưu tên</button></div></div></div>
 <!-- Thao tác một file -->
 <div class="ov" id="ovDoc"><div class="sheet menu"><h3 id="dcTitle"></h3>
-  <button id="dcZip">Nén để gửi (giảm dung lượng)</button><button id="dcPages">Quản lý trang (thêm, xóa, sắp xếp, tách)</button><button id="dcShare">Lưu vào Tệp / Chia sẻ</button><button id="dcRename">Đổi tên</button><button id="dcDel" class="danger">Xóa khỏi Kho</button>
+  <button id="dcDocx">Chuyển sang Word (.docx) bằng OCR</button><button id="dcZip">Nén để gửi (giảm dung lượng)</button><button id="dcPages">Quản lý trang (thêm, xóa, sắp xếp, tách)</button><button id="dcShare">Lưu vào Tệp / Chia sẻ</button><button id="dcRename">Đổi tên</button><button id="dcDel" class="danger">Xóa khỏi Kho</button>
   <div class="btns"><button id="dcClose">Đóng</button></div></div></div>
 <!-- Menu -->
 <div class="ov" id="ovMenu"><div class="sheet menu">
@@ -446,7 +447,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.15';
+const VERSION = '2.16';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1365,6 +1366,48 @@ $('#zpZalo').onclick=()=>zp.blob&&shareFiles([zpFile()],true); $('#zpShare').onc
 $('#zpOpen').onclick=()=>{ if(!zp.blob) return; const u=URL.createObjectURL(zp.blob); const w=window.open(u,'_blank'); if(!w) location.href=u; setTimeout(()=>URL.revokeObjectURL(u),120000); };
 $('#zpSave').onclick=async()=>{ if(!zp.blob) return; const its=await docItems({blob:zp.blob}); const nm=uniqueName(zp.name), d={id:uid(),name:nm,created:Date.now(),blob:zp.blob,pages:its.length,size:zp.blob.size,thumb:zp.doc.thumb}; docs.push(d); await docPut(d); renderLib(); toast(`Đã lưu “${nm}” vào Kho`,3000); };
 $('#zpClose').onclick=()=>{ $('#ovZip').classList.remove('show'); zp.blob=null; };
+/* ---------- PDF -> Word (.docx), OCR chạy trên máy ---------- */
+const xe=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+async function itemCanvas(it){ if(it.bw) return await bwCanvas(it); const bm=await createImageBitmap(new Blob([it.jpeg],{type:'image/jpeg'})); const long=Math.max(bm.width,bm.height), k=long<2339?2339/long:1, c=mk(bm.width*k,bm.height*k), x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(bm,0,0,c.width,c.height); if(bm.close) bm.close(); return c; }
+function pageToParas(blocks,W,H){
+  const paras=[]; for(const b of blocks||[]) for(const p of b.paragraphs||[]){ const lines=(p.lines||[]).filter(l=>l.words&&l.words.length); if(!lines.length) continue; paras.push({lines,x0:Math.min(...lines.map(l=>l.bbox.x0)),x1:Math.max(...lines.map(l=>l.bbox.x1)),y0:Math.min(...lines.map(l=>l.bbox.y0))}); }
+  // thứ tự đọc: từ trên xuống; hai cột đầu văn bản (quốc hiệu/cơ quan) được xếp theo hàng rồi trái sang phải
+  paras.sort((a,b)=>Math.abs(a.y0-b.y0)<H*0.02?a.x0-b.x0:a.y0-b.y0);
+  const tx0=Math.min(...paras.map(p=>p.x0).concat([W])), tx1=Math.max(...paras.map(p=>p.x1).concat([0])), tw=Math.max(1,tx1-tx0);
+  return paras.map(p=>{ const cx=(p.x0+p.x1)/2, wd=p.x1-p.x0, up=p.lines.every(l=>{ const t=l.words.map(w=>w.text).join(''); return t===t.toUpperCase()&&/[A-ZÀ-Ỹ]/.test(t); });
+    let al='both'; if(p.lines.length<=3&&wd<tw*0.8&&Math.abs(cx-W/2)<W*0.04) al='center'; else if(p.lines.length<=3&&p.x0>tx0+tw*0.45) al='right'; else if(p.lines.length<=2) al='left';
+    const ind=p.lines.length>1&&p.lines[0].bbox.x0-Math.min(...p.lines.slice(1).map(l=>l.bbox.x0))>W*0.012;
+    return {lines:p.lines,al,ind,bold:up&&al!=='both'}; });
+}
+function docxXML(pagesParas,hl){
+  let body='', low=0, total=0, sum=0;
+  pagesParas.forEach((paras,pi)=>{ paras.forEach((pr,i)=>{ const first=i===0&&pi>0;
+    let runs=''; pr.lines.forEach((l,li)=>{ l.words.forEach((w,wi)=>{ const t=w.text; if(!t.trim()) return; total++; sum+=w.confidence; const bad=hl&&w.confidence<72; if(bad) low++;
+        runs+=`<w:r><w:rPr>${pr.bold?'<w:b/>':''}${bad?'<w:highlight w:val="yellow"/>':''}</w:rPr><w:t xml:space="preserve">${xe(t)}${(li<pr.lines.length-1||wi<l.words.length-1)?' ':''}</w:t></w:r>`; }); });
+    body+=`<w:p><w:pPr>${first?'<w:pageBreakBefore/>':''}<w:spacing w:after="80" w:line="300" w:lineRule="auto"/><w:ind w:firstLine="${pr.ind?567:0}"/><w:jc w:val="${pr.al}"/></w:pPr>${runs}</w:p>`; }); });
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return {xml,low,total,avg:total?sum/total:0};
+}
+function buildDocx(xml){ const E=new TextEncoder();
+  return new Blob([buildZip([
+    {name:'[Content_Types].xml',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>')},
+    {name:'_rels/.rels',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
+    {name:'word/_rels/document.xml.rels',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:'word/styles.xml',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
+    {name:'word/document.xml',data:E.encode(xml)}])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
+async function docToDocx(d){
+  await busy('Đang chuẩn bị đọc chữ…'); let wk=null;
+  try{ const its=await docItems(d); if(!window.Tesseract) await loadScript('ocr/tesseract.min.js');
+    wk=await Tesseract.createWorker('vie',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/tesseract-core-'+(simdOK()?'simd-':'')+'lstm.wasm.js',langPath:'ocr/lang',gzip:true,cacheMethod:'none',workerBlobURL:false});
+    const all=[], t0=Date.now();
+    for(let i=0;i<its.length;i++){ await busyText(`Đang đọc chữ trang ${i+1}/${its.length}…`); const c=await itemCanvas(its[i]); const {data}=await wk.recognize(c,{},{blocks:true}); all.push(pageToParas(data.blocks,c.width,c.height)); c.width=1; }
+    const r=docxXML(all,true), blob=buildDocx(r.xml), name=d.name.replace(/\.pdf$/i,'')+'.docx';
+    return {blob,name,low:r.low,total:r.total,avg:r.avg,sec:Math.round((Date.now()-t0)/1000)};
+  } finally { if(wk){ try{ await wk.terminate(); }catch(e){} } unbusy(); }
+}
+$('#dcDocx').onclick=async()=>{ $('#ovDoc').classList.remove('show'); const d=curDoc; if(!await ask('Chuyển sang Word?',`Máy sẽ đọc chữ ${d.pages} trang ngay trên điện thoại (khoảng 5–20 giây mỗi trang, lần đầu cần mạng để mở bộ đọc). Chữ có thể sai; từ máy kém chắc chắn được tô vàng để bạn soát. Bố cục chỉ giữ ở mức đơn giản.`)) return;
+  try{ const r=await docToDocx(d); await shareFiles([new File([r.blob],r.name,{type:r.blob.type})],false); toast(`Đã tạo ${r.name}: ${r.total} từ, độ tin cậy TB ${r.avg.toFixed(0)}%, ${r.low} từ tô vàng cần soát`,8000); }
+  catch(e){ toast('Không chuyển được: '+e.message,6000); } };
 $('#dcZip').onclick=()=>{ $('#ovDoc').classList.remove('show'); openZip(curDoc); };
 $('#exZip').onclick=()=>{ const d=docs.find(x=>x.id===draftDocId); if(!d) return toast('Chưa tìm thấy file trong Kho',3000); openZip(d); };
 

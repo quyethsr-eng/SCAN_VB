@@ -86,3 +86,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Lỗi người dùng báo: bấm chụp xong ~2 giây mới lưu; di chuyển tay ngay sau chụp thì ảnh mờ và lệch khung.
 - Nguyên nhân (đọc mã): camShoot chờ takePhoto (ảnh tĩnh, chậm trên iPhone), rồi chụp thêm 2 khung cách 70 ms và chọn khung nét nhất (có thể là khung lúc tay đã dịch), rồi mới xử lý ảnh; trong lúc đó nút chụp bị khóa.
 - Sửa: lấy khung hình ngay tại lúc bấm (đồng bộ), khung quét chốt cùng lúc; xử lý ảnh chạy nền theo hàng đợi, chụp tiếp được ngay; "Xong" đợi hàng đợi xử lý xong. takePhoto chỉ còn dùng cho "Thử độ nét camera".
+
+## v2.16 (25/12/2026) — Chuyển PDF trong Kho sang Word (.docx)
+- Kho > Thêm… > "Chuyển sang Word (.docx) bằng OCR": đọc từng trang (tesseract.js tiếng Việt, chạy trên máy), dựng đoạn văn, căn giữa/phải/đều, in đậm dòng viết hoa ở giữa, ngắt trang theo trang PDF; từ có độ tin cậy <72% tô vàng. File .docx tự ghi (zip + XML), font Times New Roman 13, A4.
+- Chỉ nhận PDF do app tạo (cần ảnh từng trang). PDF từ ngoài và PDF tách lớp chưa hỗ trợ. Bố cục đơn giản: không giữ bảng, ảnh, con dấu, hai cột đầu văn bản.
+- Đo trên trang giả (chữ máy in sạch, font DejaVu Serif): sạch 99,5% từ, 99,9% ký tự; trang giả suy giảm (150 dpi, bóng đổ, nhiễu, JPEG q65) 100%. Cùng bộ test nhưng ảnh 120 dpi nhiễu nặng chỉ ~65% ký tự (qua tiền xử lý của app). Chưa đo trên văn bản thật. Tốc độ ~2 s/trang trên máy tính; iPhone chưa đo.
