@@ -91,3 +91,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Kho > Thêm… > "Chuyển sang Word (.docx) bằng OCR": đọc từng trang (tesseract.js tiếng Việt, chạy trên máy), dựng đoạn văn, căn giữa/phải/đều, in đậm dòng viết hoa ở giữa, ngắt trang theo trang PDF; từ có độ tin cậy <72% tô vàng. File .docx tự ghi (zip + XML), font Times New Roman 13, A4.
 - Chỉ nhận PDF do app tạo (cần ảnh từng trang). PDF từ ngoài và PDF tách lớp chưa hỗ trợ. Bố cục đơn giản: không giữ bảng, ảnh, con dấu, hai cột đầu văn bản.
 - Đo trên trang giả (chữ máy in sạch, font DejaVu Serif): sạch 99,5% từ, 99,9% ký tự; trang giả suy giảm (150 dpi, bóng đổ, nhiễu, JPEG q65) 100%. Cùng bộ test nhưng ảnh 120 dpi nhiễu nặng chỉ ~65% ký tự (qua tiền xử lý của app). Chưa đo trên văn bản thật. Tốc độ ~2 s/trang trên máy tính; iPhone chưa đo.
+
+## v2.17 (25/12/2026) — Chuyển Word: sửa theo văn bản thật người dùng thử
+- Lỗi báo: khối chữ rác (dòng bị cắt ở mép trang), sai dấu, sai số, ngày "18:05:2021", số hiệu "01-KL, TW", đoạn bị ngắt, đề mục mất in đậm.
+- Đã sửa: bỏ dòng có độ tin cậy trung bình <50% hoặc từ dài toàn chữ hoa vô nghĩa; vần kết thúc c/ch/p/t mà không có dấu sắc/nặng thì đổi thành sắc (tôt→tốt); ngày dùng dấu :;., thành dd/mm/yyyy; "01-KL, TW" thành "01-KL/TW"; nối đoạn bị tách giữa chừng; đề mục dạng "1. ..." in đậm; tô vàng mọi từ chứa số (<97% tin cậy) và từ <90%.
+- Đo trên ảnh chụp màn hình PDF thật của người dùng (không đưa lên repo, chỉ ở /tmp): đọc trực tiếp ảnh 1243x1019 ≈150 dpi: 95,2% ký tự, 83,9% từ; qua đường app (xử lý + JPEG) 93,6% ký tự, 81,3% từ. Lỗi chủ yếu là nhầm dấu mũ/hỏi/ngã (tốt→tôt, để→đề, phấn→phần). Thử tăng cỡ ảnh, tăng tương phản, chế độ trang khác, model tiếng Việt float 12 MB: không cải thiện đáng kể (+0,5 điểm).
+- Kết luận: Tesseract tiếng Việt không đạt 95% theo từ trên ảnh này. Cần ảnh gốc độ phân giải cao hơn, màn soát lỗi, hoặc engine khác.
