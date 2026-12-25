@@ -48,3 +48,6 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Camera trong app: khung chữ nhật vuông góc cố định (tỉ lệ A4), không dò viền trực tiếp nữa nên hết giật (mỗi lần kiểm tra ~1 ms). Tự chụp theo độ đứng yên của máy. Ảnh chụp lấy đúng vùng trong khung, chỉnh lại sau bằng "Sửa đổi" / Cắt viền.
 - Ảnh từ Camera máy hoặc Chọn ảnh: khung mặc định là cả ảnh (vuông góc), nút "Tự dò viền" trong trình sửa vẫn dùng được. Cài đặt có chọn "Vuông góc / Tự dò viền" và "Cố định / Tự dò (thử)" cho camera.
 - Khung tự dò (nếu bật) được nội suy 60 khung/giây nên chuyển động mượt dù dò vài lần mỗi giây.
+
+## v2.8 (25/12/2026) — Thử độ nét camera
+- Cài đặt > "Thử độ nét camera": (1) đo mức phân giải camera trong app nhận được khi yêu cầu 4032×3024 … 1280×720 và hiện ImageCapture có hay không; (2) chụp một ảnh bằng camera trong app; (3) chụp một ảnh bằng camera máy; rồi hiện kích thước, ước tính dpi, độ nét tổng thể và ảnh cắt 100% để so chữ. Chưa chạy trên iPhone thật, chờ người dùng gửi ảnh chụp màn hình kết quả để quyết định có cần ghép nhiều khung hay không (ghép khung chỉ giảm nhiễu, không tăng độ phân giải).
