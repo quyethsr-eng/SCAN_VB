@@ -34,3 +34,4 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Nút máy ảnh giữa thanh dưới theo cài đặt "Quét hàng loạt" (mặc định) hoặc "Camera máy" (Menu > Cài đặt).
 - Bố cục mới: Trang chủ (ô tìm kiếm, lưới 8 công cụ tròn, "Gần đây" 5 file, chạm một file để mở Gửi Zalo/Xem/Thêm), thanh dưới 5 mục (Trang chủ, Tập tin, máy ảnh, Đang làm, Cài đặt). Chữ/nút toàn app nhỏ hơn (nút 38-42px, chữ 13-15px).
 - Chưa thử trên iPhone thật: độ phân giải camera trực tiếp của Safari (khung báo kích thước ngay trên màn hình camera).
+- Sau mỗi lần chụp: ảnh đã quét (đã nắn khung) hiện nhanh giữa màn hình rồi bay vào ô ảnh thu nhỏ; trang tự vào mục "Đang làm" chờ tạo PDF, camera sẵn sàng chụp tiếp, không có màn hình "Dùng ảnh". Dùng ImageCapture.takePhoto (ảnh tĩnh) nếu trình duyệt hỗ trợ, không thì chọn khung nét nhất trong 3 khung.
