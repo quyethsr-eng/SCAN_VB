@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.13 - Đọc chữ tự động (OCR tiếng Việt, chạy trên máy) gợi ý loại, số ký hiệu, ngày, tên file.
+  Nhật ký: 2.14 - Nén tách lớp chữ/nền (thử nghiệm, tùy chọn khi tạo PDF).
+   2.13 - Đọc chữ tự động (OCR tiếng Việt, chạy trên máy) gợi ý loại, số ký hiệu, ngày, tên file.
    2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
    2.11 - Thùng rác: file xóa khỏi Kho nằm trong Thùng rác 30 ngày, khôi phục hoặc xóa hẳn được; nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu. 2.10 - Nén để gửi: nén file PDF trong Kho xuống 3 mức (Gọn / Nhỏ / Nhỏ nhất), xem dung lượng mới rồi Gửi Zalo, Chia sẻ hoặc lưu thành file mới; file gốc giữ nguyên. 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
 -->
@@ -357,6 +358,8 @@ header #btnMenu{min-height:38px;padding:4px 8px}
     <label class="f">Số ký hiệu (ví dụ 123/QĐ-TRG)<input type="text" id="fSo" autocomplete="off" autocapitalize="characters"></label>
     <label class="f">Ngày văn bản<input type="date" id="fNgay"></label>
     <label class="f">Tên file (sửa được)<input type="text" id="fTen" autocomplete="off"></label><div class="chips" id="fChips"></div>
+    <label class="f">Kiểu nén màu
+      <select id="fLay"><option value="0">Thường (giữ nguyên ảnh, an toàn)</option><option value="1">Tách lớp chữ và nền (nhỏ hơn, thử nghiệm)</option></select></label><div class="note" id="fLayN" style="display:none">Thử nghiệm: file nhỏ hơn khoảng 55–60%, nhưng nét mảnh của con dấu đỏ và chữ ký có thể bị răng cưa hoặc nhạt. Hãy xem kỹ con dấu trước khi dùng thật. File tách lớp không ghép/tách trang trong "Quản lý trang" được, nhưng vẫn gửi, xem được.</div>
     <label class="f">Chất lượng
       <select id="fQ"><option value="low">Nhỏ gọn (150 dpi)</option><option value="mid">Gọn — rõ khi in (200 dpi)</option><option value="high">Nét (250 dpi)</option><option value="max">Nét nhất (300 dpi)</option></select></label>
     <div class="btns"><button id="exCancel">Đóng</button><button id="exMake" class="primary">Tạo PDF</button></div>
@@ -442,7 +445,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.13';
+const VERSION = '2.14';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -483,7 +486,7 @@ const dbAll = () => new Promise(res=>{ if(!db) return res([]); try{ const r=db.t
 
 /* ---------- Trạng thái ---------- */
 let pages=[];
-let settings={ mode:'color', enhance:true, sharp:1, quality:'mid', loai:'Quyết định', capMode:'batch', frame:'rect', camDetect:false };
+let settings={ mode:'color', enhance:true, sharp:1, quality:'mid', loai:'Quyết định', capMode:'batch', frame:'rect', camDetect:false, layer:0 };
 try{ Object.assign(settings, JSON.parse(localStorage.getItem('scanvb_settings')||'{}')); }catch(e){}
 const saveSettings=()=>{ try{localStorage.setItem('scanvb_settings',JSON.stringify(settings));}catch(e){} };
 const saveOrder=()=>{ try{localStorage.setItem('scanvb_order',JSON.stringify(pages.map(p=>p.id)));}catch(e){} };
@@ -887,18 +890,23 @@ async function packBW(c){ const w=c.width,h=c.height,d=c.getContext('2d',{willRe
 function buildPDF(items,title){
   const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
   const push=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
-  const n=items.length, total=3+3*n; push(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  const n=items.length; let total=3; const ids=items.map(it=>{ const o={pn:++total,cn:++total,im:++total}; if(it.layer){ o.fg=++total; o.mk=++total; } return o; }); 
+  push(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
   const obj=(num,body)=>{ offs[num]=len; push(`${num} 0 obj\n`); body(); push('\nendobj\n'); };
-  const kids=[]; for(let i=0;i<n;i++) kids.push(`${4+3*i} 0 R`);
+  const kids=ids.map(o=>`${o.pn} 0 R`);
   obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
   obj(2,()=>push(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>`));
   let hex='FEFF'; for(const ch of title){ const cp=ch.codePointAt(0); if(cp>0xFFFF){ const v=cp-0x10000; hex+=(0xD800+(v>>10)).toString(16).padStart(4,'0')+(0xDC00+(v&0x3FF)).toString(16).padStart(4,'0'); } else hex+=cp.toString(16).padStart(4,'0'); }
   const t=new Date(), z=v=>String(v).padStart(2,'0');
   obj(3,()=>push(`<< /Title <${hex}> /Producer (scan-vb ${VERSION}) /CreationDate (D:${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}) >>`));
-  items.forEach((it,i)=>{ const [pw,ph]=pageSize(it.w,it.h), pn=4+3*i, cn=pn+1, im=pn+2, cs=`q ${pw.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 0 cm /Im0 Do Q`;
-    obj(pn,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 ${im} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>`));
+  items.forEach((it,i)=>{ const [pw,ph]=pageSize(it.w,it.h), {pn,cn,im,fg,mk:mkN}=ids[i], cs=it.layer?`q ${pw.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 0 cm /Im0 Do /Im1 Do Q`:`q ${pw.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 0 cm /Im0 Do Q`;
+    obj(pn,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 ${im} 0 R${it.layer?` /Im1 ${fg} 0 R`:''} >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>`));
     obj(cn,()=>{ push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`); });
-    obj(im,()=>{ push(`<< /Type /XObject /Subtype /Image /Width ${it.w} /Height ${it.h} /ColorSpace /${it.bw?'DeviceGray':'DeviceRGB'} /BitsPerComponent ${it.bw?1:8} /Filter /${it.bw?'FlateDecode':'DCTDecode'} /Length ${it.jpeg.length} >>\nstream\n`); push(it.jpeg); push('\nendstream'); }); });
+    if(it.layer){ const L=it.layer;
+      obj(im,()=>{ push(`<< /Type /XObject /Name /Bg /Subtype /Image /Width ${L.bw} /Height ${L.bh} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Interpolate true /Length ${L.bg.length} >>\nstream\n`); push(L.bg); push('\nendstream'); });
+      obj(fg,()=>{ push(`<< /Type /XObject /Name /Fg /Subtype /Image /Width ${L.fw} /Height ${L.fh} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Mask ${mkN} 0 R /Length ${it.jpeg.length} >>\nstream\n`); push(it.jpeg); push('\nendstream'); });
+      obj(mkN,()=>{ push(`<< /Type /XObject /Name /Mk /Subtype /Image /Width ${it.w} /Height ${it.h} /ImageMask true /BitsPerComponent 1 /Filter /FlateDecode /Length ${L.mask.length} >>\nstream\n`); push(L.mask); push('\nendstream'); });
+    } else obj(im,()=>{ push(`<< /Type /XObject /Subtype /Image /Width ${it.w} /Height ${it.h} /ColorSpace /${it.bw?'DeviceGray':'DeviceRGB'} /BitsPerComponent ${it.bw?1:8} /Filter /${it.bw?'FlateDecode':'DCTDecode'} /Length ${it.jpeg.length} >>\nstream\n`); push(it.jpeg); push('\nendstream'); }); });
   const xr=len; push(`xref\n0 ${total+1}\n0000000000 65535 f \n`); for(let i=1;i<=total;i++) push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   push(`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'});
@@ -908,18 +916,42 @@ function sanitizeName(s){ s=s.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'-').replac
 let nameDirty=false;
 function suggestName(){ if(nameDirty) return; const loai=$('#fLoai').value, so=$('#fSo').value.trim(), ngay=$('#fNgay').value;
   const seg=[loai, sanitizeName(so).replace(/^Scan$/,''), ngay].filter(Boolean); $('#fTen').value=seg.length?seg.join('_'):'Scan_'+new Date().toISOString().slice(0,10); }
-function openExport(){ setTimeout(()=>chipsFor('#fChips','#fTen',()=>{nameDirty=true;}),0); $('#fLoai').value=settings.loai; $('#fQ').value=settings.quality; nameDirty=false; suggestName(); $('#exForm').style.display=''; $('#exDone').style.display='none'; $('#ovExport').classList.add('show'); }
-async function pagesToItems(list,q){
+function openExport(){ setTimeout(()=>chipsFor('#fChips','#fTen',()=>{nameDirty=true;}),0); $('#fLoai').value=settings.loai; $('#fQ').value=settings.quality; $('#fLay').value=String(settings.layer||0); $('#fLayN').style.display=settings.layer?'':'none'; nameDirty=false; suggestName(); $('#exForm').style.display=''; $('#exDone').style.display='none'; $('#ovExport').classList.add('show'); }
+/* nén tách lớp: nền giấy lưu độ phân giải thấp, chữ/con dấu/chữ ký (pixel đậm hoặc khác màu nền) giữ nguyên độ phân giải đầy đủ qua mặt nạ 1-bit */
+async function layerPage(c,jq){
+  const w=c.width,h=c.height, d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data, B=8, bw8=Math.ceil(w/B), bh8=Math.ceil(h/B), nb=bw8*bh8;
+  const mxY=new Uint8Array(nb), Y=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){ const by=(y>>3)*bw8; for(let x=0;x<w;x++){ const i=(y*w+x)*4, l=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8; Y[y*w+x]=l; if(l>mxY[by+(x>>3)]) mxY[by+(x>>3)]=l; } }
+  const bs=new Float32Array(nb*3), bn=new Uint16Array(nb);
+  for(let y=0;y<h;y++){ const by=(y>>3)*bw8; for(let x=0;x<w;x++){ const k=by+(x>>3); if(Y[y*w+x]>=mxY[k]-18){ const i=(y*w+x)*4; bs[k*3]+=d[i]; bs[k*3+1]+=d[i+1]; bs[k*3+2]+=d[i+2]; bn[k]++; } } }
+  const bgc=mk(bw8,bh8), bx=bgc.getContext('2d'), bid=bx.createImageData(bw8,bh8), bd=bid.data, BG=new Uint8Array(nb*3);
+  for(let k=0;k<nb;k++){ const n=bn[k]||1; for(let j=0;j<3;j++){ BG[k*3+j]=Math.round(bs[k*3+j]/n); bd[k*4+j]=BG[k*3+j]; } bd[k*4+3]=255; } bx.putImageData(bid,0,0);
+  const rb=(w+7)>>3, mask=new Uint8Array(rb*h).fill(255), fs=new Float32Array(nb*3), fn=new Uint32Array(nb); let ink=0;
+  for(let y=0;y<h;y++){ const by=(y>>3)*bw8; for(let x=0;x<w;x++){ const k=by+(x>>3), i=(y*w+x)*4, g=k*3, dr=d[i]-BG[g], dg=d[i+1]-BG[g+1], db=d[i+2]-BG[g+2], dist=Math.max(Math.abs(dr),Math.abs(dg),Math.abs(db)), dk=BG[g]*0.3+BG[g+1]*0.59+BG[g+2]*0.11-Y[y*w+x];
+      if(dk>34||dist>60){ mask[y*rb+(x>>3)]&=~(0x80>>(x&7)); ink++; fs[g]+=d[i]; fs[g+1]+=d[i+1]; fs[g+2]+=d[i+2]; fn[k]++; } } }
+  if(ink/(w*h)>0.28){ bgc.width=1; return null; }   // trang nhiều hình ảnh/mảng màu: không tách lớp, giữ nguyên
+  let gr=0,gg=0,gb=0,gn=0; for(let k=0;k<nb;k++){ gr+=fs[k*3]; gg+=fs[k*3+1]; gb+=fs[k*3+2]; gn+=fn[k]; } const G=gn?[gr/gn,gg/gn,gb/gn]:[40,40,40];
+  const fw=(w+1)>>1, fh=(h+1)>>1, fc=mk(fw,fh), fx=fc.getContext('2d'), fid=fx.createImageData(fw,fh), fd=fid.data;
+  const FB=new Uint8Array(nb*3); for(let k=0;k<nb;k++) for(let j=0;j<3;j++) FB[k*3+j]=fn[k]>=3?Math.round(fs[k*3+j]/fn[k]):Math.round(G[j]);
+  for(let y=0;y<fh;y++){ for(let x=0;x<fw;x++){ let r=0,g=0,bl=0,n=0; for(let dy=0;dy<2;dy++){ const yy=y*2+dy; if(yy>=h) continue; for(let dx=0;dx<2;dx++){ const xx=x*2+dx; if(xx>=w) continue; if(!((mask[yy*rb+(xx>>3)]>>(7-(xx&7)))&1)){ const i=(yy*w+xx)*4; r+=d[i]; g+=d[i+1]; bl+=d[i+2]; n++; } } }
+      const o=(y*fw+x)*4; if(n){ fd[o]=r/n; fd[o+1]=g/n; fd[o+2]=bl/n; } else { const k=(((y*2)>>3)*bw8+((x*2)>>3))*3; fd[o]=FB[k]; fd[o+1]=FB[k+1]; fd[o+2]=FB[k+2]; } fd[o+3]=255; } }
+  fx.putImageData(fid,0,0);
+  const bgW=Math.max(8,Math.round(w/3)), bgH=Math.max(8,Math.round(h/3)), bc=mk(bgW,bgH), bcx=bc.getContext('2d'); bcx.imageSmoothingEnabled=true; bcx.imageSmoothingQuality='high'; bcx.drawImage(bgc,0,0,bgW,bgH); bgc.width=1;
+  const fgB=await toBlob(fc,'image/jpeg',jq), bgB=await toBlob(bc,'image/jpeg',0.8); fc.width=1; bc.width=1;
+  return {jpeg:new Uint8Array(await fgB.arrayBuffer()), w, h, layer:{fw, fh, bg:new Uint8Array(await bgB.arrayBuffer()), bw:bgW, bh:bgH, mask:await deflate(mask)}};
+}
+async function pagesToItems(list,q,layer){
   const items=[];
   for(let i=0;i<list.length;i++){ await busyText(`Đang xử lý trang ${i+1}/${list.length}…`); const c=await renderPage(list[i],q.long);
     if(list[i].mode==='bw'&&window.CompressionStream){ items.push({jpeg:await packBW(c),w:c.width,h:c.height,bw:true}); }
-    else { let b; try{ b=await encodeFit(c,q.jq,q.fit); }catch(e){ b=await toBlob(c,'image/jpeg',q.jq); } items.push({jpeg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}); }
+    else { if(layer&&list[i].mode!=='bw'){ const L=await layerPage(c,Math.min(0.85,q.jq+0.02)); if(L){ items.push(L); c.width=1; continue; } }
+      let b; try{ b=await encodeFit(c,q.jq,q.fit); }catch(e){ b=await toBlob(c,'image/jpeg',q.jq); } items.push({jpeg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}); }
     c.width=1; }
   return items;
 }
 async function makePDF(){
-  settings.quality=$('#fQ').value; settings.loai=$('#fLoai').value; saveSettings(); const q=QUAL[settings.quality]; $('#ovExport').classList.remove('show'); await busy('Đang tạo PDF…');
-  try{ const items=await pagesToItems(pages,q);
+  settings.layer=+$('#fLay').value; settings.quality=$('#fQ').value; settings.loai=$('#fLoai').value; saveSettings(); const q=QUAL[settings.quality]; $('#ovExport').classList.remove('show'); await busy('Đang tạo PDF…');
+  try{ const items=await pagesToItems(pages,q,+$('#fLay').value===1);
     await busyText('Đang ghi tệp PDF…'); const name=sanitizeName($('#fTen').value).replace(/\.pdf$/i,'');
     if(pdfURL) URL.revokeObjectURL(pdfURL); pdfBlob=buildPDF(items,name); pdfName=name+'.pdf'; pdfURL=URL.createObjectURL(pdfBlob); await saveDoc(name,pdfBlob,pages.length,pages[0].thumb);
     const low=pages.map((p,i)=>[i+1,pageDpi(p)]).filter(x=>x[1]<170); $('#exInfo').textContent=`Đã tạo: ${pdfName} — ${pages.length} trang, ${(pdfBlob.size/1048576).toFixed(2)} MB`+(low.length?`. Lưu ý: trang ${low.map(x=>x[0]).join(', ')} có độ phân giải thấp (~${Math.min(...low.map(x=>x[1]))} dpi), chữ có thể mờ. Nên chụp lại bằng “Camera máy”.`:''); $('#exForm').style.display='none'; $('#exDone').style.display='';
@@ -967,7 +999,7 @@ $('#exOpen').onclick=()=>{ if(pdfURL) window.open(pdfURL,'_blank'); };
 $('#exBack').onclick=()=>{ $('#exForm').style.display=''; $('#exDone').style.display='none'; };
 $('#exNew').onclick=async()=>{ if(!await ask('Xóa các trang?','Các trang hiện tại sẽ bị xóa để bắt đầu tài liệu mới. Hãy chắc là bạn đã lưu file PDF.')) return;
   pages=[]; draftDocId=null; await dbClear(); saveOrder(); $('#ovExport').classList.remove('show'); render(); setView('home'); };
-for(const id of ['#fLoai','#fSo','#fNgay']) $(id).addEventListener('input',suggestName);
+for(const id of ['#fLoai','#fSo','#fNgay']) $(id).addEventListener('input',suggestName); $('#fLay').addEventListener('change',()=>{ $('#fLayN').style.display=+$('#fLay').value?'':'none'; });
 /* ---------- OCR chạy trên máy (tesseract.js nhúng sẵn trong thư mục ocr/, không gọi mạng ngoài) ---------- */
 const LOAI_MA={'QĐ':'Quyết định','QD':'Quyết định','TTR':'Tờ trình','TT':'Thông tư','CV':'Công văn','KH':'Kế hoạch','BC':'Báo cáo','TB':'Thông báo','BB':'Biên bản','GM':'Giấy mời','NQ':'Nghị quyết','HD':'Hướng dẫn','HDI':'Hướng dẫn','CTR':'Chương trình','CT':'Chương trình'};
 const LOAI_CHU=[['QUYẾT ĐỊNH','Quyết định'],['TỜ TRÌNH','Tờ trình'],['KẾ HOẠCH','Kế hoạch'],['BÁO CÁO','Báo cáo'],['THÔNG BÁO','Thông báo'],['BIÊN BẢN','Biên bản'],['GIẤY MỜI','Giấy mời'],['NGHỊ QUYẾT','Nghị quyết'],['HƯỚNG DẪN','Hướng dẫn'],['CHƯƠNG TRÌNH','Chương trình']];
@@ -1339,7 +1371,8 @@ $('#exZip').onclick=()=>{ const d=docs.find(x=>x.id===draftDocId); if(!d) return
 async function docItems(d){
   const u=new Uint8Array(await d.blob.arrayBuffer()), txt=new TextDecoder('latin1').decode(u), re=/\/Subtype \/Image \/Width (\d+) \/Height (\d+) \/ColorSpace \/(\w+) \/BitsPerComponent (\d+) \/Filter \/(\w+) \/Length (\d+) >>\nstream\n/g, out=[]; let m;
   while((m=re.exec(txt))){ const st=m.index+m[0].length, len=+m[6]; if(st+len>u.length) break; out.push({w:+m[1],h:+m[2],bw:m[5]==='FlateDecode',jpeg:u.slice(st,st+len)}); re.lastIndex=st+len; }
-  if(!out.length) throw new Error('File này không do phần mềm tạo ra nên không quản lý trang được');
+  const np=(txt.match(/\/Type \/Page \/Parent/g)||[]).length;
+  if(!out.length||out.length!==np) throw new Error(out.length&&out.length!==np?'File này dùng nén tách lớp nên không ghép/tách trang được':'File này không do phần mềm tạo ra nên không quản lý trang được');
   return out;
 }
 async function bwCanvas(it){ const ds=new DecompressionStream('deflate'), wr=ds.writable.getWriter(); wr.write(it.jpeg); wr.close(); const raw=new Uint8Array(await new Response(ds.readable).arrayBuffer());

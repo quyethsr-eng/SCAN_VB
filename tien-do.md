@@ -76,3 +76,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Hộp "Tạo PDF": nút "Đọc chữ trang đầu để gợi ý (OCR)" điền Loại, Số ký hiệu, Ngày và tên file; có mục xem chữ máy đọc để đối chiếu. Chạy trên máy, thư viện tesseract.js nhúng ở thư mục ocr/ (xem ocr/NGUON.md), tiếng Việt, không gọi mạng ngoài.
 - Dữ liệu OCR (~9 MB) chỉ tải khi bấm lần đầu, lưu cache riêng scanvb-ocr nên không tải lại khi đổi phiên bản.
 - Đã thử trên văn bản giả tự tạo (Quyết định, Công văn): đúng loại, số, ngày. Chưa thử ảnh thật/iPhone.
+
+## v2.14 (25/12/2026) — Nén tách lớp chữ/nền (thử nghiệm, mặc định tắt)
+- Hộp "Tạo PDF": "Kiểu nén màu" > "Tách lớp chữ và nền". Nền 1/3 độ phân giải, lớp chữ/con dấu nửa độ phân giải, mặt nạ 1-bit đủ độ phân giải. Trang nhiều hình ảnh (>28% pixel mực) tự giữ kiểu thường.
+- Đo trên trang giả (chữ, dấu đỏ, chữ ký xanh): 452 KB -> 189 KB (-58%). Chữ đọc tốt; nét mảnh của con dấu bị răng cưa/nhạt, có vết trắng chỗ dấu chồng chữ. Không nên dùng cho hồ sơ gốc cho tới khi cải tiến.
+- File tách lớp không dùng được Quản lý trang (ghép/tách); app báo rõ.
