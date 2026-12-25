@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.18 - Chuyển Word: màn Soát lỗi (ảnh gốc từng dòng cạnh chữ máy đọc, sửa trực tiếp), sửa dấu phẩy/chấm, ký tự thừa, III., số hiệu, nối đoạn; tô vàng thưa hơn.
+  Nhật ký: 2.19 - Chuyển Word: dựng lại bố cục (bảng hai cột đầu văn bản và Nơi nhận/chữ ký, thứ tự đọc theo trang, tự chia đoạn), sửa số 1/Ì, TT-BGDĐT, khoảng trắng số hiệu; số hiệu/ngày luôn tô vàng.
+   2.18 - Chuyển Word: màn Soát lỗi (ảnh gốc từng dòng cạnh chữ máy đọc, sửa trực tiếp), sửa dấu phẩy/chấm, ký tự thừa, III., số hiệu, nối đoạn; tô vàng thưa hơn.
    2.17 - Chuyển Word: bỏ dòng rác, sửa dấu thanh sai ở vần kết thúc c/ch/p/t, sửa ngày và số hiệu, nối đoạn bị ngắt, in đậm đề mục, tô vàng số và từ kém chắc.
    2.16 - Chuyển PDF trong Kho sang Word (.docx) bằng OCR chạy trên máy, từ ít tin cậy được tô vàng để soát.
    2.15 - Camera: chốt khung hình ngay lúc bấm chụp (không chờ ảnh tĩnh, không lấy thêm khung sau), xử lý ảnh chạy nền để chụp tiếp ngay.
@@ -454,7 +455,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.18';
+const VERSION = '2.19';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1390,40 +1391,75 @@ function viTone(w){  // vần kết thúc bằng c, ch, p, t chỉ mang dấu s�
 }
 function fixWords(words){
   let o=words.map(w=>({...w})).filter((w,i,a)=>{ const t=w.text.trim(); if(/^[-–•]$/.test(t)&&i===0) return true; if(!/[\p{L}\d]/u.test(t)) return w.confidence>=80&&/^[“”"'().,;:!?…\/%-]+$/.test(t); if(t.length===1&&!/\d/.test(t)&&w.confidence<75&&(i===0||i===a.length-1)) return false; return true; });
-  for(let i=0;i<o.length;i++){ let t=o[i].text;
+  const mg=(i,n,txt)=>{ const c=Math.min(...o.slice(i,i+n).map(x=>x.confidence)); o.splice(i,n,{...o[i],text:txt,confidence:c,force:true}); };
+  for(let i=0;i<o.length;i++){ let t=o[i].text, nx=o[i+1]&&o[i+1].text;
+    // số 1 bị tách hoặc đọc thành Ì/I/l: "Ì 5/7/2013", "1 5/2018/..."
+    if(nx&&/^[1ÌÍÎĨỊIl|!]$/.test(t)&&/^\d{1,2}\/\d/.test(nx)){ mg(i,2,'1'+nx); continue; }
+    if(nx&&/^\d{1,3}\/\d{3}$/.test(t)&&/^\d\/[\p{L}]/u.test(nx)){ mg(i,2,t+nx); continue; }
+    if(nx&&/^\d$/.test(t)&&/^\d{1,2}\/\d{4}\//.test(nx)){ mg(i,2,t+nx); continue; }
+    if(nx&&/[\p{L}\d]-$/u.test(t)&&/^[A-ZĐ]{2,}[,.;:]?$/.test(nx)){ mg(i,2,t+nx); continue; }
+    if(/^\d{1,3}$/.test(t)&&o[i+1]&&/^-[A-ZĐ]{2,4}[,.:]?$/.test(o[i+1].text)&&o[i+2]&&/^(TW|UBND|CP|TTg|HĐND|BCH|TƯ)[,.:;]?$/.test(o[i+2].text)){ mg(i,3,t+o[i+1].text.replace(/[,.:]$/,'')+'/'+o[i+2].text.replace(/[,.:;]$/,'')); continue; }
+    if(/^\d{1,3}\s*-\s*[A-ZĐ]{2,4}[,.:]?$/.test(t)&&nx&&/^(TW|UBND|CP|TTg|HĐND|BCH|TƯ)[,.:;]?$/.test(nx)){ mg(i,2,t.replace(/\s+/g,'').replace(/[,.:]$/,'')+'/'+nx.replace(/[,.:;]$/,'')); continue; }
     let m=t.match(/^(\d{1,2})[:;.,](\d{1,2})[:;.,](\d{4})$/)||t.match(/^(\d{2})(\d{2})[:;.,\/](\d{4})$/); if(m) t=m[1]+'/'+m[2]+'/'+m[3];
-    if(/^\d{1,3}$/.test(t)&&o[i+1]&&/^-?[A-ZĐ]{2,4}[,.:]?$/.test(o[i+1].text)&&o[i+2]&&/^(TW|UBND|CP|TTg|HĐND|BCH|TƯ)[,.:;]?$/.test(o[i+2].text)&&/^-/.test(o[i+1].text)){ t=t+o[i+1].text.replace(/[,.:]$/,'')+'/'+o[i+2].text.replace(/[,.:;]$/,''); o[i].confidence=Math.min(o[i].confidence,o[i+1].confidence,o[i+2].confidence); o.splice(i+1,2); }
-    else if(/^\d{1,3}\s*-\s*[A-ZĐ]{2,4}[,.:]?$/.test(t)&&o[i+1]&&/^(TW|UBND|CP|TTg|HĐND|BCH|TƯ)$/.test(o[i+1].text.replace(/[,.:;]$/,''))){ t=t.replace(/\s+/g,'').replace(/[,.:]$/,'')+'/'+o[i+1].text.replace(/[,.:;]$/,''); o[i].confidence=Math.min(o[i].confidence,o[i+1].confidence); o.splice(i+1,1); }
-    else if(/^[\p{L}\u0300-\u036f]+[,.:;…]*$/u.test(t)){ const mm=t.match(/^([\p{L}\u0300-\u036f]+)([,.:;…]*)$/u); const f=viTone(mm[1]); if(f!==mm[1]){ t=f+mm[2]; o[i].fixed=true; } }
+    t=t.replace(/(\/\d{4}\/)(?:77|7T|T7|TI|T1|Tl)(-)/,'$1TT$2').replace(/^(\d)[ÌÍÎĨỊIl|!]([,.;:]?)$/,'$1$2');
+    if(/^[\p{L}\u0300-\u036f]+[,.:;…]*$/u.test(t)){ const mm=t.match(/^([\p{L}\u0300-\u036f]+)([,.:;…]*)$/u); const f=viTone(mm[1]); if(f!==mm[1]){ t=f+mm[2]; o[i].fixed=true; } }
+    if(/\d/.test(t)&&/[\/-]/.test(t)) o[i].force=true;
     o[i].text=t; }
-  if(o[0]&&/^(HL|Hl|HI|Ill|lll|lII|III|ll1|IIl|Il1|III\.)[.,]?$/.test(o[0].text)&&o[1]&&/^[A-ZÀ-Ỹ]{2,}/.test(o[1].text)) o[0].text='III.';
+  if(o[0]&&/^(HL|Hl|HI|Ill|lll|lII|III|ll1|IIl|Il1)[.,]?$/.test(o[0].text)&&o[1]&&/^[A-ZÀ-Ỹ]{2,}/.test(o[1].text)) o[0].text='III.';
   for(let i=0;i<o.length-1;i++){ const m=o[i].text.match(/^(.*\p{L}\)?)\.$/u); const n=o[i+1].text; if(m&&/^[a-zà-ỹđ]/.test(n)&&!/^(vv|tp|tt|ts|gs|ths|ds|bs|ks)$/i.test(m[1])) o[i].text=m[1]+','; }
   return o;
 }
-function pageToParas(blocks,W,H){
-  let lines=[]; for(const b of blocks||[]) for(const p of b.paragraphs||[]) for(const l of p.lines||[]){ const ws=(l.words||[]).filter(w=>w.text&&w.text.trim()); if(ws.length) lines.push({...l,words:fixWords(ws),pid:p}); }
-  // bỏ dòng rác: độ tin cậy trung bình thấp, hoặc từ dài toàn chữ hoa lặp (nhiễu ở mép trang/dòng bị cắt)
-  lines=lines.filter(l=>{ const avg=l.words.reduce((a,w)=>a+w.confidence,0)/l.words.length, junk=l.words.some(w=>w.text.length>14&&!/[a-zà-ỹ]/.test(w.text.slice(1))&&!/\d/.test(w.text)); return avg>=50&&!junk; });
-  const byP=new Map(); for(const l of lines){ if(!byP.has(l.pid)) byP.set(l.pid,[]); byP.get(l.pid).push(l); }
-  const paras=[...byP.values()].map(ls=>({lines:ls,x0:Math.min(...ls.map(l=>l.bbox.x0)),x1:Math.max(...ls.map(l=>l.bbox.x1)),y0:Math.min(...ls.map(l=>l.bbox.y0)),y1:Math.max(...ls.map(l=>l.bbox.y1))}));
-  paras.sort((a,b)=>Math.abs(a.y0-b.y0)<H*0.02?a.x0-b.x0:a.y0-b.y0);
-  if(!paras.length) return [];
-  const tx0=Math.min(...paras.map(p=>p.x0)), tx1=Math.max(...paras.map(p=>p.x1)), tw=Math.max(1,tx1-tx0);
-  // nối đoạn bị ngắt: đoạn trước có dòng cuối chạm lề phải, đoạn sau không thụt đầu dòng và không bắt đầu bằng gạch đầu dòng/số mục
-  const merged=[]; for(const p of paras){ const q=merged[merged.length-1]; const first=p.lines[0].words.map(w=>w.text).join(' ');
-    if(q&&q.x1>tx1-tw*0.06&&q.lines[q.lines.length-1].bbox.x1>tx1-tw*0.06&&p.x0<tx0+tw*0.06&&!/^([-–•]|\d+[.)]|[IVX]+\.)/.test(first)&&p.y0-q.y1<H*0.03){ q.lines=q.lines.concat(p.lines); q.x1=Math.max(q.x1,p.x1); q.y1=p.y1; } else merged.push({...p}); }
-  return merged.map(p=>{ const cx=(p.x0+p.x1)/2, wd=p.x1-p.x0, txt=p.lines.map(l=>l.words.map(w=>w.text).join(' ')).join(' '), up=txt===txt.toUpperCase()&&/[A-ZÀ-Ỹ]/.test(txt);
-    let al='both'; if(p.lines.length<=3&&wd<tw*0.8&&Math.abs(cx-(tx0+tw/2))<W*0.04) al='center'; else if(p.lines.length<=3&&p.x0>tx0+tw*0.45) al='right'; else if(p.lines.length===1||(p.lines.length<=2&&p.lines[0].bbox.x1<tx1-tw*0.08)) al='left';
-    const ind=p.lines.length>1&&p.lines[0].bbox.x0-Math.min(...p.lines.slice(1).map(l=>l.bbox.x0))>W*0.012;
-    const head=p.lines.length===1&&/^(\d+|[IVX]+)\.\s*\S/.test(txt)&&txt.length<130&&!/[.;:,]$/.test(txt.replace(/[”"]$/,''));
-    return {lines:p.lines,al,ind,bold:(up&&al!=='both')||head}; });
+const med=a=>{ const b=a.slice().sort((x,y)=>x-y); return b.length?b[b.length>>1]:0; };
+const segText=sg=>sg.words.map(w=>w.text).join(' ');
+function splitLine(l,W){   // tách dòng tại khoảng trống rộng (hai cột đầu văn bản, nơi nhận / chữ ký)
+  const ws=l.words, hh=med(ws.map(w=>w.bbox.y1-w.bbox.y0)), th=Math.max(3.5*hh,0.075*W), out=[]; let cur=[ws[0]];
+  for(let i=1;i<ws.length;i++){ if(ws[i].bbox.x0-ws[i-1].bbox.x1>th){ out.push(cur); cur=[]; } cur.push(ws[i]); } out.push(cur);
+  return out.map(g=>({words:g,bbox:{x0:Math.min(...g.map(w=>w.bbox.x0)),x1:Math.max(...g.map(w=>w.bbox.x1)),y0:Math.min(...g.map(w=>w.bbox.y0)),y1:Math.max(...g.map(w=>w.bbox.y1))}}));
 }
-function docxXML(pagesParas,hl){
+function pageToParas(blocks,W,H){
+  let lines=[]; for(const b of blocks||[]) for(const p of b.paragraphs||[]) for(const l of p.lines||[]){ const ws=(l.words||[]).filter(w=>w.text&&w.text.trim()); if(!ws.length) continue; const fw=fixWords(ws); if(fw.length) lines.push({words:fw}); }
+  lines=lines.filter(l=>{ const avg=l.words.reduce((a,w)=>a+w.confidence,0)/l.words.length, junk=l.words.some(w=>w.text.length>14&&!/[a-zà-ỹ]/.test(w.text.slice(1))&&!/\d/.test(w.text)); return avg>=50&&!junk; });
+  let segs=[]; for(const l of lines) for(const sg of splitLine(l,W)) segs.push(sg);
+  if(!segs.length) return [];
+  const lh=med(segs.map(g=>g.bbox.y1-g.bbox.y0))||30; segs.sort((a,b)=>(a.bbox.y0+a.bbox.y1)-(b.bbox.y0+b.bbox.y1));
+  // gom thành hàng theo trục dọc
+  const rows=[]; for(const g of segs){ const yc=(g.bbox.y0+g.bbox.y1)/2, r=rows[rows.length-1]; if(r&&Math.abs(yc-r.yc)<lh*0.6){ r.segs.push(g); r.yc=(r.yc*(r.segs.length-1)+yc)/r.segs.length; } else rows.push({segs:[g],yc}); }
+  rows.forEach(r=>{ r.segs.sort((a,b)=>a.bbox.x0-b.bbox.x0); r.maxgap=0; for(let k=1;k<r.segs.length;k++) r.maxgap=Math.max(r.maxgap,r.segs[k].bbox.x0-r.segs[k-1].bbox.x1); r.y0=Math.min(...r.segs.map(g=>g.bbox.y0)); r.y1=Math.max(...r.segs.map(g=>g.bbox.y1)); r.multi=r.segs.length>=2&&r.maxgap>=W*0.09; if(!r.multi&&r.segs.length>1){ const g=r.segs[0]; r.segs=[{words:r.segs.flatMap(x=>x.words),bbox:{x0:Math.min(...r.segs.map(x=>x.bbox.x0)),x1:Math.max(...r.segs.map(x=>x.bbox.x1)),y0:Math.min(...r.segs.map(x=>x.bbox.y0)),y1:Math.max(...r.segs.map(x=>x.bbox.y1))}}]; } });
+  // lề trang
+  const wide=segs.filter(g=>g.bbox.x1-g.bbox.x0>W*0.45), xs0=(wide.length?wide:segs).map(g=>g.bbox.x0).sort((a,b)=>a-b), xs1=(wide.length?wide:segs).map(g=>g.bbox.x1).sort((a,b)=>a-b);
+  const tx0=xs0[Math.floor(xs0.length*0.15)], tx1=xs1[Math.floor(xs1.length*0.85)], tw=Math.max(1,tx1-tx0);
+  // đoạn bảng: chuỗi hàng nhiều cột, cách nhau không quá 3 dòng
+  const els=[]; let i=0;
+  const mkPara=(lns,al,bold,ind)=>({lines:lns,al,bold,ind});
+  const bodyRows=[]; const flush=()=>{ if(!bodyRows.length) return; const L=bodyRows.splice(0).map(r=>r.segs[0]); let cur=[], prev=null; const paras=[];
+      const isHead=t=>/^(Điều\s+\d+|\d+[.)]\s|[IVX]+\.\s|[-–•]\s?)/.test(t), isCenter=g=>Math.abs((g.bbox.x0+g.bbox.x1)/2-(tx0+tw/2))<W*0.035&&(g.bbox.x1-g.bbox.x0)<tw*0.85;
+      for(const g of L){ const t=segText(g), ctr=isCenter(g), indent=g.bbox.x0>tx0+W*0.03&&!ctr;
+        if(prev){ const gap=g.bbox.y0-prev.bbox.y1, brk=gap>lh*0.65||ctr!==prev.ctr||(indent&&!ctr)||isHead(t)||prev.bbox.x1<tx1-tw*0.12||(prev.up&&ctr); if(brk){ paras.push(cur); cur=[]; } }
+        cur.push(g); g.ctr=ctr; g.up=t===t.toUpperCase()&&/[A-ZÀ-Ỹ]/.test(t); prev=g; } if(cur.length) paras.push(cur);
+      for(const ps of paras){ const ctr=ps.every(g=>g.ctr), t=ps.map(segText).join(' '), up=ps.every(g=>g.up); const first=ps[0];
+        const ind=ps.length>1?first.bbox.x0-Math.min(...ps.slice(1).map(g=>g.bbox.x0))>W*0.012:first.bbox.x0>tx0+W*0.03&&!ctr;
+        const al=ctr?'center':(ps.length>=2?'both':'left'); const head=ps.length===1&&/^(\d+|[IVX]+)\.\s*\S/.test(t)&&t.length<130&&!/[.;:,]$/.test(t.replace(/[”"]$/,''));
+        els.push({t:'p',p:mkPara(ps,al,(up&&ctr)||head||/^Điều\s+\d+\.?\s*[^.]{0,60}$/.test(t)&&false,ind)}); } };
+  while(i<rows.length){ const r=rows[i];
+    if(r.multi){ let j=i, last=i; for(let k=i+1;k<rows.length&&rows[k].y0-rows[last].y1<lh*3.2;k++){ if(rows[k].multi){ last=k; } else if(rows[k].segs[0].bbox.x1-rows[k].segs[0].bbox.x0>tw*0.6) break; } 
+      flush(); const gc=[]; for(const rr of rows.slice(i,last+1).filter(x=>x.multi)){ let bi=1,bg=-1e9; for(let k=1;k<rr.segs.length;k++){ const g=rr.segs[k].bbox.x0-rr.segs[k-1].bbox.x1; if(g>bg){ bg=g; bi=k; } } gc.push((rr.segs[bi].bbox.x0+rr.segs[bi-1].bbox.x1)/2); }
+      const bnd=med(gc); for(let k=last+1;k<rows.length&&rows[k].y0-rows[last].y1<lh*8;k++){ const sg=rows[k].segs; if(sg.length!==1) break; const g=sg[0], c=(g.bbox.x0+g.bbox.x1)/2; if(g.bbox.x1-g.bbox.x0>tw*0.55||Math.abs(c-bnd)<W*0.09||(g.bbox.x0<bnd&&g.bbox.x1>bnd)) break; last=k; }
+      const run=rows.slice(i,last+1), cols=[[],[]]; for(const rr of run) for(const g of rr.segs) cols[((g.bbox.x0+g.bbox.x1)/2<bnd)?0:1].push(g);
+      const cells=cols.map((cg,ci)=>{ cg.sort((a,b)=>a.bbox.y0-b.bbox.y0); const cs=cg.map(g=>(g.bbox.x0+g.bbox.x1)/2), mc=med(cs), core=cg.filter((g,gi)=>Math.abs(cs[gi]-mc)<W*0.03), cx0=core.map(g=>g.bbox.x0), csp=core.length?Math.max(...cx0)-Math.min(...cx0):0, ccs=core.map(g=>(g.bbox.x0+g.bbox.x1)/2), ccsp=core.length?Math.max(...ccs)-Math.min(...ccs):0, colC=core.length>=2&&csp>=W*0.002&&ccsp<csp; return cg.map((g,gi)=>{ const t=segText(g), up=t===t.toUpperCase()&&/[A-ZÀ-Ỹ]/.test(t), c=cg.length===1?/^[A-ZÀ-Ỹ0-9 .,\-]+$/.test(t):(colC&&Math.abs(cs[gi]-mc)<W*0.03); return mkPara([g],c?'center':'left',up&&c,false); }); });
+      els.push({t:'tbl',cols:cells,share:Math.min(0.65,Math.max(0.35,(bnd-tx0)/tw))}); i=last+1; continue; }
+    bodyRows.push(r); i++; }
+  flush(); return els;
+}
+function eachPara(els,fn){ for(const e of els){ if(e.t==='p') fn(e.p); else for(const c of e.cols) for(const p of c) fn(p); } }
+function docxXML(pagesEls,hl){
   let body='', low=0, total=0, sum=0;
-  pagesParas.forEach((paras,pi)=>{ paras.forEach((pr,i)=>{ const first=i===0&&pi>0;
-    let runs=''; pr.lines.forEach((l,li)=>{ l.words.forEach((w,wi)=>{ const t=w.text; if(!t.trim()) return; total++; sum+=w.confidence; const bad=hl&&(w.confidence<(/\d/.test(t)?95:84)); if(bad) low++;
+  const para=(pr,extra)=>{ let runs=''; pr.lines.forEach((l,li)=>{ l.words.forEach((w,wi)=>{ const t=w.text; if(!t.trim()) return; total++; sum+=w.confidence; const bad=hl&&wFlag(w); if(bad) low++;
         runs+=`<w:r><w:rPr>${pr.bold?'<w:b/>':''}${bad?'<w:highlight w:val="yellow"/>':''}</w:rPr><w:t xml:space="preserve">${xe(t)}${(li<pr.lines.length-1||wi<l.words.length-1)?' ':''}</w:t></w:r>`; }); });
-    body+=`<w:p><w:pPr>${first?'<w:pageBreakBefore/>':''}<w:spacing w:after="80" w:line="300" w:lineRule="auto"/><w:ind w:firstLine="${pr.ind?567:0}"/><w:jc w:val="${pr.al}"/></w:pPr>${runs}</w:p>`; }); });
+    return `<w:p><w:pPr><w:spacing w:after="${extra?20:80}" w:line="${extra?260:300}" w:lineRule="auto"/><w:ind w:firstLine="${pr.ind?567:0}"/><w:jc w:val="${pr.al}"/></w:pPr>${runs}</w:p>`; };
+  const TW=9355;
+  pagesEls.forEach((els,pi)=>{ if(pi>0) body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    for(const e of els){ if(e.t==='p') body+=para(e.p,false); else { const w0=Math.round(TW*e.share), w1=TW-w0;
+      body+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${w0}"/><w:gridCol w:w="${w1}"/></w:tblGrid><w:tr>`+e.cols.map((c,ci)=>`<w:tc><w:tcPr><w:tcW w:w="${ci?w1:w0}" w:type="dxa"/></w:tcPr>${c.length?c.map(p=>para(p,true)).join(''):'<w:p/>'}</w:tc>`).join('')+'</w:tr></w:tbl><w:p><w:pPr><w:spacing w:after="40"/></w:pPr></w:p>'; } } });
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>';
   return {xml,low,total,avg:total?sum/total:0};
 }
@@ -1434,23 +1470,24 @@ function buildDocx(xml){ const E=new TextEncoder();
     {name:'word/_rels/document.xml.rels',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'word/styles.xml',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
     {name:'word/document.xml',data:E.encode(xml)}])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
-const wFlag=w=>w.confidence<(/\d/.test(w.text)?95:84);
+const wFlag=w=>!w.edited&&(w.force||w.confidence<(/\d/.test(w.text)?95:84));
 function lineCrop(c,b){ const x0=Math.max(0,b.x0-12), y0=Math.max(0,b.y0-3), w=Math.min(c.width-x0,b.x1-b.x0+24), h=Math.min(c.height-y0,b.y1-b.y0+6), k=Math.min(1,1000/w), t=mk(w*k,h*k); t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,t.width,t.height); const u=t.toDataURL('image/jpeg',0.72); t.width=1; return u; }
 let rvRes=null;
 function openReview(all){ return new Promise(res=>{
   const list=$('#rvList'); list.textContent=''; let nFlag=0, nLine=0; const items=[];
-  all.forEach((paras,pi)=>paras.forEach(pr=>pr.lines.forEach(l=>{ nLine++; const fl=l.words.some(wFlag); if(fl) nFlag++; const row=document.createElement('div'); row.className='rvrow'+(fl?' fl':''); const im=document.createElement('img'); im.src=l.crop||''; im.alt='';
+  all.forEach((els,pi)=>eachPara(els,pr=>pr.lines.forEach(l=>{ nLine++; const fl=l.words.some(wFlag); if(fl) nFlag++; const row=document.createElement('div'); row.className='rvrow'+(fl?' fl':''); const im=document.createElement('img'); im.src=l.crop||''; im.alt='';
     const ed=document.createElement('div'); ed.className='rved'; ed.contentEditable='true'; ed.spellcheck=false; ed.setAttribute('autocapitalize','off'); l.words.forEach((w,i)=>{ const sp=document.createElement('span'); sp.textContent=w.text; if(wFlag(w)) sp.className='mk'; ed.appendChild(sp); if(i<l.words.length-1) ed.appendChild(document.createTextNode(' ')); });
     row.append(im,ed); list.appendChild(row); items.push({l,ed,orig:l.words.map(w=>w.text).join(' ')}); })));
   $('#rvInfo').textContent=`${nLine} dòng, ${nFlag} dòng có từ nghi sai (tô vàng). Chạm vào chữ để sửa theo ảnh bên trên.`; $('#rvOnly').checked=nFlag>0; const apply=()=>list.classList.toggle('only',$('#rvOnly').checked); apply(); $('#rvOnly').onchange=apply;
-  const done=ok=>{ $('#ovReview').classList.remove('show'); if(ok) for(const it of items){ const t=it.ed.textContent.replace(/\s+/g,' ').trim(); if(t!==it.orig){ it.l.words=t.split(' ').filter(Boolean).map(x=>({text:x,confidence:100,bbox:it.l.bbox})); } } res(ok); };
+  const done=ok=>{ $('#ovReview').classList.remove('show'); if(ok) for(const it of items){ const t=it.ed.textContent.replace(/\s+/g,' ').trim(); if(t!==it.orig){ it.l.words=t.split(' ').filter(Boolean).map(x=>({text:x,confidence:100,edited:true,bbox:it.l.bbox})); } } res(ok); };
   $('#rvOk').onclick=()=>done(true); $('#rvNo').onclick=()=>done(false); $('#ovReview').classList.add('show'); list.scrollTop=0; }); }
 async function docToDocx(d,reviewFn){
   await busy('Đang chuẩn bị đọc chữ…'); let wk=null;
   try{ const its=await docItems(d); if(!window.Tesseract) await loadScript('ocr/tesseract.min.js');
     wk=await Tesseract.createWorker('vie',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/tesseract-core-'+(simdOK()?'simd-':'')+'lstm.wasm.js',langPath:'ocr/lang',gzip:true,cacheMethod:'none',workerBlobURL:false});
     const all=[], t0=Date.now();
-    for(let i=0;i<its.length;i++){ await busyText(`Đang đọc chữ trang ${i+1}/${its.length}…`); const c=await itemCanvas(its[i]); const {data}=await wk.recognize(c,{},{blocks:true}); const pp=pageToParas(data.blocks,c.width,c.height); if(reviewFn) for(const pr of pp) for(const l of pr.lines) l.crop=lineCrop(c,l.bbox); all.push(pp); c.width=1; }
+    for(let i=0;i<its.length;i++){ await busyText(`Đang đọc chữ trang ${i+1}/${its.length}…`); const c=await itemCanvas(its[i]); const {data}=await wk.recognize(c,{},{blocks:true}); const pp=pageToParas(data.blocks,c.width,c.height); if(reviewFn) eachPara(pp,pr=>{ for(const l of pr.lines) l.crop=lineCrop(c,l.bbox); }); all.push(pp); c.width=1; }
+    { const lp=all[all.length-1]||[]; const tb=[...lp].reverse().find(e=>e.t==='tbl'); if(tb&&tb.cols[1]) for(const pr of tb.cols[1]) for(const l of pr.lines) for(const w of l.words) w.force=true; }   // chức danh, tên người ký: luôn tô vàng để người dùng đối chiếu
     if(reviewFn){ unbusy(); const ok=await reviewFn(all); await busy('Đang tạo file Word…'); if(!ok) throw new Error('Đã hủy'); }
     const r=docxXML(all,true), blob=buildDocx(r.xml), name=d.name.replace(/\.pdf$/i,'')+'.docx';
     return {blob,name,low:r.low,total:r.total,avg:r.avg,sec:Math.round((Date.now()-t0)/1000)};

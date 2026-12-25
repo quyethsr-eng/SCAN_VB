@@ -103,3 +103,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Sửa thêm: bỏ ký tự thừa đầu/cuối dòng (_, ƒ, ì…), dấu chấm đứng trước chữ thường thành dấu phẩy, "HL" đầu đề mục thành "III.", "05 -CT TW" thành "05-CT/TW", nối đoạn bị ngắt, căn lề đều cho đoạn 2 dòng, tô vàng thưa hơn (từ <84%, số <95%).
 - Thử trên ảnh thật của người dùng (chỉ ở /tmp): 27 dòng, 23 dòng nghi sai, 58/429 từ tô vàng (trước 91).
 - Auto mode chặn việc cài thử gói OCR khác (pdfmarkdown-ppocrv5-models) nên chưa đo engine thứ hai.
+
+## v2.19 (25/12/2026) — Chuyển Word: dựng lại bố cục
+- Lỗi người dùng báo (Quyết định thật khác): đầu văn bản hai cột bị trộn thành một đoạn, "QUYẾT ĐỊNH:" sai thứ tự, Nơi nhận trộn với con dấu/chữ ký, số hiệu sai (TT-BGDĐT thành 77-, số 1 thành Ì hoặc bị tách, khoảng trắng thừa).
+- Sửa: không dùng đoạn của Tesseract nữa. Tự tách dòng tại khoảng trống rộng (≥7,5% bề ngang), gom hàng, nhận diện bảng 2 cột (quốc hiệu/cơ quan, Số|ngày, Nơi nhận|chữ ký) và xuất thành bảng không viền; thân văn bản tự chia đoạn theo khoảng cách dòng, thụt đầu dòng, căn giữa; thứ tự đọc theo vị trí trên trang. Dòng rác của con dấu bị lọc theo độ tin cậy.
+- Số hiệu và ngày luôn tô vàng; chức danh và tên người ký (cột phải của bảng cuối) luôn tô vàng để đối chiếu, không tự đoán.
+- Đã thử trên Quyết định giả tự tạo có bố cục tương tự (đầu 2 cột, QUYẾT ĐỊNH, căn cứ, Điều, Nơi nhận, chữ ký) và trang thật trước đó (không bị tách bảng nhầm); mở file bằng LibreOffice đúng bố cục. Chưa có ảnh nguồn của Quyết định thật vừa báo nên chưa đo trực tiếp.
