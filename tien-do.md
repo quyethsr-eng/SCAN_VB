@@ -1,6 +1,9 @@
 # Tiến độ — scan-vb
 
-## Hiện trạng: v2.2 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+## Hiện trạng: v2.3 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+v2.3: nút chụp giữa thanh dưới dùng camera máy (đầy đủ độ phân giải); sửa lỗi nút giữa bị ẩn từ v2.1 (trùng tên class .cam); chụp xong mở ngay khung viền để xem/chỉnh/chụp lại; 'Xem trước' toàn bộ trang (phóng to 100%) trước khi tạo PDF; cảnh báo độ nét thấp theo dpi; PDF mặc định 250 dpi q0,82. Quét trực tiếp chuyển vào Menu (thử nghiệm: Safari thường chỉ cho video 720p-1080p, chưa kiểm trên máy thật).
+
+### Bản 2.2
 v2.2: làm rõ chữ (làm nét độ sáng + tăng tương phản, Tắt/Vừa/Mạnh), PDF mặc định 200 dpi q0,80 (Nét 300 dpi q0,86), camera trực tiếp hiện độ phân giải và cảnh báo khi thấp (Safari thường chỉ cho video ~1080p nên chữ kém nét hơn ảnh chụp thường), nút 'Chụp nét nhất' (camera máy), kéo 4 góc khung ngay trên camera, khung tự chọn được giữ cho các trang kế. Còn yếu: chồng giấy so le cùng màu (dò viền nhận nhầm), phải kéo góc tay.
 
 ### Bản 2.1
