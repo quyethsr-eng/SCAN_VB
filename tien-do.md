@@ -38,3 +38,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 
 ## v2.4.1 (25/12/2026) — quay lại mã bản 2.4
 - Theo yêu cầu người dùng, đưa mã 2.4 trở lại (commit mới, lịch sử giữ nguyên; bản 2.5 nằm ở commit 29d517e, lấy lại bằng git revert của commit quay lại này). Đổi số phiên bản 2.4.1 và bộ nhớ đệm scanvb-v2.4.1 để iPhone nhận bản.
+
+## v2.6 (25/12/2026) — gộp: camera hàng loạt (từ 2.5) + giao diện gọn + PDF nhỏ hơn
+- Nền là 2.4.1, đưa lại giao diện và camera hàng loạt của 2.5 (người dùng chọn "Camera trong app"), nút giữa mở camera này, "Camera máy" là lựa chọn phụ (Cài đặt).
+- Sửa khi rà: bấm Xong lúc đang xử lý trang vừa chụp (chờ xong rồi mới đóng, trang không bị mất khỏi danh sách), tự mở lại camera khi quay về app, bỏ thông báo che khung camera, chữ/nút nhỏ thêm một nấc.
+- PDF: mặc định 200 dpi (trước 250), thêm mức 250 và 300 dpi; mỗi trang tự hạ mức JPEG nếu độ giống ảnh gốc chỉ kém <0,8 dB; trang Đen trắng ghi 1-bit nén Flate. Đo (ảnh giả 12 MP, tự tạo): bản cũ 640-680 KB/trang, mặc định mới 464-493 KB (-28%), Đen trắng 40-55 KB (so với ~500 KB).
