@@ -48,7 +48,7 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
 
-**OCR** nạp khi cần, dùng ở hai nơi: `parseVB` gợi ý loại/số/ngày từ nửa trên trang đầu; `docToDocx` chuyển PDF sang Word, trong đó `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+**OCR** nạp khi cần, dùng ở hai nơi: `readHead` → `parseVB` gợi ý loại/số/ngày từ nửa trên trang đầu (đọc hai lần, chữ số chỉ điền khi hai lần giống nhau, chữ viết tay thì để trống); `docToDocx` chuyển PDF sang Word, trong đó `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
 

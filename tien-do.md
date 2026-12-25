@@ -119,3 +119,12 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Mở bộ đọc quá 90 giây thì báo lỗi, không treo.
 - Đã thử (Chrome giả lập điện thoại, 8 văn bản giả đánh máy, mỗi bản một ảnh sạch và một ảnh nghiêng/mờ/bóng đổ): 16/16 đúng tên hoặc báo đúng là thiếu số; ngoại tuyến sau lần đầu chạy được; khoảng 2 giây mỗi văn bản trên máy tính.
 - CHƯA thử: ảnh văn bản thật, iPhone/Safari thật, số viết tay, số bị con dấu đè. Ngưỡng nhắc soát OCR_SURE=75 chỉnh theo ảnh giả.
+
+## v2.21 (25/12/2026) — Văn bản có số, ngày viết tay
+- Lỗi người dùng báo trên iPhone: Quyết định cũ in sẵn "Số:   / QĐ - UBND", "ngày   tháng   năm 2012", chữ số viết tay chen vào; app để trống cả hai ô.
+- Nguyên nhân: bản 2.20 đòi đủ cả cụm mới nhận, gặp chữ số viết tay thì bỏ luôn phần in; máy đọc còn trả về chữ "Ð" (Eth) thay cho "Đ".
+- Sửa: tách ô Số | Ký hiệu, Ngày | Tháng | Năm; điền phần in, để trống và tô vàng phần cần gõ; tên tạm "(thiếu số)_QĐ-UBND_2012", gõ số thì tên tự cập nhật. Thấy một bên (số hoặc ngày) thì tìm bên kia trên cùng dải ngang.
+- Chữ số chỉ điền khi đọc hai lần giống nhau và từng ký tự đạt từ 95 điểm (chữ viết tay từng bị đọc nhầm 01 thành 67 với điểm cao).
+- Sửa hộp Tạo PDF tràn mép phải trên iPhone (ô ngày kiểu date của Safari rộng hơn hộp): thay bằng ô số thường.
+- Đã thử (Chrome giả lập điện thoại): ảnh cắt từ màn hình người dùng (chỉ ở /tmp) ở 6 cỡ ảnh, cả 6 điền đúng /QĐ-UBND và 2012, để trống số viết tay; 16 ảnh giả đánh máy đều đúng. Đọc khoảng 3 giây mỗi văn bản trên máy tính.
+- CHƯA làm: nhận dạng chữ số viết tay (bộ đọc hiện có không làm được). CHƯA thử: iPhone thật.
