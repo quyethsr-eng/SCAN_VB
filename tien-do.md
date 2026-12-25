@@ -51,3 +51,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 
 ## v2.8 (25/12/2026) — Thử độ nét camera
 - Cài đặt > "Thử độ nét camera": (1) đo mức phân giải camera trong app nhận được khi yêu cầu 4032×3024 … 1280×720 và hiện ImageCapture có hay không; (2) chụp một ảnh bằng camera trong app; (3) chụp một ảnh bằng camera máy; rồi hiện kích thước, ước tính dpi, độ nét tổng thể và ảnh cắt 100% để so chữ. Chưa chạy trên iPhone thật, chờ người dùng gửi ảnh chụp màn hình kết quả để quyết định có cần ghép nhiều khung hay không (ghép khung chỉ giảm nhiễu, không tăng độ phân giải).
+
+## v2.9 (25/12/2026) — Quản lý trang file PDF trong Kho
+- Kho > Thêm… > "Quản lý trang": xem từng trang của file, đưa lên/xuống, xóa, + các trang đang làm, + ghép file khác, tách các trang đã chọn thành file mới; chỉ ghi lại khi bấm Lưu. Chọn nhiều file trong Kho > "Ghép" gộp thành một file mới (file gốc giữ nguyên).
+- Cách làm: đọc lại ảnh từng trang đã nhúng trong PDF do chính phần mềm tạo rồi ghi PDF mới, không nén lại nên không giảm chất lượng. File PDF không do phần mềm tạo thì báo không quản lý được.
+- Đã thử bằng Chrome: ghép 2 file (màu + Đen trắng), tách, thêm trang đang làm, sắp xếp, xóa; file ra mở được bằng pypdf và pdftoppm.
