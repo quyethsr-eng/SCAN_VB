@@ -56,3 +56,6 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Kho > Thêm… > "Quản lý trang": xem từng trang của file, đưa lên/xuống, xóa, + các trang đang làm, + ghép file khác, tách các trang đã chọn thành file mới; chỉ ghi lại khi bấm Lưu. Chọn nhiều file trong Kho > "Ghép" gộp thành một file mới (file gốc giữ nguyên).
 - Cách làm: đọc lại ảnh từng trang đã nhúng trong PDF do chính phần mềm tạo rồi ghi PDF mới, không nén lại nên không giảm chất lượng. File PDF không do phần mềm tạo thì báo không quản lý được.
 - Đã thử bằng Chrome: ghép 2 file (màu + Đen trắng), tách, thêm trang đang làm, sắp xếp, xóa; file ra mở được bằng pypdf và pdftoppm.
+
+## v2.9.1 (25/12/2026) — sửa lỗi camera trong app không mở được trên iPhone
+- Người dùng báo "Không mở được camera trực tiếp" (ảnh chụp màn hình, 2.9). Chưa biết tên lỗi gốc vì bản cũ nuốt lỗi. Bản này: thử lần lượt 4 mức yêu cầu camera, chờ hình tối đa 4 giây, báo đúng tên lỗi và cách khắc phục (quyền camera, mở bằng Safari, camera đang bị app khác dùng), không tự bật camera máy khi lỗi. Đã thử bằng giả lập từng loại lỗi trên Chrome, chưa thử iPhone thật.

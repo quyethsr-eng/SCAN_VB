@@ -13,12 +13,12 @@
 <link rel="icon" href="icon-192.png">
 <title>Scan văn bản → PDF</title>
 <!--
-  Scan văn bản → PDF  |  Phiên bản 2.9 (25/12/2026)
+  Scan văn bản → PDF  |  Phiên bản 2.9.1 (25/12/2026)
   - Chạy hoàn toàn trên máy: ảnh KHÔNG được gửi đi đâu. Không dùng thư viện bên thứ ba, không gọi CDN.
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
+  Nhật ký: 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
 -->
 <style>
 :root{
@@ -427,7 +427,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.9';
+const VERSION = '2.9.1';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1120,13 +1120,22 @@ const _menu=$('#btnMenu').onclick; $('#btnMenu').onclick=async()=>{ _menu(); $('
 
 /* ================= CAMERA TRỰC TIẾP (v2.1) ================= */
 const cam={stream:null,timer:0,prev:null,stable:0,armed:true,list:[],shots:0,busy:false,lastMove:0,paused:false};
+async function getCamStream(){
+  const tries=[{video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}},audio:false},{video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
+  let last; for(const c of tries){ try{ return await navigator.mediaDevices.getUserMedia(c); }catch(e){ last=e; if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')) break; } } throw last;
+}
+function camErrText(e){ const n=(e&&e.name)||'Lỗi', m=(e&&e.message)||'';
+  if(n==='NotAllowedError'||n==='SecurityError') return `Safari chưa cho phép dùng camera (${n}). Bấm “aA” trên thanh địa chỉ, chọn “Cài đặt trang web”, bật Camera = Cho phép, rồi tải lại trang. Nếu mở từ Zalo/Facebook thì mở bằng Safari. Tạm thời dùng nút “Camera máy”.`;
+  if(n==='NotReadableError'||n==='AbortError') return `Camera đang bị ứng dụng khác dùng (${n}). Đóng các ứng dụng đang dùng camera rồi thử lại. Tạm thời dùng nút “Camera máy”.`;
+  if(n==='NotFoundError'||n==='OverconstrainedError') return `Không tìm thấy camera phù hợp (${n}). Tạm thời dùng nút “Camera máy”.`;
+  return `Không mở được camera trong app (${n}${m?': '+m.slice(0,80):''}). Tạm thời dùng nút “Camera máy”.`; }
 async function openCam(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $('#inCam').click(); return; }
   $('#cam').classList.add('show'); $('#camMsg').className=''; $('#camMsg').textContent='Đang mở camera…'; $('#camRt').style.display='none'; cam.list=[]; cam.shots=0; cam.prev=null; cam.stable=0; cam.armed=true; cam.manual=null; cam.drag=-1; cam.paused=false; cam.busy=false; $('#camReset').style.display='none'; $('#camRes').textContent=''; syncCamUI();
-  try{ cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}},audio:false});
-    const v=$('#camV'); v.srcObject=cam.stream; await v.play(); cam.ic=null; try{ if(window.ImageCapture) cam.ic=new ImageCapture(cam.stream.getVideoTracks()[0]); }catch(e){ cam.ic=null; } clearInterval(cam.timer); cam.timer=setInterval(camTick,settings.camDetect?260:200); cam.vis=null; cam.cur=null; cam.pkey=''; cam.dirty=true; camPrevPx=null; if(!cam.raf) cam.raf=requestAnimationFrame(camPaint);
+  try{ cam.stream=await getCamStream();
+    const v=$('#camV'); v.srcObject=cam.stream; try{ await v.play(); }catch(e){} for(let i=0;i<40&&!v.videoWidth;i++) await sleep(100); if(!v.videoWidth) throw new Error('Không nhận được hình từ camera'); cam.ic=null; try{ if(window.ImageCapture) cam.ic=new ImageCapture(cam.stream.getVideoTracks()[0]); }catch(e){ cam.ic=null; } clearInterval(cam.timer); cam.timer=setInterval(camTick,settings.camDetect?260:200); cam.vis=null; cam.cur=null; cam.pkey=''; cam.dirty=true; camPrevPx=null; if(!cam.raf) cam.raf=requestAnimationFrame(camPaint);
     const lowres=Math.max(v.videoWidth,v.videoHeight)<2600; $('#camRes').textContent=`${v.videoWidth}×${v.videoHeight}`+(lowres?' · thấp':'')+(cam.ic?' · ảnh tĩnh':'');
-  }catch(e){ closeCam(); toast('Không mở được camera trực tiếp. Dùng camera của máy.',4000); $('#inCam').click(); }
+  }catch(e){ closeCam(); console.warn('camera',e); toast(camErrText(e),9000); }
 }
 function closeCam(){ cam.test=null; clearInterval(cam.timer); if(cam.stream){ cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=null; } $('#camV').srcObject=null; $('#cam').classList.remove('show'); cam.paused=false; render(); }
 function syncCamUI(){ const n=cam.list.length, last=cam.list[n-1]; $('#camCount').textContent=n+' trang'; $('#camSide').style.display=n?'flex':'none'; $('#camCnt').textContent=n; if(last) $('#camThumb').src=last.thumb; $('#camDone').disabled=false; }
@@ -1226,7 +1235,7 @@ $('#camClose').onclick=async()=>{ await camWait(); const n=cam.list.length; clos
 $('#camDone').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n) setView('draft'); else toast('Chưa chụp trang nào',1800); };
 document.addEventListener('visibilitychange',async()=>{ if(document.visibilityState!=='visible'||!$('#cam').classList.contains('show')) return;
   const tr=cam.stream&&cam.stream.getVideoTracks()[0]; if(tr&&tr.readyState==='live') return;   // iPhone tắt camera khi rời app: mở lại khi quay về
-  try{ if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}},audio:false}); const v=$('#camV'); v.srcObject=cam.stream; await v.play(); cam.ic=null; try{ if(window.ImageCapture) cam.ic=new ImageCapture(cam.stream.getVideoTracks()[0]); }catch(e){} }catch(e){ closeCam(); toast('Không mở lại được camera',3000); } });
+  try{ if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=await getCamStream(); const v=$('#camV'); v.srcObject=cam.stream; try{ await v.play(); }catch(e){} cam.ic=null; try{ if(window.ImageCapture) cam.ic=new ImageCapture(cam.stream.getVideoTracks()[0]); }catch(e){} }catch(e){ closeCam(); toast('Không mở lại được camera',3000); } });
 $('#camUndo').onclick=()=>camUndo(false); $('#camRetake').onclick=()=>camUndo(true);
 $('#camEdit').onclick=()=>{ const p=cam.list[cam.list.length-1]; if(p) openEditor(p.id); };
 
