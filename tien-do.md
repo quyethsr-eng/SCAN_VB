@@ -109,3 +109,13 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Sửa: không dùng đoạn của Tesseract nữa. Tự tách dòng tại khoảng trống rộng (≥7,5% bề ngang), gom hàng, nhận diện bảng 2 cột (quốc hiệu/cơ quan, Số|ngày, Nơi nhận|chữ ký) và xuất thành bảng không viền; thân văn bản tự chia đoạn theo khoảng cách dòng, thụt đầu dòng, căn giữa; thứ tự đọc theo vị trí trên trang. Dòng rác của con dấu bị lọc theo độ tin cậy.
 - Số hiệu và ngày luôn tô vàng; chức danh và tên người ký (cột phải của bảng cuối) luôn tô vàng để đối chiếu, không tự đoán.
 - Đã thử trên Quyết định giả tự tạo có bố cục tương tự (đầu 2 cột, QUYẾT ĐỊNH, căn cứ, Điều, Nơi nhận, chữ ký) và trang thật trước đó (không bị tách bảng nhầm); mở file bằng LibreOffice đúng bố cục. Chưa có ảnh nguồn của Quyết định thật vừa báo nên chưa đo trực tiếp.
+
+## v2.20 (25/12/2026) — Tự đặt tên file theo số ký hiệu
+- Mở hộp "Tạo PDF" là app tự đọc số ký hiệu và ngày ở trang đầu, điền tên dạng số_ngày (123-QĐ-UBND_2021-03-05; dấu / thành -). Không có số thì loại_ngày. Người dùng xem rồi mới lưu; vẫn gõ tay, tạo PDF được khi máy đang đọc.
+- Ảnh cắt chỗ ghi số và ngày hiện ngay dưới ô nhập; nhãn "Cần soát" kèm lý do (chưa có số, chữ số mờ, ký hiệu lệch tiêu đề…). Thiếu thì để trống, không đoán.
+- Tên gõ tay không bị ghi đè; mở văn bản mới thì xóa số, ngày của văn bản trước.
+- parseVB: nhận 22/2021/TT-BGDĐT, 01-KL/TW; chỉ xét trước "Căn cứ", bỏ ngày của văn bản được viện dẫn; CT là Chỉ thị (trước ghi nhầm Chương trình).
+- Kho: chọn file > "Đặt tên theo số ký hiệu" (hoặc Thêm… của một file): bảng tên cũ, tên mới, ảnh cắt; file cần soát không đánh dấu sẵn; Hủy thì không đổi gì. PDF từ ngoài và PDF tách lớp giữ nguyên tên.
+- Mở bộ đọc quá 90 giây thì báo lỗi, không treo.
+- Đã thử (Chrome giả lập điện thoại, 8 văn bản giả đánh máy, mỗi bản một ảnh sạch và một ảnh nghiêng/mờ/bóng đổ): 16/16 đúng tên hoặc báo đúng là thiếu số; ngoại tuyến sau lần đầu chạy được; khoảng 2 giây mỗi văn bản trên máy tính.
+- CHƯA thử: ảnh văn bản thật, iPhone/Safari thật, số viết tay, số bị con dấu đè. Ngưỡng nhắc soát OCR_SURE=75 chỉnh theo ảnh giả.

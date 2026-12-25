@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.19 - Chuyển Word: dựng lại bố cục (bảng hai cột đầu văn bản và Nơi nhận/chữ ký, thứ tự đọc theo trang, tự chia đoạn), sửa số 1/Ì, TT-BGDĐT, khoảng trắng số hiệu; số hiệu/ngày luôn tô vàng.
+  Nhật ký: 2.20 - Tự đọc số ký hiệu và ngày khi mở hộp Tạo PDF, tên file dạng số_ngày (123-QĐ-UBND_2021-03-05), ảnh cắt dòng số để đối chiếu, nhãn Cần soát; đặt tên hàng loạt cho file trong Kho có bảng xem trước.
+   2.19 - Chuyển Word: dựng lại bố cục (bảng hai cột đầu văn bản và Nơi nhận/chữ ký, thứ tự đọc theo trang, tự chia đoạn), sửa số 1/Ì, TT-BGDĐT, khoảng trắng số hiệu; số hiệu/ngày luôn tô vàng.
    2.18 - Chuyển Word: màn Soát lỗi (ảnh gốc từng dòng cạnh chữ máy đọc, sửa trực tiếp), sửa dấu phẩy/chấm, ký tự thừa, III., số hiệu, nối đoạn; tô vàng thưa hơn.
    2.17 - Chuyển Word: bỏ dòng rác, sửa dấu thanh sai ở vần kết thúc c/ch/p/t, sửa ngày và số hiệu, nối đoạn bị ngắt, in đậm đề mục, tô vàng số và từ kém chắc.
    2.16 - Chuyển PDF trong Kho sang Word (.docx) bằng OCR chạy trên máy, từ ít tin cậy được tô vàng để soát.
@@ -159,7 +160,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 14px;bord
 .pg .wr b.y{background:#f59e0b}
 
 /* ===== v2.5: gọn nhẹ, chữ và nút nhỏ hơn ===== */
-body{font-size:14px;padding-bottom:calc(140px + var(--sab))}
+body{font-size:14px;padding-bottom:calc(190px + var(--sab))}
 header{padding:calc(6px + var(--sat)) 12px 6px;min-height:50px}
 .brand h1{font-size:16px}.brand small{font-size:11px}
 .brand{display:flex}
@@ -220,6 +221,11 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 .badge{font-size:10px;min-width:16px;height:16px;line-height:16px;top:0}
 .bar{bottom:calc(56px + var(--sab))!important}
 .bar .in button{min-height:40px;font-size:14px}
+.rdst{padding:8px 10px;border-radius:10px;background:#e8efff;color:#1e3a8a;margin:0 0 8px}.rdst.warn{background:#fff3cd;color:#7a4b00}.rdst.ok{background:#e3f6e8;color:#14532d}
+.rdcrop{display:block;max-width:100%;max-height:64px;margin:-2px 0 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.nmr{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;margin-top:8px}.nmr .top{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
+.nmr .top input{width:22px;height:22px;margin:0}.nmr .old{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.nmr input[type=text]{margin:6px 0 4px;width:100%}.nmr .rdcrop{max-height:46px;margin:6px 0 0}
+.nmr .st{font-size:12px;color:var(--muted)}.nmr .st.warn{color:#7a4b00;background:#fff3cd;border-radius:8px;padding:4px 8px}
 .editor .top{padding:calc(6px + var(--sat)) 8px 6px}
 .editor .tools{padding:6px 10px 2px}
 .editor .tools .line{gap:6px;margin-bottom:6px}
@@ -319,7 +325,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 </main>
 
 <div class="bar" id="barDraft"><div class="in"><button id="btnPrev">Xem trước</button><button id="btnExport" class="primary" style="flex:2">Tạo PDF</button></div></div>
-<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div></div>
+<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div><div class="in" style="margin-top:6px"><button id="selName">Đặt tên theo số ký hiệu</button></div></div>
 <nav id="nav">
   <button class="tab" id="tabHome"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Trang chủ</button>
   <button class="tab" id="tabLib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tập tin</button>
@@ -358,12 +364,13 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 <div class="ov" id="ovExport"><div class="sheet">
   <h3>Tạo file PDF</h3>
   <div id="exForm">
-    <label class="f">Loại văn bản
-      <select id="fLoai"><option>Quyết định</option><option>Tờ trình</option><option>Công văn</option><option>Kế hoạch</option><option>Báo cáo</option><option>Thông báo</option><option>Biên bản</option><option>Giấy mời</option><option>Nghị quyết</option><option>Hướng dẫn</option><option>Chương trình</option><option value="">(Khác / không ghi)</option></select></label>
-    <button id="ocrBtn" style="width:100%;margin-bottom:6px">Đọc chữ trang đầu để gợi ý (OCR)</button><div class="note" id="ocrNote" style="display:none"></div>
-    <label class="f">Số ký hiệu (ví dụ 123/QĐ-TRG)<input type="text" id="fSo" autocomplete="off" autocapitalize="characters"></label>
-    <label class="f">Ngày văn bản<input type="date" id="fNgay"></label>
+    <div class="note rdst" id="ocrNote" style="display:none"></div>
+    <label class="f">Số ký hiệu (ví dụ 123/QĐ-TRG)<input type="text" id="fSo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><img class="rdcrop" id="soCrop" alt="Ảnh cắt chỗ ghi số ký hiệu" style="display:none">
+    <label class="f">Ngày văn bản<input type="date" id="fNgay"></label><img class="rdcrop" id="ngayCrop" alt="Ảnh cắt chỗ ghi ngày" style="display:none">
+    <label class="f">Loại văn bản (chỉ dùng để đặt tên khi không có số)
+      <select id="fLoai"><option>Quyết định</option><option>Tờ trình</option><option>Công văn</option><option>Kế hoạch</option><option>Báo cáo</option><option>Thông báo</option><option>Biên bản</option><option>Giấy mời</option><option>Nghị quyết</option><option>Hướng dẫn</option><option>Chương trình</option><option>Thông tư</option><option>Chỉ thị</option><option>Kết luận</option><option value="">(Khác / không ghi)</option></select></label>
     <label class="f">Tên file (sửa được)<input type="text" id="fTen" autocomplete="off"></label><div class="chips" id="fChips"></div>
+    <button id="ocrBtn" style="width:100%;margin-top:8px">Đọc lại số ký hiệu và ngày</button>
     <label class="f">Kiểu nén màu
       <select id="fLay"><option value="0">Thường (giữ nguyên ảnh, an toàn)</option><option value="1">Tách lớp chữ và nền (nhỏ hơn, thử nghiệm)</option></select></label><div class="note" id="fLayN" style="display:none">Thử nghiệm: file nhỏ hơn khoảng 55–60%, nhưng nét mảnh của con dấu đỏ và chữ ký có thể bị răng cưa hoặc nhạt. Hãy xem kỹ con dấu trước khi dùng thật. File tách lớp không ghép/tách trang trong "Quản lý trang" được, nhưng vẫn gửi, xem được.</div>
     <label class="f">Chất lượng
@@ -384,9 +391,12 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <div class="btns"><button id="hoNo">Hủy</button><button id="hoClear">Bỏ khỏi hồ sơ</button><button id="hoYes" class="primary">Gắn</button></div></div></div>
 <div class="ov" id="ovRename"><div class="sheet"><h3>Đổi tên file</h3><input type="text" id="rnInp" autocomplete="off"><div class="chips" id="rnChips"></div>
   <div class="btns"><button id="rnNo">Hủy</button><button id="rnYes" class="primary">Lưu tên</button></div></div></div>
+<!-- Đặt tên hàng loạt theo số ký hiệu -->
+<div class="ov" id="ovNames"><div class="sheet"><h3>Đặt tên theo số ký hiệu</h3><div class="note" id="nmInfo"></div><div id="nmList"></div>
+  <div class="btns"><button id="nmNo">Hủy</button><button id="nmYes" class="primary">Đổi tên</button></div></div></div>
 <!-- Thao tác một file -->
 <div class="ov" id="ovDoc"><div class="sheet menu"><h3 id="dcTitle"></h3>
-  <button id="dcDocx">Chuyển sang Word (.docx) bằng OCR</button><button id="dcZip">Nén để gửi (giảm dung lượng)</button><button id="dcPages">Quản lý trang (thêm, xóa, sắp xếp, tách)</button><button id="dcShare">Lưu vào Tệp / Chia sẻ</button><button id="dcRename">Đổi tên</button><button id="dcDel" class="danger">Xóa khỏi Kho</button>
+  <button id="dcDocx">Chuyển sang Word (.docx) bằng OCR</button><button id="dcZip">Nén để gửi (giảm dung lượng)</button><button id="dcPages">Quản lý trang (thêm, xóa, sắp xếp, tách)</button><button id="dcShare">Lưu vào Tệp / Chia sẻ</button><button id="dcRename">Đổi tên</button><button id="dcAuto">Đặt tên theo số ký hiệu</button><button id="dcDel" class="danger">Xóa khỏi Kho</button>
   <div class="btns"><button id="dcClose">Đóng</button></div></div></div>
 <!-- Menu -->
 <div class="ov" id="ovMenu"><div class="sheet menu">
@@ -455,7 +465,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.19';
+const VERSION = '2.20';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -924,9 +934,14 @@ function buildPDF(items,title){
 let pdfBlob=null, pdfName='', pdfURL='';
 function sanitizeName(s){ s=s.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().replace(/[. ]+$/,''); return s||'Scan'; }
 let nameDirty=false;
-function suggestName(){ if(nameDirty) return; const loai=$('#fLoai').value, so=$('#fSo').value.trim(), ngay=$('#fNgay').value;
-  const seg=[loai, sanitizeName(so).replace(/^Scan$/,''), ngay].filter(Boolean); $('#fTen').value=seg.length?seg.join('_'):'Scan_'+new Date().toISOString().slice(0,10); }
-function openExport(){ setTimeout(()=>chipsFor('#fChips','#fTen',()=>{nameDirty=true;}),0); $('#fLoai').value=settings.loai; $('#fQ').value=settings.quality; $('#fLay').value=String(settings.layer||0); $('#fLayN').style.display=settings.layer?'':'none'; nameDirty=false; suggestName(); $('#exForm').style.display=''; $('#exDone').style.display='none'; $('#ovExport').classList.add('show'); }
+/* Tên file: có số thì số_ngày (dấu / thành -), không có số thì loại_ngày, không có gì thì Scan_ngày quét */
+function nameFrom(so,ngay,loai){ const n=(so||'').trim()?sanitizeName(so):''; const seg=(n?[n,ngay]:[loai,ngay]).filter(Boolean); if(seg.length) return seg.join('_');
+  const d=new Date(), z=v=>String(v).padStart(2,'0'); return `Scan_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
+function suggestName(){ if(!nameDirty) $('#fTen').value=nameFrom($('#fSo').value,$('#fNgay').value,$('#fLoai').value); }
+let exPage=null;   // trang đầu mà các ô số, ngày, tên đang mô tả; đổi văn bản thì xóa trắng để không dính số của văn bản trước
+function openExport(){ if(!pages.length) return; setTimeout(()=>chipsFor('#fChips','#fTen',()=>{nameDirty=true;}),0); $('#fQ').value=settings.quality; $('#fLay').value=String(settings.layer||0); $('#fLayN').style.display=settings.layer?'':'none';
+  if(exPage!==pages[0].id){ exPage=pages[0].id; readKey=''; nameDirty=false; for(const id of ['#fLoai','#fSo','#fNgay']){ $(id).value=''; touched.delete(id); } showRead(null); suggestName(); }
+  $('#exForm').style.display=''; $('#exDone').style.display='none'; $('#ovExport').classList.add('show'); setTimeout(()=>autoRead(false),350); }
 /* nén tách lớp: nền giấy lưu độ phân giải thấp, chữ/con dấu/chữ ký (pixel đậm hoặc khác màu nền) giữ nguyên độ phân giải đầy đủ qua mặt nạ 1-bit */
 async function layerPage(c,jq){
   const w=c.width,h=c.height, d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data, B=8, bw8=Math.ceil(w/B), bh8=Math.ceil(h/B), nb=bw8*bh8;
@@ -1009,40 +1024,88 @@ $('#exOpen').onclick=()=>{ if(pdfURL) window.open(pdfURL,'_blank'); };
 $('#exBack').onclick=()=>{ $('#exForm').style.display=''; $('#exDone').style.display='none'; };
 $('#exNew').onclick=async()=>{ if(!await ask('Xóa các trang?','Các trang hiện tại sẽ bị xóa để bắt đầu tài liệu mới. Hãy chắc là bạn đã lưu file PDF.')) return;
   pages=[]; draftDocId=null; await dbClear(); saveOrder(); $('#ovExport').classList.remove('show'); render(); setView('home'); };
-for(const id of ['#fLoai','#fSo','#fNgay']) $(id).addEventListener('input',suggestName); $('#fLay').addEventListener('change',()=>{ $('#fLayN').style.display=+$('#fLay').value?'':'none'; });
+const touched=new Set(); for(const id of ['#fLoai','#fSo','#fNgay']) $(id).addEventListener('input',()=>{ touched.add(id); suggestName(); }); $('#fLay').addEventListener('change',()=>{ $('#fLayN').style.display=+$('#fLay').value?'':'none'; });
 /* ---------- OCR chạy trên máy (tesseract.js nhúng sẵn trong thư mục ocr/, không gọi mạng ngoài) ---------- */
-const LOAI_MA={'QĐ':'Quyết định','QD':'Quyết định','TTR':'Tờ trình','TT':'Thông tư','CV':'Công văn','KH':'Kế hoạch','BC':'Báo cáo','TB':'Thông báo','BB':'Biên bản','GM':'Giấy mời','NQ':'Nghị quyết','HD':'Hướng dẫn','HDI':'Hướng dẫn','CTR':'Chương trình','CT':'Chương trình'};
-const LOAI_CHU=[['QUYẾT ĐỊNH','Quyết định'],['TỜ TRÌNH','Tờ trình'],['KẾ HOẠCH','Kế hoạch'],['BÁO CÁO','Báo cáo'],['THÔNG BÁO','Thông báo'],['BIÊN BẢN','Biên bản'],['GIẤY MỜI','Giấy mời'],['NGHỊ QUYẾT','Nghị quyết'],['HƯỚNG DẪN','Hướng dẫn'],['CHƯƠNG TRÌNH','Chương trình']];
+const LOAI_MA={'QĐ':'Quyết định','QD':'Quyết định','TTR':'Tờ trình','TT':'Thông tư','CV':'Công văn','KH':'Kế hoạch','BC':'Báo cáo','TB':'Thông báo','BB':'Biên bản','GM':'Giấy mời','NQ':'Nghị quyết','HD':'Hướng dẫn','HDI':'Hướng dẫn','CTR':'Chương trình','CT':'Chỉ thị','KL':'Kết luận'};
+const LOAI_CHU=[['QUYẾT ĐỊNH','Quyết định'],['TỜ TRÌNH','Tờ trình'],['KẾ HOẠCH','Kế hoạch'],['BÁO CÁO','Báo cáo'],['THÔNG BÁO','Thông báo'],['BIÊN BẢN','Biên bản'],['GIẤY MỜI','Giấy mời'],['NGHỊ QUYẾT','Nghị quyết'],['HƯỚNG DẪN','Hướng dẫn'],['CHƯƠNG TRÌNH','Chương trình'],['THÔNG TƯ','Thông tư'],['CHỈ THỊ','Chỉ thị'],['KẾT LUẬN','Kết luận']];
+const CODE_FIX={'QD':'QĐ','TTR':'TTr','CTR':'CTr','HDND':'HĐND','BGDDT':'BGDĐT','SGDDT':'SGDĐT','PGDDT':'PGDĐT','DU':'ĐU','DTN':'ĐTN','ND':'NĐ'};
+const isoDate=(D,M,Y)=>{ const dt=new Date(Y,M-1,D); return Y>=1945&&Y<=2100&&dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D?`${Y}-${String(M).padStart(2,'0')}-${String(D).padStart(2,'0')}`:''; };
+/* Tìm số ký hiệu, ngày ban hành, loại trong phần đầu văn bản. Chỉ xét trước dòng "Căn cứ" để không lấy nhầm số, ngày của văn bản được viện dẫn.
+   soAt, ngayAt = vị trí trong chuỗi (để cắt ảnh đối chiếu); why = lý do cần người dùng soát. Không đoán: thiếu thì để trống. */
 function parseVB(text){
-  const t=text.replace(/\r/g,''), r={so:'',ngay:'',loai:''};
-  const m=t.match(/S[ốôo0]\s*[:;.,]?\s*(\d{1,4}\s*\/\s*[\p{L}0-9.]+(?:\s*-\s*[\p{L}0-9.]+)*)/u);
-  if(m) r.so=m[1].replace(/\s*\/\s*/g,'/').replace(/\s*-\s*/g,'-').replace(/\s+/g,'').toUpperCase();
-  let d=t.match(/ngày\s*(\d{1,2})\s*tháng\s*(\d{1,2})\s*năm\s*(\d{4})/i); if(!d) d=t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(20\d\d)/);
-  if(d){ const D=+d[1],M=+d[2],Y=+d[3], dt=new Date(Y,M-1,D); if(Y>=1990&&Y<=2100&&dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D) r.ngay=`${Y}-${String(M).padStart(2,'0')}-${String(D).padStart(2,'0')}`; }
-  const code=(r.so.match(/\/([A-ZĐ]+)(?:-|$)/)||[])[1]; if(code&&LOAI_MA[code]) r.loai=LOAI_MA[code];
-  if(!r.loai){ const up=t.toUpperCase(); for(const [k,v] of LOAI_CHU){ if(new RegExp('(^|\\n)\\s*'+k+'\\s*($|\\n)').test(up)){ r.loai=v; break; } } }
+  const r={so:'',ngay:'',loai:'',soAt:null,ngayAt:null,why:[]}, cc=text.search(/(^|\n)[^\p{L}\n]*(c[ăâa]n c[ứưu]|theo đề nghị|xét đề nghị)/iu), t=cc>=0?text.slice(0,cc):text;
+  const C='[\\p{L}\\d.&]+(?:[ \\t]?[-–][ \\t]?[\\p{L}\\d.&]+)*', N='([\\dÌÍIl|]{0,5}\\d[\\dÌÍIl|]{0,4}|[ÌÍIl|])';
+  const m=t.match(new RegExp('(?:^|[\\n \\t])S[ốôồổỗộóòo0][ \\t]*[:;.,]?[ \\t]*'+N+'[ \\t]*(?:(/[ \\t]*(?:19|20)\\d\\d)[ \\t]*/[ \\t]*('+C+')|/[ \\t]*('+C+')|[-–][ \\t]*(\\p{L}+)[ \\t]*[/,][ \\t]*('+C+'))','u'));
+  if(m){
+    const fix=x=>x.replace(/\s+/g,'').replace(/–/g,'-').replace(/[.]+$/,'').split('-').map(y=>{ const u=y.toUpperCase(); return CODE_FIX[u]||(/^[\p{Lu}\d]*$/u.test(y)?y:u); }).join('-');
+    const n=m[1].replace(/[ÌÍIl|]/g,'1'); if(n!==m[1]) r.why.push('chữ số 1 đọc không rõ'); let code=fix(m[3]||m[4]||m[6]);
+    if(m[3]&&/^(77|7T|T7|TI|T1)-/.test(code)){ code='TT'+code.slice(2); r.why.push('ký hiệu loại đọc không rõ'); }
+    r.so=m[5]?`${n}-${fix(m[5])}/${code}`:`${n}${m[2]?m[2].replace(/\s+/g,''):''}/${code}`;
+    if(!m[5]&&!code.includes('-')) r.why.push('ký hiệu có thể thiếu phần sau');
+    const at=m.index+(/^\s/.test(m[0])?1:0); r.soAt=[at,m.index+m[0].length];
+  } else if(/(?:^|[\n \t])S[ốôồổỗộóòo0][ \t]*[:;.,]?[ \t._…]*[/\-–][ \t]*\p{Lu}/u.test(t)) r.why.push('văn bản chưa có số');
+  else r.why.push('không đọc được số ký hiệu');
+  const re=/ng\p{L}y[ \t]*(\d{1,2})[ \t]*th\p{L}ng[ \t]*(\d{1,2})[ \t]*n\p{L}m[ \t]*(\d{4})/giu; let d, cand=null;
+  while((d=re.exec(t))){ const v=isoDate(+d[1],+d[2],+d[3]); if(!v) continue; let ls=t.lastIndexOf('\n',d.index)+1; if(r.soAt&&r.soAt[1]>ls&&r.soAt[1]<=d.index) ls=r.soAt[1]; const pre=t.slice(ls,d.index);
+    if(/\d[ \t]*[\/\-][ \t]*\p{Lu}{2}/u.test(pre)) continue;   // "Công văn số 5/SNV-CB ngày…": ngày của văn bản được viện dẫn
+    const good=/(^|[,.;:])[ \t]*$/.test(pre); if(good){ cand={v,at:d,ok:true}; break; } if(!cand) cand={v,at:d,ok:false}; }
+  if(cand){ r.ngay=cand.v; r.ngayAt=[cand.at.index,cand.at.index+cand.at[0].length]; if(!cand.ok) r.why.push('ngày có thể thuộc văn bản khác'); if(new Date(cand.v+'T00:00:00')>new Date()) r.why.push('ngày sau hôm nay'); }
+  else r.why.push('không đọc được ngày ban hành');
+  let chu=''; const up=t.toUpperCase(); for(const [k,v] of LOAI_CHU){ if(new RegExp('(^|\\n)[^\\p{L}\\n]*'+k+'[^\\p{L}\\n]*($|\\n)','u').test(up)){ chu=v; break; } }
+  if(chu==='Tờ trình'&&/\/TT-/.test(r.so)){ r.so=r.so.replace('/TT-','/TTr-'); r.why.push('đã đổi TT thành TTr theo dòng TỜ TRÌNH'); }
+  const cm=r.so.match(/[/\-](QĐ|TTr|TT|CV|KH|BC|TB|BB|GM|NQ|HD|CTr|CT|KL)(?=[-/]|$)/); if(cm) r.loai=LOAI_MA[cm[1].toUpperCase()]||'';
+  if(chu&&r.loai&&chu!==r.loai) r.why.push(`ký hiệu là ${r.loai} nhưng tiêu đề là ${chu}`);
+  if(!r.loai) r.loai=chu;
   if(!r.loai&&/\bV\s*\/\s*v\b/i.test(t)) r.loai='Công văn';
   return r;
 }
 let ocrBusy=false;
 function loadScript(src){ return new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=()=>no(new Error('Không tải được '+src)); document.head.appendChild(e); }); }
 function simdOK(){ try{ return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); }catch(e){ return false; } }
-async function ocrCanvas(c,onStat){
+async function ocrWorker(onStat){
   if(!window.Tesseract) await loadScript('ocr/tesseract.min.js');
-  const wk=await Tesseract.createWorker('vie',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/tesseract-core-'+(simdOK()?'simd-':'')+'lstm.wasm.js',langPath:'ocr/lang',gzip:true,cacheMethod:'none',workerBlobURL:false,logger:m=>{ if(onStat&&m.status) onStat(m.status,m.progress); }});
-  try{ const {data}=await wk.recognize(c); return data.text||''; } finally { try{ await wk.terminate(); }catch(e){} }
+  const mw=Tesseract.createWorker('vie',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/tesseract-core-'+(simdOK()?'simd-':'')+'lstm.wasm.js',langPath:'ocr/lang',gzip:true,cacheMethod:'none',workerBlobURL:false,logger:m=>{ if(onStat&&m.status) onStat(m.status,m.progress); }});
+  // mạng đứt giữa chừng thì thư viện có thể chờ mãi: quá OCR_WAIT thì báo lỗi, bộ đọc mở xong muộn thì tắt luôn
+  let late=false, tm; try{ return await Promise.race([mw,new Promise((_,no)=>{ tm=setTimeout(()=>{ late=true; no(new Error('mở bộ đọc quá lâu')); },OCR_WAIT); })]); }
+  catch(e){ throw e instanceof Error?e:new Error('không tải được bộ đọc'); } finally { clearTimeout(tm); mw.then(w=>{ if(late) w.terminate(); },()=>{}); }
 }
-$('#ocrBtn').onclick=async()=>{ if(ocrBusy) return; if(!pages.length){ toast('Chưa có trang để đọc'); return; } ocrBusy=true; const btn=$('#ocrBtn'), note=$('#ocrNote'); btn.disabled=true; note.style.display=''; note.textContent='Đang chuẩn bị đọc chữ… (lần đầu tải bộ đọc khoảng 3 MB, chạy trên máy)';
-  try{ const full=await renderPage(pages[0],2339), h=Math.round(full.height*0.5), c=mk(full.width,h); c.getContext('2d').drawImage(full,0,0,full.width,h,0,0,full.width,h); full.width=1;
-    const VI={'loading tesseract core':'Đang nạp bộ đọc','initializing tesseract':'Đang khởi động','loading language traineddata':'Đang nạp dữ liệu tiếng Việt','initializing api':'Đang khởi động','recognizing text':'Đang đọc chữ'};
-    const text=await ocrCanvas(c,(st,pr)=>{ note.textContent=(VI[st]||'Đang xử lý')+(st==='recognizing text'?' '+Math.round(pr*100)+'%':'…'); }); c.width=1;
-    const r=parseVB(text), got=[]; 
-    if(r.loai){ $('#fLoai').value=r.loai; got.push('loại: '+r.loai); } if(r.so){ $('#fSo').value=r.so; got.push('số: '+r.so); } if(r.ngay){ $('#fNgay').value=r.ngay; got.push('ngày: '+r.ngay.split('-').reverse().join('/')); }
-    nameDirty=false; suggestName();
-    note.textContent=got.length?'Đề xuất của máy (không phải kết quả chắc chắn): '+got.join(' · ')+'. Hãy đối chiếu với văn bản rồi sửa nếu sai.':'Không nhận ra số ký hiệu hoặc ngày. Ảnh có thể mờ hoặc nghiêng; nhập tay hoặc chụp lại.';
-    const dt=document.createElement('details'); dt.innerHTML='<summary>Xem chữ máy đọc được</summary>'; const pre=document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto'; pre.textContent=text.trim().slice(0,1500); dt.appendChild(pre); note.appendChild(dt);
-  }catch(e){ note.textContent='Không đọc được chữ: '+e.message+'. Kiểm tra mạng ở lần đầu mở bộ đọc, hoặc nhập tay.'; }
-  btn.disabled=false; ocrBusy=false; };
+/* Đọc nửa trên trang đầu (canvas full bị giải phóng), trả về kết quả parseVB kèm ảnh cắt chỗ ghi số, ngày */
+async function readHead(full,wk){
+  const h=Math.round(full.height*0.5), c=mk(full.width,h); c.getContext('2d').drawImage(full,0,0,full.width,h,0,0,full.width,h); full.width=1;
+  try{ const {data}=await wk.recognize(c,{},{blocks:true}), lines=[];
+    for(const b of data.blocks||[]) for(const p of b.paragraphs) for(const l of p.lines) if(l.words.length) lines.push(l);
+    lines.sort((a,b)=>a.bbox.y0-b.bbox.y0);
+    let text=''; const map=[]; for(const l of lines){ for(const w of l.words){ map.push({a:text.length,b:text.length+w.text.length,w}); text+=w.text+' '; } text=text.slice(0,-1)+'\n'; }
+    const r=parseVB(text); r.text=text;
+    const part=at=>{ if(!at) return null; const ws=map.filter(x=>x.a<at[1]&&x.b>at[0]).map(x=>x.w); if(!ws.length) return null; const g=(k,f)=>f(...ws.map(w=>w.bbox[k]));
+      return {crop:lineCrop(c,{x0:g('x0',Math.min)-20,y0:g('y0',Math.min)-8,x1:g('x1',Math.max)+30,y1:g('y1',Math.max)+8}),conf:Math.min(...ws.filter(w=>/\d/.test(w.text)).map(w=>w.confidence))}; };
+    const s=part(r.soAt), n=part(r.ngayAt); r.soCrop=s?s.crop:''; r.ngayCrop=n?n.crop:'';
+    if(!r.soAt) r.soCrop=lineCrop(c,{x0:12,y0:3,x1:c.width-12,y1:Math.round(c.height*0.4)});   // không thấy số: cho xem cả phần đầu văn bản
+    if(s&&s.conf<OCR_SURE) r.why.push('chữ số của số ký hiệu mờ'); if(n&&n.conf<OCR_SURE) r.why.push('chữ số của ngày mờ');
+    return r;
+  } finally { c.width=1; }
+}
+let OCR_WAIT=90000;
+const OCR_SURE=75;   // dưới mức tin cậy này thì nhắc soát
+let readKey='';      // trang đầu (kèm khung cắt, chiều xoay) đã đọc xong, để mở lại hộp không phải đọc lại
+const pageKey=p=>JSON.stringify([p.id,p.corners,p.rot]);
+function showRead(r){ for(const [id,k] of [['#soCrop','soCrop'],['#ngayCrop','ngayCrop']]){ const im=$(id), u=r&&r[k]; im.style.display=u?'':'none'; im.style.maxHeight=(id==='#soCrop'&&r&&!r.so)?'none':''; if(u) im.src=u; else im.removeAttribute('src'); } if(!r) readNote('',''); }
+function readNote(t,cls){ const n=$('#ocrNote'); n.className='note rdst'+(cls?' '+cls:''); n.textContent=t; n.style.display=t?'':'none'; }
+async function autoRead(force){
+  if(ocrBusy||!pages.length) return; const p=pages[0], key=pageKey(p); if(!force&&readKey===key) return;
+  ocrBusy=true; const btn=$('#ocrBtn'); btn.disabled=true; let wk=null; const live=()=>pages.length&&pageKey(pages[0])===key&&exPage===p.id, say=(t,c)=>{ if(live()) readNote(t,c); };
+  say('Đang đọc số ký hiệu và ngày… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.','');
+  try{ wk=await ocrWorker((st,pr)=>{ if(st==='recognizing text') say(`Đang đọc số ký hiệu và ngày ${Math.round(pr*100)}%… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.`,''); });
+    const r=await readHead(await renderPage(p,2339),wk);
+    if(live()){ readKey=key; const put=(id,v)=>{ if(force?v:!touched.has(id)){ $(id).value=v; if(force) touched.delete(id); } }; put('#fSo',r.so); put('#fNgay',r.ngay); put('#fLoai',r.loai); suggestName(); showRead(r);
+      readNote((r.why.length?'Cần soát: '+r.why.join('; ')+'.':'Đã đọc được số và ngày. Hãy so với ảnh cắt bên dưới trước khi lưu.')+(nameDirty?' Tên file giữ như đã gõ; xóa trắng ô tên để dùng tên gợi ý.':''),r.why.length?'warn':'ok');
+      const dt=document.createElement('details'); dt.innerHTML='<summary>Xem chữ máy đọc được</summary>'; const pre=document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto'; pre.textContent=r.text.trim().slice(0,1500); dt.appendChild(pre); $('#ocrNote').appendChild(dt); }
+  }catch(e){ say('Không đọc được chữ: '+(e&&e.message||e)+'. Lần đầu cần có mạng để tải bộ đọc. Hãy nhập tay hoặc bấm “Đọc lại”.','warn'); }
+  if(wk){ try{ await wk.terminate(); }catch(e){} } btn.disabled=false; ocrBusy=false;
+  if(!live()&&$('#ovExport').classList.contains('show')) autoRead(false);
+}
+$('#ocrBtn').onclick=()=>{ if(!ocrBusy) autoRead(true); };
+$('#fTen').addEventListener('change',()=>{ if(!$('#fTen').value.trim()){ nameDirty=false; suggestName(); } });
 $('#fTen').addEventListener('input',()=>{ nameDirty=true; });
 $('#btnMenu').onclick=()=>{ syncCap(); $('#mnTrash').textContent='Thùng rác'+(trash.length?` (${trash.length})`:''); $('#mnInfo').textContent='Phiên bản '+VERSION+'. Để cập nhật bản mới, bấm “Làm mới / cập nhật phần mềm”: chỉ xóa bộ nhớ đệm của phần mềm, các file trong Kho và trang đang làm vẫn còn. Không xóa “dữ liệu trang web” của Safari vì sẽ mất Kho.'; $('#ovMenu').classList.add('show'); };
 $('#mnClose').onclick=()=>$('#ovMenu').classList.remove('show');
@@ -1143,6 +1206,37 @@ function openDocMenu(d){ curDoc=d; $('#dcTitle').textContent=d.name; $('#ovDoc')
 function renameDoc(d){ $('#rnInp').value=d.name; chipsFor('#rnChips','#rnInp',null,d.id); $('#ovRename').classList.add('show');
   $('#rnNo').onclick=()=>$('#ovRename').classList.remove('show');
   $('#rnYes').onclick=async()=>{ const n=sanitizeName($('#rnInp').value).replace(/\.pdf$/i,''); d.name=uniqueName(n,d.id); await docPut(d); $('#ovRename').classList.remove('show'); renderLib(); toast('Đã đổi tên: '+d.name); }; setTimeout(()=>{ $('#rnInp').focus(); $('#rnInp').select(); },200); }
+/* Đặt tên hàng loạt theo số ký hiệu: đọc trang đầu từng file, xem tên cũ và tên mới, chỉ đổi file được đánh dấu khi bấm Đổi tên */
+const nm={rows:[],stop:false,run:0};
+function nmSync(){ const n=nm.rows.filter(x=>x.cb.checked).length; $('#nmYes').textContent=nm.reading?'Đang đọc…':`Đổi tên (${n})`; $('#nmYes').disabled=nm.reading||!n;
+  const cnt={}; for(const x of nm.rows){ x.nn=x.inp.value.trim()?sanitizeName(x.inp.value).replace(/\.pdf$/i,''):''; if(x.cb.checked&&x.nn) cnt[x.nn.toLowerCase()]=(cnt[x.nn.toLowerCase()]||0)+1; }
+  for(const x of nm.rows){ const k=x.nn.toLowerCase(), dup=x.cb.checked&&x.nn&&(cnt[k]>1||docs.some(d=>d.id!==x.d.id&&d.name.toLowerCase()===k)); x.dup.style.display=dup?'':'none'; } }
+async function openNames(list){
+  if(!list.length) return; if(ocrBusy) return toast('Đang đọc chữ cho văn bản khác, chờ một chút rồi thử lại',3500);
+  const my=++nm.run; nm.rows=[]; nm.reading=true; ocrBusy=true; const box=$('#nmList'); box.textContent=''; $('#ovNames').classList.add('show');
+  for(const d of list){ const el=document.createElement('div'); el.className='nmr'; el.innerHTML='<label class="top"><input type="checkbox"><span class="old"></span></label><img class="rdcrop s" alt="Ảnh cắt chỗ ghi số ký hiệu" style="display:none"><img class="rdcrop n" alt="Ảnh cắt chỗ ghi ngày" style="display:none"><input type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tên mới (để trống thì giữ tên cũ)"><div class="st">Chờ đọc…</div><div class="st dup" style="display:none">Trùng tên file khác, máy sẽ tự thêm (2), (3)…</div>';
+    const x={d,cb:el.querySelector('input'),inp:el.querySelector('input[type=text]'),st:el.querySelector('.st'),dup:el.querySelector('.dup'),el}; el.querySelector('.old').textContent='Tên cũ: '+d.name; x.cb.setAttribute('aria-label','Đổi tên file này'); x.inp.setAttribute('aria-label','Tên mới');
+    x.cb.onchange=()=>{ x.touched=true; nmSync(); }; x.inp.oninput=()=>{ x.touched=true; x.cb.checked=!!x.inp.value.trim(); nmSync(); }; nm.rows.push(x); box.appendChild(el); }
+  nmSync(); let wk=null, bad=0;
+  try{ $('#nmInfo').textContent='Đang mở bộ đọc chữ…'; wk=await ocrWorker();
+    for(let i=0;i<nm.rows.length&&nm.run===my;i++){ const x=nm.rows[i]; $('#nmInfo').textContent=`Đang đọc file ${i+1}/${nm.rows.length}…`; x.st.textContent='Đang đọc…';
+      try{ const its=await docItems(x.d).catch(()=>{ throw new Error('Không đọc được file này (PDF từ ngoài hoặc nén tách lớp), giữ nguyên tên. Có thể gõ tên mới.'); });
+        const r=await readHead(await itemCanvas(its[0]),wk); if(nm.run!==my) break;
+        for(const [q,u] of [['.s',r.soCrop],['.n',r.ngayCrop]]) if(u){ const im=x.el.querySelector(q); im.src=u; im.style.display=''; if(q==='.s'&&!r.so) im.style.maxHeight='none'; }
+        const name=r.so?nameFrom(r.so,r.ngay,''):''; if(!x.touched){ x.inp.value=name; x.cb.checked=!!name&&!r.why.length&&name!==x.d.name; }
+        if(r.why.length) bad++; x.st.className='st'+(r.why.length?' warn':''); x.st.textContent=r.why.length?'Cần soát: '+r.why.join('; ')+'.':name===x.d.name?'Tên đã đúng số ký hiệu.':'Đã đọc được số và ngày.';
+      }catch(e){ bad++; x.st.className='st warn'; x.st.textContent=e.message; }
+      nmSync(); }
+    if(nm.run===my) $('#nmInfo').textContent=`Đã đọc ${nm.rows.length} file`+(bad?`, ${bad} file cần soát (chưa đánh dấu sẵn)`:'')+'. So tên mới với ảnh cắt, sửa nếu sai. Chỉ file có dấu chọn mới được đổi tên.';
+  }catch(e){ if(nm.run===my) $('#nmInfo').textContent='Không mở được bộ đọc chữ: '+(e&&e.message||e)+'. Lần đầu cần có mạng. Vẫn có thể gõ tên mới bằng tay.'; for(const x of nm.rows) if(x.st.textContent==='Chờ đọc…') x.st.textContent=''; }
+  if(wk){ try{ await wk.terminate(); }catch(e){} } ocrBusy=false; if(nm.run===my){ nm.reading=false; nmSync(); }
+}
+$('#nmNo').onclick=()=>{ nm.run++; nm.rows=[]; nm.reading=false; $('#ovNames').classList.remove('show'); $('#nmList').textContent=''; };
+$('#nmYes').onclick=async()=>{ if(nm.reading) return; nmSync(); const L=nm.rows.filter(x=>x.cb.checked&&x.nn&&x.nn!==x.d.name&&docs.includes(x.d)); let n=0;
+  try{ for(const x of L){ const old=x.d.name; x.d.name=uniqueName(x.nn,x.d.id); try{ await docPut(x.d); n++; }catch(e){ x.d.name=old; throw e; } } $('#nmNo').onclick(); sel.clear(); toast(`Đã đổi tên ${n} file`,3000); }
+  catch(e){ toast(`Đổi được ${n}/${L.length} file, lỗi: ${e.message}`,6000); } renderLib(); };
+$('#selName').onclick=()=>openNames(docs.filter(d=>sel.has(d.id)).sort((a,b)=>b.created-a.created));
+$('#dcAuto').onclick=()=>{ $('#ovDoc').classList.remove('show'); openNames([curDoc]); };
 let trash=[]; const TRASH_DAYS=30;
 async function delDocs(ids){ if(!ids.length) return; if(!await ask('Chuyển vào Thùng rác?',ids.length===1?`File này nằm trong Thùng rác ${TRASH_DAYS} ngày, khôi phục được ở Cài đặt > Thùng rác.`:`${ids.length} file nằm trong Thùng rác ${TRASH_DAYS} ngày, khôi phục được ở Cài đặt > Thùng rác.`)) return;
   for(const id of ids){ const d=docs.find(x=>x.id===id); if(!d) continue; d.deleted=Date.now(); await docPut(d); trash.push(d); docs=docs.filter(x=>x.id!==id); sel.delete(id); if(id===draftDocId) draftDocId=null; } renderLib(); toast(`Đã chuyển ${ids.length} file vào Thùng rác (giữ ${TRASH_DAYS} ngày)`,3500); }
