@@ -1,6 +1,9 @@
 # Tiến độ — scan-vb
 
-## Hiện trạng: v2.3 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+## Hiện trạng: v2.4 (25/12/2026) — trên GitHub quyethsr-eng/SCAN_VB
+v2.4: dò viền thêm chuẩn hoá chiếu sáng (giấy tối một bên), chốt chặn loại khung cắt ngang chữ / khung nằm lọt trong giấy, giấy chạm 3-4 mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ (kèm nhãn 'Kiểm tra viền'). Đo trên 56 cảnh: 16 cảnh (gồm 2 ảnh thật dựng lại) 0,88→0,93; 40 cảnh ngẫu nhiên 0,85→0,86. Chưa giải được: chồng giấy so le cùng màu. Không dùng OpenCV.js (nặng ~8 MB, cùng cách làm contour nên không giải được ca này).
+
+### Bản 2.3
 v2.3: nút chụp giữa thanh dưới dùng camera máy (đầy đủ độ phân giải); sửa lỗi nút giữa bị ẩn từ v2.1 (trùng tên class .cam); chụp xong mở ngay khung viền để xem/chỉnh/chụp lại; 'Xem trước' toàn bộ trang (phóng to 100%) trước khi tạo PDF; cảnh báo độ nét thấp theo dpi; PDF mặc định 250 dpi q0,82. Quét trực tiếp chuyển vào Menu (thử nghiệm: Safari thường chỉ cho video 720p-1080p, chưa kiểm trên máy thật).
 
 ### Bản 2.2
