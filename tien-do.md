@@ -43,3 +43,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Nền là 2.4.1, đưa lại giao diện và camera hàng loạt của 2.5 (người dùng chọn "Camera trong app"), nút giữa mở camera này, "Camera máy" là lựa chọn phụ (Cài đặt).
 - Sửa khi rà: bấm Xong lúc đang xử lý trang vừa chụp (chờ xong rồi mới đóng, trang không bị mất khỏi danh sách), tự mở lại camera khi quay về app, bỏ thông báo che khung camera, chữ/nút nhỏ thêm một nấc.
 - PDF: mặc định 200 dpi (trước 250), thêm mức 250 và 300 dpi; mỗi trang tự hạ mức JPEG nếu độ giống ảnh gốc chỉ kém <0,8 dB; trang Đen trắng ghi 1-bit nén Flate. Đo (ảnh giả 12 MP, tự tạo): bản cũ 640-680 KB/trang, mặc định mới 464-493 KB (-28%), Đen trắng 40-55 KB (so với ~500 KB).
+
+## v2.7 (25/12/2026) — khung vuông góc mặc định, camera mượt
+- Camera trong app: khung chữ nhật vuông góc cố định (tỉ lệ A4), không dò viền trực tiếp nữa nên hết giật (mỗi lần kiểm tra ~1 ms). Tự chụp theo độ đứng yên của máy. Ảnh chụp lấy đúng vùng trong khung, chỉnh lại sau bằng "Sửa đổi" / Cắt viền.
+- Ảnh từ Camera máy hoặc Chọn ảnh: khung mặc định là cả ảnh (vuông góc), nút "Tự dò viền" trong trình sửa vẫn dùng được. Cài đặt có chọn "Vuông góc / Tự dò viền" và "Cố định / Tự dò (thử)" cho camera.
+- Khung tự dò (nếu bật) được nội suy 60 khung/giây nên chuyển động mượt dù dò vài lần mỗi giây.
