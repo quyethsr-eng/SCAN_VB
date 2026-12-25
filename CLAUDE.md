@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+App web tiếng Việt "Scan văn bản → PDF", dùng chủ yếu trên iPhone (Safari), chạy tại https://quyethsr-eng.github.io/SCAN_VB/. Giao diện, chú thích mã và commit đều viết tiếng Việt. Lịch sử từng bản, số đo và những gì chưa thử nằm ở `tien-do.md`; đọc các mục cuối trước khi sửa (mục "Hiện trạng" đầu file vẫn dừng ở v2.4).
+
+## Ràng buộc
+
+- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài duy nhất là tesseract.js trong `ocr/`; nguồn, phiên bản, SHA-256 ghi ở `ocr/NGUON.md`, đổi tệp thì cập nhật theo.
+- Repo công khai: không commit ảnh văn bản thật hay dữ liệu hồ sơ. Ảnh thử phải là ảnh giả tự tạo.
+- Giữ màu gốc (con dấu đỏ, chữ ký xanh); không tự ép xám hoặc đen trắng.
+
+## Lệnh
+
+Không có bước build, lint hay bộ test; `index.html` là mã chạy trực tiếp.
+
+```bash
+# Chạy thử (http://localhost:8080). Cần http: mở bằng file:// thì không có service worker và OCR không chạy
+python3 -m http.server 8080
+
+# Kiểm tra cú pháp phần <script> trong index.html
+node -e 'const h=require("fs").readFileSync("index.html","utf8");for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log("OK")'
+```
+
+Thử bằng trình duyệt tự động (Playwright/Chrome) thì đặt `serviceWorkers: 'block'`, nếu không sẽ nhận bản cũ trong bộ nhớ đệm. Mã là script thường, không phải module, nên `page.evaluate` gọi thẳng được các hàm và biến toàn cục (`ingestCanvas`, `pages`, `docs`, `buildPDF`…). Chrome không thay được Safari ở phần camera, bảng chia sẻ và Lưu vào Tệp: chưa thử trên iPhone thì phải nói rõ.
+
+## Phát hành
+
+GitHub Pages phục vụ các tệp ở gốc repo, nhánh `main`. Mỗi bản mới phải đổi cùng lúc:
+
+1. `VERSION` trong `index.html` và thêm dòng vào "Nhật ký" ở chú thích đầu file.
+2. `CACHE` (và chú thích) trong `sw.js`. Service worker trả bản trong bộ nhớ đệm trước, tải bản mới ngầm, nên quên đổi thì iPhone vẫn chạy bản cũ.
+3. Thêm một mục cuối `tien-do.md`.
+
+Tệp trong `ocr/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
+
+Hướng dẫn người dùng cập nhật bằng Cài đặt > "Làm mới / cập nhật phần mềm". Không bảo họ xóa dữ liệu trang web của Safari vì sẽ mất toàn bộ Kho.
+
+## Kiến trúc
+
+Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú thích `/* ---------- … ---------- */` và `/* ===== … ===== */`; `grep -n '/\* [-=]\{5,\}' index.html` cho mục lục.
+
+**Luồng chính:** camera trong app (`camShoot`), camera máy hoặc chọn ảnh (`addFiles`) → `ingestCanvas` tạo trang → `renderPage` (xoay → `warp` nắn phẳng → `enhance` cân sáng, màu) → `pagesToItems` nén từng trang → `buildPDF` tự ghi PDF → `saveDoc` lưu vào Kho.
+
+**Hai loại dữ liệu**, trong IndexedDB `scanvb`:
+- `pages`: trang đang làm. Giữ ảnh nguồn cùng thông số chỉnh sửa (`corners` tỉ lệ 0–1 theo ảnh đã xoay, `rot`, `mode`, `sharp`…); ảnh kết quả luôn dựng lại từ nguồn, nên chỉnh sửa không làm hỏng ảnh gốc. Thứ tự trang nằm ở localStorage `scanvb_order`.
+- `docs`: file PDF trong Kho (blob, ảnh nhỏ, `ho` = hồ sơ, `deleted` = đang ở Thùng rác, tự xóa sau 30 ngày). Lúc khởi động tách thành hai mảng `docs` và `trash`. Thêm trường mới cho file thì sửa cả `backupAll` và `restoreFrom`, nếu không sao lưu sẽ mất trường đó.
+
+**`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
+
+**OCR** nạp khi cần, dùng ở hai nơi: `parseVB` gợi ý loại/số/ngày từ nửa trên trang đầu; `docToDocx` chuyển PDF sang Word, trong đó `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+
+**Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
+
+**Camera trong app:** khung hình và khung quét chốt đồng bộ ngay lúc bấm chụp, xử lý ảnh xếp hàng chạy nền. Đừng thêm bước chờ trước khi lấy khung hình, đó là lỗi đã sửa ở v2.15 (ảnh mờ, lệch khung).
