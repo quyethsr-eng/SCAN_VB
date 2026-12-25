@@ -63,3 +63,7 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 ## v2.10 (25/12/2026) — Nén để gửi
 - Kho > Thêm… > "Nén để gửi" (và nút "Nén để gửi" ở màn hình sau khi tạo PDF): 3 mức Gọn (cạnh dài 2000 px ~170 dpi), Nhỏ (1500 px ~130 dpi), Nhỏ nhất (1100 px ~95 dpi); hiện dung lượng mới rồi Gửi Zalo / Chia sẻ / Mở xem / Lưu thành file mới. File gốc không đổi. Trang Đen trắng và trang vốn đã nhỏ giữ nguyên.
 - Đo trên file giả 3 trang (mức Nét 250 dpi, 2,5 MB): Gọn 1,0 MB (-60%), Nhỏ 563 KB (-78%), Nhỏ nhất 308 KB (-88%). Chữ ở mức Nhỏ vẫn đọc rõ khi xem 100 dpi.
+
+## v2.11 (25/12/2026) — Thùng rác + nhắc sao lưu
+- Xóa file trong Kho nay chuyển vào Thùng rác (Cài đặt > Thùng rác) 30 ngày, khôi phục hoặc xóa hẳn được, quá hạn tự xóa khi mở app. Sao lưu không gồm file trong thùng rác.
+- Nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu.
