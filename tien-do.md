@@ -97,3 +97,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đã sửa: bỏ dòng có độ tin cậy trung bình <50% hoặc từ dài toàn chữ hoa vô nghĩa; vần kết thúc c/ch/p/t mà không có dấu sắc/nặng thì đổi thành sắc (tôt→tốt); ngày dùng dấu :;., thành dd/mm/yyyy; "01-KL, TW" thành "01-KL/TW"; nối đoạn bị tách giữa chừng; đề mục dạng "1. ..." in đậm; tô vàng mọi từ chứa số (<97% tin cậy) và từ <90%.
 - Đo trên ảnh chụp màn hình PDF thật của người dùng (không đưa lên repo, chỉ ở /tmp): đọc trực tiếp ảnh 1243x1019 ≈150 dpi: 95,2% ký tự, 83,9% từ; qua đường app (xử lý + JPEG) 93,6% ký tự, 81,3% từ. Lỗi chủ yếu là nhầm dấu mũ/hỏi/ngã (tốt→tôt, để→đề, phấn→phần). Thử tăng cỡ ảnh, tăng tương phản, chế độ trang khác, model tiếng Việt float 12 MB: không cải thiện đáng kể (+0,5 điểm).
 - Kết luận: Tesseract tiếng Việt không đạt 95% theo từ trên ảnh này. Cần ảnh gốc độ phân giải cao hơn, màn soát lỗi, hoặc engine khác.
+
+## v2.18 (25/12/2026) — Chuyển Word: màn Soát lỗi + sửa lỗi còn lại
+- Sau khi đọc chữ, hiện màn "Soát lỗi": mỗi dòng có ảnh gốc cắt từ trang và ô chữ máy đọc sửa trực tiếp; từ nghi sai tô vàng; công tắc "Chỉ hiện dòng nghi sai". Dòng đã sửa tay không còn tô vàng trong Word.
+- Sửa thêm: bỏ ký tự thừa đầu/cuối dòng (_, ƒ, ì…), dấu chấm đứng trước chữ thường thành dấu phẩy, "HL" đầu đề mục thành "III.", "05 -CT TW" thành "05-CT/TW", nối đoạn bị ngắt, căn lề đều cho đoạn 2 dòng, tô vàng thưa hơn (từ <84%, số <95%).
+- Thử trên ảnh thật của người dùng (chỉ ở /tmp): 27 dòng, 23 dòng nghi sai, 58/429 từ tô vàng (trước 91).
+- Auto mode chặn việc cài thử gói OCR khác (pdfmarkdown-ppocrv5-models) nên chưa đo engine thứ hai.
