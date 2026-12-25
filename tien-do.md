@@ -81,3 +81,8 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Hộp "Tạo PDF": "Kiểu nén màu" > "Tách lớp chữ và nền". Nền 1/3 độ phân giải, lớp chữ/con dấu nửa độ phân giải, mặt nạ 1-bit đủ độ phân giải. Trang nhiều hình ảnh (>28% pixel mực) tự giữ kiểu thường.
 - Đo trên trang giả (chữ, dấu đỏ, chữ ký xanh): 452 KB -> 189 KB (-58%). Chữ đọc tốt; nét mảnh của con dấu bị răng cưa/nhạt, có vết trắng chỗ dấu chồng chữ. Không nên dùng cho hồ sơ gốc cho tới khi cải tiến.
 - File tách lớp không dùng được Quản lý trang (ghép/tách); app báo rõ.
+
+## v2.15 (25/12/2026) — Camera chụp tức thì
+- Lỗi người dùng báo: bấm chụp xong ~2 giây mới lưu; di chuyển tay ngay sau chụp thì ảnh mờ và lệch khung.
+- Nguyên nhân (đọc mã): camShoot chờ takePhoto (ảnh tĩnh, chậm trên iPhone), rồi chụp thêm 2 khung cách 70 ms và chọn khung nét nhất (có thể là khung lúc tay đã dịch), rồi mới xử lý ảnh; trong lúc đó nút chụp bị khóa.
+- Sửa: lấy khung hình ngay tại lúc bấm (đồng bộ), khung quét chốt cùng lúc; xử lý ảnh chạy nền theo hàng đợi, chụp tiếp được ngay; "Xong" đợi hàng đợi xử lý xong. takePhoto chỉ còn dùng cho "Thử độ nét camera".

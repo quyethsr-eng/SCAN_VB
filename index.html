@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.14 - Nén tách lớp chữ/nền (thử nghiệm, tùy chọn khi tạo PDF).
+  Nhật ký: 2.15 - Camera: chốt khung hình ngay lúc bấm chụp (không chờ ảnh tĩnh, không lấy thêm khung sau), xử lý ảnh chạy nền để chụp tiếp ngay.
+   2.14 - Nén tách lớp chữ/nền (thử nghiệm, tùy chọn khi tạo PDF).
    2.13 - Đọc chữ tự động (OCR tiếng Việt, chạy trên máy) gợi ý loại, số ký hiệu, ngày, tên file.
    2.12 - Thanh trượt độ rõ chữ có giữ-để-so-sánh với ảnh gốc, thẻ Hồ sơ.
    2.11 - Thùng rác: file xóa khỏi Kho nằm trong Thùng rác 30 ngày, khôi phục hoặc xóa hẳn được; nhắc sao lưu khi quá 7 ngày hoặc có từ 5 file mới chưa sao lưu. 2.10 - Nén để gửi: nén file PDF trong Kho xuống 3 mức (Gọn / Nhỏ / Nhỏ nhất), xem dung lượng mới rồi Gửi Zalo, Chia sẻ hoặc lưu thành file mới; file gốc giữ nguyên. 2.9.1 - sửa lỗi camera trong app không mở được trên iPhone: thử lần lượt nhiều mức yêu cầu (4032×3024, 1920×1080, mặc định), báo đúng tên lỗi và cách khắc phục (quyền camera), không tự bật camera máy khi lỗi. 2.9 - quản lý trang của file PDF trong Kho: thêm các trang đang làm, ghép file khác vào, xóa, sắp xếp lại, tách trang đã chọn thành file mới; ghép nhiều file đã chọn trong Kho thành một. 2.8 - công cụ Thử độ nét camera (Cài đặt): đo độ phân giải camera trong app ở nhiều mức yêu cầu, chụp so sánh camera trong app và camera máy, hiện ảnh cắt 100% và ước lượng dpi. 2.7 - khung quét mặc định hình chữ nhật vuông góc (cố định trên camera, mượt, không còn giật; chỉnh/dò viền sau khi chụp), tự chụp theo độ đứng yên của máy, tuỳ chọn khung tự dò có chuyển động mượt. 2.6 - PDF nhỏ hơn (mức nén tự chỉnh theo từng trang để giữ độ nét, thêm mức 200 dpi làm mặc định, trang Đen trắng ghi dạng 1-bit nén Flate), chữ/nút nhỏ hơn nữa, camera hàng loạt: chờ trang đang xử lý khi bấm Xong, tự mở lại camera khi quay lại app. 2.5 - chụp hàng loạt kiểu CamScanner (khung dò viền trực tiếp, chụp liên tiếp, ảnh thu nhỏ + Sửa đổi, Xóa trang vừa chụp, Xong; chọn khung nét nhất trong 3 khung), bố cục mới: Trang chủ (lưới công cụ + Gần đây), chữ và nút nhỏ gọn. 2.4 - dò viền: chuẩn hoá chiếu sáng, chốt chặn loại khung cắt ngang chữ, giấy chạm mép ảnh thì lấy cả khung, không chắc thì lấy cả tờ. 2.3 - nút chụp giữa dùng camera máy (ảnh đầy đủ độ phân giải), chụp xong mở ngay màn hình chỉnh khung/xem trước trang, Xem trước toàn bộ trang trước khi tạo PDF (phóng to 100%), cảnh báo độ nét thấp theo dpi, PDF mặc định 250 dpi; quét trực tiếp chuyển vào Menu (thử nghiệm). 2.2 - làm chữ rõ hơn (làm nét + tăng tương phản, có mức Tắt/Vừa/Mạnh), chất lượng PDF cao hơn, camera trực tiếp báo độ phân giải và có nút Camera máy (nét nhất), tự chọn/kéo khung ngay trên camera. 2.1 - dò viền mới (nhiều cách phân tách + chấm điểm), camera trực tiếp có khung viền và tự chụp, chụp liên tục, kính lúp khi kéo góc, cảnh báo ảnh mờ/tối/viền chưa chắc. 2.0.1 - sửa lời hướng dẫn cập nhật (không xóa dữ liệu trang web). 2.0 - thêm Kho tập tin (lưu bản scan, tìm kiếm, sắp xếp, đổi tên, gợi ý số kế tiếp, chọn nhiều file gửi Zalo/lưu, sao lưu - khôi phục .zip), thanh dưới có nút chụp lớn. 1.1 - thêm nút Gửi Zalo (bảng chia sẻ của iPhone, kèm file PDF). 1.0 - bản đầu: chụp/chọn ảnh, tự dò viền + chỉnh 4 góc, xoay, sắp thứ tự, Màu/Xám/Đen trắng, gộp PDF, đặt tên file.
@@ -445,7 +446,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.14';
+const VERSION = '2.15';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1313,14 +1314,15 @@ async function camShoot(auto){
   if(cam.busy||cam.paused) return; const v=$('#camV'); if(!v.videoWidth) return; cam.busy=true;
   try{ const s=Math.min(1,MAXSIDE/Math.max(v.videoWidth,v.videoHeight)); const grab=()=>{ const c=mk(v.videoWidth*s,v.videoHeight*s); c.getContext('2d').drawImage(v,0,0,c.width,c.height); return c; };
     const f=$('#camF'); f.style.transition='none'; f.style.opacity='.7'; setTimeout(()=>{ f.style.transition='opacity .3s'; f.style.opacity='0'; },30);
-    let best=null, bs=0;
-    if(cam.ic){ try{ const bl=await cam.ic.takePhoto(); const {img,url}=await loadImg(bl), k=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)); if(Math.abs(img.naturalWidth/img.naturalHeight/(v.videoWidth/v.videoHeight)-1)>0.02){ URL.revokeObjectURL(url); throw new Error('lệch tỉ lệ'); } best=mk(img.naturalWidth*k,img.naturalHeight*k); best.getContext('2d').drawImage(img,0,0,best.width,best.height); URL.revokeObjectURL(url); }catch(e){ cam.ic=null; best=null; } }   // ảnh tĩnh độ phân giải đầy đủ nếu trình duyệt hỗ trợ
-    if(!best){ best=grab(); bs=imageQuality(best).sharp; }
-    if(cam.test){ const kind=cam.test; for(let i=0;i<2&&bs>0;i++){ await sleep(70); const c2=grab(), s2=imageQuality(c2).sharp; if(s2>bs){ best.width=1; best=c2; bs=s2; } else c2.width=1; } cam.busy=false; closeCam(); showTest(kind,best,v.videoWidth+'×'+v.videoHeight); return; }
-    // không có ảnh tĩnh: chụp 3 khung liên tiếp, giữ khung nét nhất
-    for(let i=0;i<2&&bs>0;i++){ await sleep(70); const c2=grab(), s2=imageQuality(c2).sharp; if(s2>bs){ best.width=1; best=c2; bs=s2; } else c2.width=1; }
-    const forced=cam.manual?cam.manual.map(q=>q.slice()):(settings.camDetect?null:camGuide(v)); const p=await ingestCanvas(best,forced,settings.camDetect); cam.list.push(p); cam.shots=cam.list.length; cam.armed=false; cam.lastMove=0; cam.stable=0; syncCamUI(); popScan(p.thumb);
-    if(p.warn){ $('#camRtT').textContent=p.warn==='blur'?'Trang vừa chụp bị mờ':'Trang vừa chụp thiếu sáng'; $('#camRt').style.display='flex'; setTimeout(()=>{ if(cam.list[cam.list.length-1]===p) $('#camRt').style.display='none'; },6000); } else $('#camRt').style.display='none';
+    // v2.15: chốt ngay khung hình tại lúc bấm; không chờ ảnh tĩnh, không chụp thêm khung sau đó (tay đã dịch chuyển sẽ làm mờ/lệch khung)
+    const guide=cam.manual?cam.manual.map(q=>q.slice()):(settings.camDetect?null:camGuide(v)); let best=grab(), bs=0;
+    if(cam.test){ bs=imageQuality(best).sharp; if(cam.ic){ try{ const bl=await cam.ic.takePhoto(); const {img,url}=await loadImg(bl), k=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)); if(Math.abs(img.naturalWidth/img.naturalHeight/(v.videoWidth/v.videoHeight)-1)<=0.02){ const c2=mk(img.naturalWidth*k,img.naturalHeight*k); c2.getContext('2d').drawImage(img,0,0,c2.width,c2.height); const s2=imageQuality(c2).sharp; if(s2>bs){ best.width=1; best=c2; bs=s2; } else c2.width=1; } URL.revokeObjectURL(url); }catch(e){} }
+      const kind=cam.test; cam.busy=false; closeCam(); showTest(kind,best,v.videoWidth+'×'+v.videoHeight); return; }
+    cam.armed=false; cam.lastMove=0; cam.stable=0; cam.pend=(cam.pend||0)+1; cam.busy=false; syncCamUI();
+    cam.chain=(cam.chain||Promise.resolve()).then(async()=>{ try{ const p=await ingestCanvas(best,guide,settings.camDetect); cam.list.push(p); cam.shots=cam.list.length; syncCamUI(); popScan(p.thumb);
+      if(p.warn){ $('#camRtT').textContent=p.warn==='blur'?'Trang vừa chụp bị mờ':'Trang vừa chụp thiếu sáng'; $('#camRt').style.display='flex'; setTimeout(()=>{ if(cam.list[cam.list.length-1]===p) $('#camRt').style.display='none'; },6000); } else $('#camRt').style.display='none';
+    }catch(e){ toast('Lỗi xử lý trang: '+e.message,4000); } cam.pend--; syncCamUI(); if(!$('#cam').classList.contains('show')&&!cam.pend) render(); });
+    return;
   }catch(e){ toast('Lỗi chụp: '+e.message,4000); }
   cam.busy=false; if(!$('#cam').classList.contains('show')) render();
 }
@@ -1330,7 +1332,7 @@ async function camUndo(retake){
   pages=pages.filter(x=>x!==p); await dbDel(p.id); saveOrder(); cam.armed=!!retake; cam.stable=0; $('#camRt').style.display='none'; syncCamUI(); if(!retake) toast('Đã xóa trang vừa chụp',1500);
 }
 $('#camShot').onclick=()=>camShoot(false);
-const camWait=async()=>{ for(let i=0;i<80&&cam.busy;i++) await sleep(100); };
+const camWait=async()=>{ for(let i=0;i<150&&(cam.busy||cam.pend);i++) await sleep(100); };
 $('#camClose').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n){ setView('draft'); toast(`Đã giữ ${n} trang trong mục Đang làm`,3000); } };
 $('#camDone').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n) setView('draft'); else toast('Chưa chụp trang nào',1800); };
 document.addEventListener('visibilitychange',async()=>{ if(document.visibilityState!=='visible'||!$('#cam').classList.contains('show')) return;
