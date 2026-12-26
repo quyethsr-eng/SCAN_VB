@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.22 - Nút Quét tài liệu cạnh nút chụp: đọc chữ in trên máy, lọc số ký hiệu, ngày, trích yếu, tác giả của từng trang, màn soát có ảnh, xuất mục lục Word theo file mẫu. Dữ liệu ở kho IndexedDB riêng 'scanvb_ml'. Đọc PDF từ ngoài bằng pdf.js nhúng sẵn (thư mục pdfjs/).
+  Nhật ký: 2.23 - Quét tài liệu đọc được tờ số, số văn bản, ngày tháng viết tay (mạng nơ-ron nhỏ trong thư mục so/, chạy trên máy), xét chéo thứ tự giữa các trang, gợi ý chạm để chọn; tên địa danh lấy cách viết gặp nhiều nhất.
+    2.22 - Nút Quét tài liệu cạnh nút chụp: đọc chữ in trên máy, lọc số ký hiệu, ngày, trích yếu, tác giả của từng trang, màn soát có ảnh, xuất mục lục Word theo file mẫu. Dữ liệu ở kho IndexedDB riêng 'scanvb_ml'. Đọc PDF từ ngoài bằng pdf.js nhúng sẵn (thư mục pdfjs/).
    2.21 - Đọc được văn bản có số, ngày viết tay: điền phần in (ký hiệu, năm), để trống chữ số viết tay cho người dùng gõ; tách ô số/ký hiệu và ngày/tháng/năm; sửa hộp Tạo PDF tràn mép phải trên iPhone.
    2.20 - Tự đọc số ký hiệu và ngày khi mở hộp Tạo PDF, tên file dạng số_ngày (123-QĐ-UBND_2021-03-05), ảnh cắt dòng số để đối chiếu, nhãn Cần soát; đặt tên hàng loạt cho file trong Kho có bảng xem trước.
    2.19 - Chuyển Word: dựng lại bố cục (bảng hai cột đầu văn bản và Nơi nhận/chữ ký, thứ tự đọc theo trang, tự chia đoạn), sửa số 1/Ì, TT-BGDĐT, khoảng trắng số hiệu; số hiệu/ngày luôn tô vàng.
@@ -350,7 +351,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
     <div class="btns3"><button id="mlSoat" class="primary">Soát</button><button id="mlWord">Xuất Word</button><button id="mlAdd">+ Thêm trang</button></div>
     <button id="mlClear" class="ghost danger" style="margin-top:4px;padding-left:0">Xóa danh sách, làm sổ mới</button></section>
   <section class="card" id="mlSt" style="display:none"><div id="mlStT"></div><div class="mlpr"><i id="mlPr"></i></div><button id="mlGo" style="margin-top:8px">Đọc tiếp</button></section>
-  <section class="card empty" id="mlEmpty"><b style="color:var(--ink);font-size:16px">Quét văn bản, điền mục lục Word</b><p style="margin:8px 0 14px">App đọc chữ in ngay trên máy và lọc ra số ký hiệu, ngày, trích yếu, tác giả. Tờ số và chữ viết tay cần gõ theo ảnh.</p><button id="mlAdd0" class="primary" style="min-height:46px;font-size:15px;padding:0 22px">Thêm trang</button></section>
+  <section class="card empty" id="mlEmpty"><b style="color:var(--ink);font-size:16px">Quét văn bản, điền mục lục Word</b><p style="margin:8px 0 14px">App đọc chữ in ngay trên máy và lọc ra số ký hiệu, ngày, trích yếu, tác giả. App thử đọc cả tờ số, số, ngày viết tay; các ô đỏ cần so với ảnh.</p><button id="mlAdd0" class="primary" style="min-height:46px;font-size:15px;padding:0 22px">Thêm trang</button></section>
   <div id="mlList"></div>
 </div>
 </main>
@@ -523,7 +524,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.22';
+const VERSION = '2.23';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1778,6 +1779,88 @@ $('#tsA').onclick=()=>{ $('#ovTest').classList.remove('show'); cam.test='app'; o
 $('#tsB').onclick=()=>$('#inTest').click();
 $('#inTest').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; await busy('Đang đo…'); try{ const {img,url}=await loadImg(f), k=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)), c=mk(img.naturalWidth*k,img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); unbusy(); showTest('native',c); }catch(err){ unbusy(); toast('Lỗi: '+err.message,4000); } });
 
+/* ================= ĐỌC CHỮ SỐ VIẾT TAY (v2.23) ================= */
+/* ---------- tìm vùng có chữ số viết tay ---------- */
+// lines: dòng chữ máy đọc được ở nửa trên trang (tọa độ của ảnh rộng W). Trả về vùng cắt đã nắn nghiêng: {x,y,g,w,t} = góc trái giữa dòng, độ nghiêng, chiều dài, cỡ chữ
+function soVung(lines,W){
+  const ws=lines.flat().filter(w=>w.bbox.x1>w.bbox.x0), h=w=>w.bbox.y1-w.bbox.y0, cy=w=>(w.bbox.y0+w.bbox.y1)/2, P=w=>plain(w.text).toLowerCase();
+  const hs=ws.filter(w=>w.text.length>=3&&/\p{L}{3}/u.test(w.text)).map(h).sort((a,b)=>a-b), t=hs.length?hs[hs.length>>1]:W*0.017, out={t};
+  const qh=ws.filter(w=>w.bbox.x0>W*0.36&&/^(cong|hoa|hoi|chu|nghia|viet|nam)$/.test(P(w))&&w.text===w.text.toUpperCase()), top=qh.length>=2?qh:null;
+  const y0=top?Math.min(...top.map(cy)):0;
+  // độ nghiêng của dòng quốc hiệu (trang chụp thường cong, hai nửa nghiêng khác nhau)
+  let qg=0; if(top){ const Q=top.filter(w=>Math.abs(cy(w)-cy(top[0]))<t*3), mx=Q.reduce((a,w)=>a+w.bbox.x0,0)/Q.length, my=Q.reduce((a,w)=>a+cy(w),0)/Q.length; let u=0,v=0; for(const w of Q){ u+=(w.bbox.x0-mx)*(cy(w)-my); v+=(w.bbox.x0-mx)**2; } if(v>t*t*20) qg=Math.max(-0.12,Math.min(0.12,u/v)); }
+  // dòng số: chữ "Số" ở bên trái, dưới tên cơ quan
+  let best=null; for(const l of lines){ const T=l.filter(w=>w.bbox.x0<W*0.42); if(!T.length) continue; const a=T[0].bbox.x0<W*0.02&&T[1]?T[1]:T[0], y=cy(a); if(a.bbox.x0>W*0.32||y<y0+t*0.8||y>y0+t*12) continue;
+    const s=T.map(w=>w.text).join(' '), p=plain(s).toLowerCase(); if(/^(uy|ban|xa|ubnd|bql|cong hoa|v\/v|ve )/.test(p)) continue;
+    let d=0; if(/^s.{0,2}[:;]/.test(p)) d+=4; else if(/^so\S{2}/.test(p)) d+=2; else if(/^s[o0ae6][^a-z]/.test(p)||/^s.{1,2}\d/.test(p)) d+=3; else if(/^\S{1,3}:/.test(p)) d+=2; if(/ubnd|ub|qd|q[^a-z ]*[- ]|\/ ?[a-z]{1,3}\b|-[a-z]{2}/.test(p)) d+=2; if(/\//.test(p)) d+=1;
+    if(d>=3&&(!best||d>best.d)) best={d,l:T,a,y}; }
+  if(best){ const L=best.l.filter(w=>w.bbox.x0>=best.a.bbox.x0), c=L[L.length-1], xe=Math.max(best.a.bbox.x0+t*8,Math.min(c.bbox.x1,best.a.bbox.x0+t*13)); const dai=cy(c)-cy(best.a), xa=(c.bbox.x0+c.bbox.x1-best.a.bbox.x0-best.a.bbox.x1)/2, g=xa>t*5&&Math.abs(dai/xa)<0.08?dai/xa:qg*0.5;
+    const yy=h(c)<t*1.7&&L.length>1?cy(c)-g*((c.bbox.x0+c.bbox.x1)/2-best.a.bbox.x0):Math.max(...L.map(w=>w.bbox.y1))-t*0.55;
+    out.so={x:best.a.bbox.x0-t*0.3,y:yy,g,w:xe-best.a.bbox.x0+t*0.6,t}; }
+  // dòng ngày: ngang hàng dòng số, chữ năm ở bên phải
+  const mong=x=>out.so?out.so.y+out.so.g*(W*0.3-out.so.x)+qg*(x-W*0.3):null, gan=w=>{ const m=mong(w.bbox.x0); return m==null||Math.abs(cy(w)-m)<t*2.2; };
+  const ny=ws.filter(w=>w.bbox.x0>W*0.6&&gan(w)&&cy(w)>y0+t*1.2&&cy(w)<y0+t*11&&/(19|20)[\dlOoÓ]{2}\.?$/.test(w.text)).sort((a,b)=>cy(a)-cy(b));
+  const tn=ws.filter(w=>w.bbox.x0>W*0.45&&gan(w)&&cy(w)>y0+t*1.2&&cy(w)<y0+t*11&&/^(ngay|thang|th.ng|n.m|ninh,)/.test(P(w))&&w.text!==w.text.toUpperCase()).sort((a,b)=>cy(a)-cy(b));
+  const neo=ny[0]||tn[0];
+  if(neo){ const cung=ws.filter(w=>w!==neo&&w.bbox.x0>W*0.42&&w.bbox.x1<=neo.bbox.x0+t&&Math.abs(cy(w)-cy(neo)-qg*(w.bbox.x0-neo.bbox.x0))<t*0.45+Math.abs(w.bbox.x0-neo.bbox.x0)*0.045&&h(w)<t*2).sort((a,b)=>a.bbox.x0-b.bbox.x0);
+    const ph=cung.find(w=>/[,.]$/.test(w.text)&&w.bbox.x0<W*0.72), dau=cung[0]||neo;
+    const xe=ny[0]?neo.bbox.x1:Math.min(W,dau.bbox.x0+t*19), xs=ph?ph.bbox.x1+t*0.1:ny[0]?Math.max(W*0.42,neo.bbox.x1-t*14.5):dau.bbox.x0;
+    const ref=ph||dau, g=ref!==neo&&neo.bbox.x0-ref.bbox.x0>t*4?(cy(neo)-cy(ref))/((neo.bbox.x0+neo.bbox.x1-ref.bbox.x0-ref.bbox.x1)/2):qg;
+    out.ngay={x:xs,y:cy(neo)+g*(xs-(neo.bbox.x0+neo.bbox.x1)/2),g,w:xe-xs+t*0.4,t}; }
+  else if(out.so&&top){ const xs=W*0.46, xe=Math.min(W,Math.max(...top.map(w=>w.bbox.x1))+t*2); out.ngay={x:xs,y:mong(xs),g:qg,w:xe-xs,t}; }
+  // tờ số bút chì: góc trên phải, trên hoặc cạnh dòng quốc hiệu
+  if(top){ const q=[...top].sort((a,b)=>h(a)-h(b))[top.length>>1]; out.to={x0:W*0.74,x1:W,y0:0,y1:cy(q)+qg*(W*0.9-q.bbox.x0)+t*1.6,che:ws.filter(w=>w.bbox.x1>W*0.7&&w.confidence>55&&w.text.length>=2&&/\p{L}{2}/u.test(w.text)||top.includes(w)).filter(w=>w.bbox.y1>cy(q)+qg*(w.bbox.x0-q.bbox.x0)-t*0.3).map(w=>({...w.bbox,y0:Math.max(w.bbox.y0,w.bbox.y1-t*1.25)}))}; } else out.to={x0:W*0.74,x1:W,y0:0,y1:t*9,che:[]};
+  return out;
+}
+const SO_H=64, SO_T=27;
+// cắt vùng ra ảnh xám cao 64, chữ in cỡ 27: k = tỉ lệ ảnh nguồn / ảnh máy đọc
+function soCat(src,v,k,max){ const s=SO_T/(v.t*k), w=Math.max(48,Math.min(max||640,Math.round(v.w*k*s))), c=mk(w,SO_H), g=c.getContext('2d',{willReadFrequently:true}); g.fillStyle='#fff'; g.fillRect(0,0,w,SO_H); g.imageSmoothingQuality='high'; g.setTransform(s,-v.g*s,0,s,-v.x*k*s,SO_H/2-(v.y*k-v.g*v.x*k)*s); g.drawImage(src,0,0); g.setTransform(1,0,0,1,0,0);
+  const d=g.getImageData(0,0,w,SO_H).data, a=new Uint8Array(w*SO_H); for(let i=0;i<a.length;i++) a[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8; c.width=1;
+  if(v.b){ const q=Array.from(a).sort((x,y)=>x-y)[Math.round(a.length*0.03)], f=170/Math.max(20,255-q); if(f>1) for(let i=0;i<a.length;i++) a[i]=Math.max(0,255-(255-a[i])*f); }   // nét bút chì nhạt: kéo đậm lên
+  return {a,w}; }
+
+// ứng viên tờ số: cụm nét nhạt cao cỡ chữ viết tay, không dính mép ảnh, không trùng chữ in
+function soTo(src,v,k){ const r=soToN(src,v,k,22); return r.length?r:soToN(src,v,k,11); }   // không thấy gì thì tìm nét nhạt hơn
+function soToN(src,v,k,nhat){ const s=SO_T/(v.t*k), z=v.to, w=Math.round((z.x1-z.x0)*k*s), h=Math.round((z.y1-z.y0)*k*s); if(w<40||h<30) return []; const c=mk(w,h), g=c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(src,z.x0*k,z.y0*k,(z.x1-z.x0)*k,(z.y1-z.y0)*k,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data, a=new Uint8Array(w*h); for(let i=0;i<a.length;i++) a[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8; c.width=1;
+  const hi=new Uint32Array(256); for(const x of a) hi[x]++; let n=0,nen=255; for(let i=255;i>0;i--){ n+=hi[i]; if(n>a.length*0.5){ nen=i; break; } } const ng=nen-nhat, m=new Uint8Array(w*h);
+  for(let i=0;i<a.length;i++) if(a[i]<ng) m[i]=1;
+  for(const b of z.che){ const x0=Math.max(0,Math.floor((b.x0-z.x0)*k*s)-2),x1=Math.min(w,Math.ceil((b.x1-z.x0)*k*s)+2),y0=Math.max(0,Math.floor((b.y0-z.y0)*k*s)-2),y1=Math.min(h,Math.ceil((b.y1-z.y0)*k*s)+2); for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) m[y*w+x]=0; }
+  const C=[], st=[]; for(let i=0;i<m.length;i++) if(m[i]===1){ let x0=w,x1=0,y0=h,y1=0,n=0; st.push(i); m[i]=2; while(st.length){ const j=st.pop(), x=j%w, y=(j/w)|0; n++; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const X=x+dx,Y=y+dy; if(X>=0&&Y>=0&&X<w&&Y<h&&m[Y*w+X]===1){ m[Y*w+X]=2; st.push(Y*w+X); } } } if(n>=12) C.push({x0,x1,y0,y1,n}); }
+  const G=C.filter(b=>b.y1-b.y0>=13&&b.y1-b.y0<=75&&b.x1-b.x0<=95&&b.x0>1&&(b.y0>1||b.y1-b.y0<45)&&b.x1<w-2).sort((p,q)=>p.x0-q.x0), R=[]; for(const b of G){ const p=R.find(p=>b.x0-p.x1<16&&b.x0-p.x1>-40&&Math.min(b.y1,p.y1)-Math.max(b.y0,p.y0)>6&&Math.max(b.x1,p.x1)-Math.min(b.x0,p.x0)<110); if(p){ p.x0=Math.min(p.x0,b.x0); p.x1=Math.max(p.x1,b.x1); p.y0=Math.min(p.y0,b.y0); p.y1=Math.max(p.y1,b.y1); p.n+=b.n; } else R.push({...b}); }
+  return R.filter(b=>b.x1-b.x0>=12&&b.n>40).map(b=>{ const hh=b.y1-b.y0+1, f=Math.min(1.6,Math.max(0.6,34/hh)); return {x:z.x0+(b.x0-9/f)/(k*s),y:z.y0+(b.y0+b.y1)/2/(k*s),g:0,w:(b.x1-b.x0+18/f)/(k*s),t:v.t/f,b,xa:Math.hypot((w-b.x1)*0.5,(h-b.y1)*0.3)}; }).sort((p,q)=>q.b.n-p.b.n).slice(0,5); }
+/* ---------- bộ đọc chữ số viết tay (mạng nơ-ron nhỏ, tự huấn luyện, chạy bằng JS thường) ---------- */
+let soNet=null;
+function soLoad(){ return soNet||(soNet=(async()=>{ const r=await fetch('so/so-viet-tay-1.bin'); if(!r.ok) throw new Error('không tải được bộ đọc chữ số'); const b=await r.arrayBuffer(); if(new TextDecoder().decode(new Uint8Array(b,0,4))!=='SOVT') throw new Error('tệp bộ đọc chữ số hỏng'); const n=new DataView(b).getUint32(4,true), L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))); let o=8+n;
+  for(const l of L) if(l.c){ const [i,k,h,w]=l.c, S=new Float32Array(b,o,k); o+=k*4; l.b=new Float32Array(b,o,k); o+=k*4; const q=new Int8Array(b,o,i*k*h*w), m=i*h*w; o+=q.length; o+=(4-o%4)%4; l.w=new Float32Array(q.length); for(let j=0;j<q.length;j++) l.w[j]=q[j]*S[(j/m)|0]; } return L; })().catch(e=>{ soNet=null; throw e; })); }
+// a: ảnh xám cao 64 rộng w. Trả về mảng log xác suất [T][13]; 0–9 chữ số, 10 chữ "tháng", 11 chữ "năm", 12 trống
+async function soRun(im){ const L=await soLoad(); let H=SO_H, W=Math.ceil(im.w/8)*8, C=1, x=new Float32Array(H*W); for(let y=0;y<H;y++) for(let i=0;i<im.w;i++) x[y*W+i]=(255-im.a[y*im.w+i])/255;
+  for(const l of L){
+    if(l.m){ const [mh,mw]=l.m, h=(H/mh)|0, w=(W/mw)|0, o=new Float32Array(C*h*w); for(let c=0;c<C;c++) for(let y=0;y<h;y++) for(let i=0;i<w;i++){ let v=-1e9; for(let a=0;a<mh;a++) for(let b=0;b<mw;b++){ const q=x[c*H*W+(y*mh+a)*W+i*mw+b]; if(q>v) v=q; } o[c*h*w+y*w+i]=v; } x=o; H=h; W=w; continue; }
+    const [ci,co,kh,kw]=l.c, s=l.s, [ph,pw]=l.p, h=((H+2*ph-kh)/s|0)+1, w=((W+2*pw-kw)/s|0)+1, o=new Float32Array(co*h*w);
+    for(let c=0;c<co;c++){ const oc=c*h*w; for(let i=0;i<ci;i++) for(let a=0;a<kh;a++) for(let b=0;b<kw;b++){ const g=l.w[((c*ci+i)*kh+a)*kw+b]; if(g===0) continue; const x0=Math.max(0,Math.ceil((pw-b)/s)), x1=Math.min(w,Math.floor((W-1+pw-b)/s)+1);
+        for(let y=0;y<h;y++){ const yy=y*s+a-ph; if(yy<0||yy>=H) continue; let p=i*H*W+yy*W+x0*s+b-pw, q=oc+y*w+x0; const e=oc+y*w+x1; if(s===1) for(;q<e;q++,p++) o[q]+=g*x[p]; else for(;q<e;q++,p+=s) o[q]+=g*x[p]; } }
+      const B=l.b[c]; for(let j=oc;j<oc+h*w;j++){ const v=o[j]+B; o[j]=l.r&&v<0?0:v; } }
+    x=o; C=co; H=h; W=w; if(((ci*co*kh*kw*h*w)/4e7)|0) await new Promise(r=>setTimeout(r)); }   // nhường màn hình
+  const R=[]; for(let t=0;t<W;t++){ let m=-1e9,z=0; const r=new Float32Array(C); for(let c=0;c<C;c++) m=Math.max(m,x[c*W+t]); for(let c=0;c<C;c++) z+=Math.exp(x[c*W+t]-m); for(let c=0;c<C;c++) r[c]=x[c*W+t]-m-Math.log(z); R.push(r); } return R; }
+// các cách đọc có thể, kèm log xác suất (tìm chùm CTC)
+function soBeam(R,n){ const add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(Math.exp(-Math.abs(a-b))); let B=new Map([['',[0,-Infinity]]]);
+  for(const r of R){ const N=new Map(), put=(k,i,v)=>{ let e=N.get(k); if(!e) N.set(k,e=[-Infinity,-Infinity]); e[i]=add(e[i],v); };
+    for(const [k,[pb,pn]] of B){ const p=add(pb,pn); put(k,0,p+r[12]); const z=k?SO_CH.indexOf(k[k.length-1]):-1; if(z>=0) put(k,1,pn+r[z]); for(let c=0;c<12;c++){ if(r[c]<-9) continue; put(k+SO_CH[c],1,(c===z?pb:p)+r[c]); } }
+    B=new Map([...N].sort((a,b)=>add(...b[1])-add(...a[1])).slice(0,n||24)); }
+  return [...B].map(([s,e])=>({s,p:add(...e)})).sort((a,b)=>b.p-a.p); }
+const SO_CH='0123456789TN';
+/* ---------- soát chéo giữa các trang: tờ số, số văn bản, ngày thường tăng dần theo thứ tự chụp ---------- */
+// D: mỗi trang một danh sách {v,n,p} (chữ, giá trị so sánh, log xác suất đọc). he(a,b): log hợp lý khi b đứng ngay sau a. Trả về mỗi trang các ứng viên kèm xác suất q sau khi xét trang trước, sau
+function soChuoi(D,he){ const KB=-4.5, S=D.map(c=>[...c,{v:null,p:c.length?KB:0}]), add=(a,b)=>{ if(a<b) [a,b]=[b,a]; return b===-Infinity?a:a+Math.log1p(Math.exp(b-a)); }, n=S.length, tr=(a,b)=>a.v===null||b.v===null?-2.2:he(a.n,b.n), F=[], B=[];
+  for(let i=0;i<n;i++) F[i]=S[i].map(b=>i?b.p+S[i-1].reduce((s,a,j)=>add(s,F[i-1][j]+tr(a,b)),-Infinity):b.p);
+  for(let i=n-1;i>=0;i--) B[i]=S[i].map(a=>i<n-1?S[i+1].reduce((s,b,j)=>add(s,B[i+1][j]+b.p+tr(a,b)),-Infinity):0);
+  return S.map((c,i)=>{ const z=c.reduce((s,_,j)=>add(s,F[i][j]+B[i][j]),-Infinity); return c.map((x,j)=>({v:x.v,q:Math.exp(F[i][j]+B[i][j]-z)})).filter(x=>x.v!==null).sort((a,b)=>b.q-a.q); }); }
+const soHeTo=(a,b)=>{ const d=b-a; return d>0?Math.max(-5,-0.5-0.35*d):-6; }, soHeSo=(a,b)=>{ const d=b-a; return d>=0?Math.max(-4.5,-0.7-0.4*d):Math.max(-4.5,-1.7+0.4*d); }, soHeNg=(a,b)=>{ const d=b-a; return d>=0?Math.max(-4,-0.6-0.25*d):Math.max(-4,-1.8+0.25*d); };
+// từ các cách đọc của bộ đọc chữ số → ứng viên
+function soUv(L,re,hai){ const m=new Map(); for(const b of L) for(const x of b){ const k=x.p>-30&&re.exec(x.s); if(!k) continue; const v=hai?k[0].padStart(2,'0'):k[0], c=m.get(v); if(/^0+$/.test(v)) continue; m.set(v,c===undefined?x.p:Math.max(c,x.p)+Math.log1p(Math.exp(-Math.abs(c-x.p)))); } return [...m].map(([v,p])=>({v,n:+v,p})).sort((a,b)=>b.p-a.p).slice(0,16); }
+function soUvNgay(b){ const M=new Map(); for(const x of b||[]){ const k=x.p>-30&&/^(\d{0,2})T(\d{0,2})N((?:19|20)\d\d)?$/.exec(x.s); if(!k) continue; const d=+k[1],m=+k[2]; if((k[1]&&(d<1||d>31))||(k[2]&&(m<1||m>12))) continue; const y=k[3]||'', v=[k[1]&&k[1].padStart(2,'0'),k[2]&&k[2].padStart(2,'0'),y].join('/'); if(k[1]&&k[2]&&y&&!isoDate(d,m,+y)) continue; M.set(v,Math.max(M.get(v)??-Infinity,x.p)); }
+  return [...M].map(([v,p])=>{ const [d,m,y]=v.split('/').map(Number); return {v,n:d&&m&&y?Date.UTC(y,m-1,d)/864e5:NaN,p}; }).sort((a,b)=>b.p-a.p).slice(0,14); }
 /* ================= QUÉT TÀI LIỆU → MỤC LỤC WORD (v2.22) ================= */
 /* ---------- Lọc trích yếu, loại, tác giả từ các dòng chữ của phần đầu văn bản ---------- */
 const ML_LOAI=[...LOAI_CHU,['GIẤY XÁC NHẬN','Giấy xác nhận'],['GIẤY CHỨNG NHẬN','Giấy chứng nhận'],['GIẤY GIỚI THIỆU','Giấy giới thiệu'],['HỢP ĐỒNG','Hợp đồng'],['PHƯƠNG ÁN','Phương án'],['ĐỀ ÁN','Đề án'],['QUY CHẾ','Quy chế'],['QUY ĐỊNH','Quy định'],['ĐƠN','Đơn'],['DANH SÁCH','Danh sách'],['CÔNG ĐIỆN','Công điện'],['LỊCH CÔNG TÁC','Lịch công tác']];
@@ -1860,7 +1943,7 @@ function mlCode(text){
   let k=m[2].replace(/^[OQ0][ĐD]$/,'QĐ').replace('TTt','TTr'), c=m[4].replace('BCD','BCĐ').replace('HDND','HĐND'); return m[3]==='/'?k+'/'+c:'/'+k+'-'+c;
 }
 /* Sửa ký hiệu đọc sai kiểu chữ: OĐ, QĐĐ, UIND… */
-const mlKy=k=>k.replace(/^\/[OQ0][ĐD]+(?=[-\/])/,'/QĐ').replace(/(?<=[-\/])U[BRI8]?[IN][NI]?D$/,'UBND').replace(/BCD$/,'BCĐ').replace(/BQLI?$/,'BQL');
+const mlKy=k=>k.replace(/^\/[OQ0][ĐD]+(?=[-\/])/,'/QĐ').replace(/(?<=[-\/])U[BRI8]?[IN][NI]?D$/,'UBND').replace(/U\p{L}?BND$/u,'UBND').replace(/^\/TT[LltIi1f](?=$|[-\/])/,'/TTr').replace(/BCD$/,'BCĐ').replace(/BQLI?$/,'BQL');
 /* ---------- Dữ liệu: kho riêng 'scanvb_ml', không đụng Kho PDF ('scanvb') ----------
    rows: một trang quét. f = các ô (to, num, ky, d, m, y, tri, tg, ghi); bad = {ô: lý do cần soát} (hiện màu đỏ); tay = ô người dùng đã sửa, máy không ghi đè;
    box = vùng trên ảnh ứng với từng ô (tỉ lệ 0–1); st = wait | done | err; tiep = trang tiếp theo của văn bản ngay trên. kv: 'mau' = file Word mẫu. */
@@ -1875,6 +1958,7 @@ const mlSave=r=>{ clearTimeout(r._t); const t=setTimeout(()=>mlPut(mlClean(r)),3
 const mlClean=r=>({...r});
 async function mlInit(){
   try{ mlDb=await mlOpenDb(); mlRows=(await mlTx('rows','readonly',s=>s.getAll())||[]).sort((a,b)=>a.ord-b.ord); const m=await mlTx('kv','readonly',s=>s.get('mau')); mlMau=m?{ten:m.ten,buf:m.buf}:null; }catch(e){ console.warn('ml',e); toast('Không mở được dữ liệu Quét tài liệu: '+(e&&e.message||e),6000); }
+  for(const r of mlRows) if(r.st==='done'&&!r.doc&&!r.tiep&&Object.keys(r.bad).length) r.st='wait';   // trang đọc bằng bản cũ, còn ô đỏ: đọc lại để lấy số viết tay, ô đã gõ tay giữ nguyên
   mlRender();
 }
 async function mlAddJpeg(blob,W,H,ten){
@@ -1914,21 +1998,26 @@ async function mlRun(){
 }
 async function mlRead(r,wk){
   const {img,url}=await loadImg(r.blob), c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
-  let P=null, sz=null;
-  const h=await readHead(c,wk,async(r1,cc)=>{ sz={w:cc.width,h:cc.height*2}; P=mlParse(r1.lines,cc.width);
+  let P=null, sz=null, dong=null, dia=[]; const dau=mk(c.width,Math.round(c.height*0.45)); dau.getContext('2d').drawImage(c,0,0);   // giữ phần đầu trang để đọc chữ số viết tay
+  const h=await readHead(c,wk,async(r1,cc)=>{ sz={w:cc.width,h:cc.height*2}; dong=r1.lines; dia=mlDia(r1.text); P=mlParse(r1.lines,cc.width);
     // đọc lại riêng vùng trích yếu, phóng to; lấy lần đọc máy chắc hơn
     const b=P.box.tri; if(b&&!P.lien){ const t=P.tb, lai=await headPass(cc,wk,'6',{x0:b.x0-t*0.8,x1:b.x1+t*0.8,y0:b.y0-t*0.2,y1:b.y1+t*0.2}), Q=mlParse(lai.lines,cc.width,P); if(Q.tri&&Q.diem>P.diem+1&&Q.tri.length>P.tri.length*0.85&&Q.tri.length<P.tri.length*1.3){ P.tri=Q.tri; P.nghi=Q.nghi; P.diem=Q.diem; } } });
+  let V={}, doc={to:[],so:[],ng:[]};
+  try{ V=soVung(dong,sz.w); doc=await mlDocSo(dau,V,sz.w); r.soLoi=''; }catch(e){ r.soLoi='1'; console.warn('ml so',e); } dau.width=1;
   const set=(o,v,bad)=>{ if(r.tay[o]) return; r.f[o]=v||''; if(bad) r.bad[o]=bad; else delete r.bad[o]; }, norm=b=>b?{x0:b.x0/sz.w,x1:b.x1/sz.w,y0:b.y0/sz.h,y1:b.y1/sz.h}:null;
   const tren=!P.box.tri||!h.box.ngay||h.box.ngay.y0<P.box.tri.y1; if(!tren) h.d=h.m='';   // ngày nằm dưới trích yếu là ngày trong nội dung, không phải ngày ban hành
   const ky=mlKy(h.ky||P.ma), so='so với ảnh, chữ viết tay có thể đọc sai';
   set('to','','chưa nhập, số bút chì góc trên phải'); set('num',h.num,h.num?so:'số viết tay hoặc mờ, gõ theo ảnh');
   const lm=(ky.match(/[\p{L}]+/u)||[''])[0].toUpperCase(), lk=LOAI_MA[lm]||'';
-  set('ky',ky,!ky?'không đọc được ký hiệu':!/[-\/]\p{L}+[-\/]/u.test(ky)&&!/^\p{L}+\//u.test(ky)?'ký hiệu không có chữ viết tắt tên loại, xem lại':!h.ky?'chữ Số bị nét viết tay che, xem lại ký hiệu':(lk&&P.loai!==lk?`ký hiệu là ${lk} nhưng tên loại là ${P.loai}`:''));
+  set('ky',ky,!ky?'không đọc được ký hiệu':/^\/\p{L}+-?$/u.test(ky)&&!/^\/(UBND|HĐND)$/.test(ky)?'ký hiệu thiếu tên cơ quan, xem lại':!/[-\/]\p{L}+[-\/]/u.test(ky)&&!/^\p{L}+\//u.test(ky)?'ký hiệu không có chữ viết tắt tên loại, xem lại':!h.ky?'chữ Số bị nét viết tay che, xem lại ký hiệu':(lk&&P.loai!==lk?`ký hiệu là ${lk} nhưng tên loại là ${P.loai}`:''));
   set('d',h.d,h.d?so:'chưa đọc được ngày'); set('m',h.m,h.m?so:'chưa đọc được tháng'); set('y',h.y,h.y?'':'chưa đọc được năm');
   const doi=P.loai==='Công văn'&&/^(Tờ trình|Quyết định|Thông báo)$/.test(lk||''); // dòng tên loại bị mờ: ba loại này luôn có tên trên văn bản nên lấy theo ký hiệu
   set('tri',((doi?lk:P.loai)+' '+P.tri).trim(),doi?`tên loại lấy theo ký hiệu (${lk}), xem lại`:!P.tri?'không thấy trích yếu, gõ theo ảnh':P.hoa?'bản gốc viết hoa cả câu, xem lại tên riêng':P.nghi.length?'xem lại: '+P.nghi.slice(0,6).join(', '):'');
-  r.may={dv:P.dv||null,dd:P.dd||'',tho:P.tho||'',tgOk:!!P.tgOk}; set('tg',P.tg,!P.tg?'không đọc được tác giả':P.tgOk?'':'xem lại tên cơ quan');
-  r.box={so:norm(h.box.so),ngay:tren?norm(h.box.ngay):null,tri:norm(P.box.tri),tg:norm(P.box.tg)};
+  // chữ số máy đọc theo kiểu chữ in chỉ là một phiếu thêm, vì từng sai với điểm cao
+  const them=(L,v)=>{ const x=L.find(x=>x.v===v); if(x) x.p+=1; }; if(h.num) them(doc.so,h.num);
+  if(!r.soLoi) r.doc=doc; r.in={num:h.num||'',d:h.d||'',m:h.m||'',y:h.y||''};
+  r.may={dia,dv:P.dv||null,dd:P.dd||'',tho:P.tho||'',tgOk:!!P.tgOk}; set('tg',P.tg,!P.tg?'không đọc được tác giả':P.tgOk?'':'xem lại tên cơ quan');
+  r.box={so:mlKhung(V.so,sz)||norm(h.box.so),ngay:mlKhung(V.ngay,sz)||(tren?norm(h.box.ngay):null),to:mlKhung(doc.vto,sz),tri:norm(P.box.tri),tg:norm(P.box.tg)};
   if(!r.tay.tiep) r.tiep=mlRows.indexOf(r)>0&&!P.coHeader&&!h.ky&&!h.y&&P.loai==='Công văn'&&!P.tri; r.nghiTiep=r.tiep;
 }
 /* Tên xã: máy hay sai dấu (Giá/Gia). Đối chiếu tên ở phần cơ quan với địa danh dòng ngày trên MỌI trang của đợt này, lấy cách viết gặp nhiều nhất */
@@ -1941,7 +2030,31 @@ function mlVote(){
     if(!r.tay.tg&&b){ if(m.dv&&r.f.tg) { const i=r.f.tg.lastIndexOf(' '+m.dv.cap+' '); if(i>=0) r.f.tg=r.f.tg.slice(0,i)+' '+b.cap+' '+b.ten; } else if(r.f.tg==='UBND') r.f.tg='UBND '+b.cap+' '+b.ten;
       if(m.tgOk||(!tu&&/^UBND /.test(r.f.tg))){ if(b.chac) delete r.bad.tg; else r.bad.tg='tên xã đọc chưa chắc, xem lại dấu'; } }
     if(!r.tay.tri&&b&&b.chac){ const n=b.ten.split(' ').length; r.f.tri=r.f.tri.replace(new RegExp(`(?<![\\p{L}])\\p{L}+(?: \\p{L}+){${n-1}}(?![\\p{L}])`,'gu'),x=>key(x)===key(b.ten)&&(/^\p{Lu}/u.test(x)||/viết hoa cả câu/.test(r.bad.tri||''))?b.ten:x); } }
+  mlDiaVote(); mlSoVote();
   return mlRows.filter((r,i)=>JSON.stringify([r.f,r.bad])!==cu[i]);
+}
+/* ---------- Chữ số viết tay: đọc từng vùng, rồi xét chéo các trang ---------- */
+async function mlDocSo(c,V,W){
+  const k=c.width/W, o={to:[],so:[],ng:[]}; if(V.so) o.so=soUv([soBeam(await soRun(soCat(c,V.so,k,420)),30)],/^\d{1,4}$/); if(V.ngay) o.ng=soUvNgay(soBeam(await soRun(soCat(c,V.ngay,k)),40));
+  const L=[]; for(const v of soTo(c,V,k)){ const b=soBeam(await soRun(soCat(c,v,k,200)),30), u=soUv([b],/^\d{1,3}$/,true); if(u[0]) L.push({b,v,p:u[0].p}); } L.sort((a,b)=>b.p-a.p); o.to=soUv(L.map(x=>x.b),/^\d{1,3}$/,true); if(L[0]) o.vto=L[0].v; return o;
+}
+const mlKhung=(v,z)=>v?{x0:Math.max(0,v.x/z.w),x1:Math.min(1,(v.x+v.w)/z.w),y0:Math.max(0,Math.min(v.y,v.y+v.g*v.w)-v.t)/z.h,y1:(Math.max(v.y,v.y+v.g*v.w)+v.t)/z.h}:null;
+function mlSoVote(){
+  const D=mlRows.filter(r=>!r.tiep), SO='so với ảnh, chữ viết tay có thể đọc sai', CH='đọc chưa chắc, chọn gợi ý hoặc gõ theo ảnh', so=s=>/^\d+$/.test(s||'');
+  const mot=(o,d,he,trong)=>{ const R=soChuoi(D.map(r=>r.tay[o]?(so(r.f[o])?[{v:r.f[o],n:+r.f[o],p:0}]:[]):r.doc?r.doc[d]:[]),he);
+    D.forEach((r,i)=>{ if(r.tay[o]||!r.doc) return; const L=R[i], b=L[0], ok=b&&b.q>=0.5; r.goi=r.goi||{}; r.goi[o]=L.filter(x=>x.q>=0.06&&!(ok&&x===b)).slice(0,3).map(x=>x.v); r.f[o]=ok?b.v:''; r.bad[o]=ok?SO:L.length?CH:trong; }); };
+  mot('to','to',soHeTo,'chưa thấy số bút chì, gõ theo ảnh'); mot('num','so',soHeSo,'số viết tay hoặc mờ, gõ theo ảnh');
+  const he=(a,b)=>isNaN(a)||isNaN(b)?-2:soHeNg(a,b), tay=r=>r.tay.d||r.tay.m||r.tay.y, R=soChuoi(D.map(r=>{ if(tay(r)){ const n=r.f.d&&r.f.m&&r.f.y?Date.UTC(+r.f.y,r.f.m-1,+r.f.d)/864e5:NaN; return [{v:'',n,p:0}]; } return r.doc?r.doc.ng:[]; }),he);
+  D.forEach((r,i)=>{ if(tay(r)||!r.doc) return; r.goi=r.goi||{}; const L=R[i], b=L[0]; r.goi.ng=L.filter(x=>x.q>=0.06&&!(b.q>=0.5&&x===b)).slice(0,2).map(x=>x.v); if(!L.length) return;
+    // từng ô ngày, tháng, năm: cộng xác suất của mọi cách đọc có cùng giá trị
+    ['d','m','y'].forEach((o,k)=>{ const t={}; for(const x of L){ const v=x.v.split('/')[k]; t[v]=(t[v]||0)+x.q; } const [v,q]=Object.entries(t).sort((a,b)=>b[1]-a[1])[0]; let w=q>=0.5?v:''; if(o==='y'){ w=r.in.y||w; r.f.y=w; if(w) delete r.bad.y; else r.bad.y='chưa đọc được năm'; return; } r.f[o]=w; r.bad[o]=w?SO:q>=0.5?'trên ảnh có thể để trống, xem lại':CH; }); });
+}
+/* Địa danh: cùng một tên mà dấu đọc khác nhau thì lấy cách viết gặp nhiều nhất trong các trang */
+const ML_DIA=/(?<![\p{L}])(xã|phường|thị trấn|huyện|quận|thành phố|tỉnh|thôn) (\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?)(?![\p{L}])/gu;
+const mlDia=t=>[...String(t).normalize('NFC').matchAll(ML_DIA)].slice(0,30).map(m=>m[2]);
+function mlDiaVote(){
+  const g=new Map(); for(const r of mlRows) for(const x of (r.may&&r.may.dia)||[]){ const k=plain(x).toLowerCase(); if(!g.has(k)) g.set(k,new Map()); g.get(k).set(x,(g.get(k).get(x)||0)+1); }
+  for(const r of mlRows) if(!r.tay.tri&&r.f.tri) r.f.tri=r.f.tri.replace(ML_DIA,(m,c,x)=>{ const n=g.get(plain(x).toLowerCase()); if(!n) return m; const a=[...n].sort((p,q)=>q[1]-p[1]); return a[0][1]>=3&&a[0][1]>=2*(n.get(x)||0)?c+' '+a[0][0]:m; });
 }
 /* ---------- Danh sách ---------- */
 const mlDocs=()=>mlRows.filter(r=>!r.tiep), mlRed=r=>r.tiep?0:ML_O.filter(o=>r.bad[o]).length+(mlNgaySai(r)&&!r.bad.d&&!r.bad.m&&!r.bad.y?1:0);
@@ -1969,7 +2082,7 @@ if(window.visualViewport){ visualViewport.addEventListener('resize',()=>{ mlVV()
 let mlCur='dau';
 function mlZoom(k){
   mlCur=k; const r=mlRows[mlAt], S=$('#mlStage'), I=$('#mlImg'); if(!r) return; const W=S.clientWidth, H=S.clientHeight, B=r.box||{}, ar=r.H/r.W;
-  let b=k==='to'?{x0:0.62,x1:1,y0:0,y1:0.11}:k==='num'||k==='ky'?B.so||(B.tg&&{x0:B.tg.x0-0.03,x1:B.tg.x1+0.08,y0:B.tg.y0,y1:B.tg.y1+0.06}):k==='d'||k==='m'||k==='y'?B.ngay||{x0:0.45,x1:1,y0:0.03,y1:0.2}:k==='tri'?B.tri:k==='tg'?B.tg:null;
+  let b=k==='to'?B.to?{x0:Math.max(0,B.to.x0-0.16),x1:Math.min(1,B.to.x1+0.16),y0:Math.max(0,B.to.y0-0.02),y1:B.to.y1+0.02}:{x0:0.62,x1:1,y0:0,y1:0.11}:k==='num'||k==='ky'?B.so||(B.tg&&{x0:B.tg.x0-0.03,x1:B.tg.x1+0.08,y0:B.tg.y0,y1:B.tg.y1+0.06}):k==='d'||k==='m'||k==='y'?B.ngay||{x0:0.45,x1:1,y0:0.03,y1:0.2}:k==='tri'?B.tri:k==='tg'?B.tg:null;
   if(k==='trang') b={x0:0,x1:1,y0:0,y1:1}; if(!b) b={x0:0,x1:1,y0:0,y1:Math.min(0.42,H/W/ar)};
   const px=k==='trang'||k==='dau'||b.x1-b.x0===1?0:0.03, w=Math.min(1,b.x1-b.x0+px*2), h=b.y1-b.y0+px; let z=Math.min(W/w,k==='trang'?H/(h*ar):Infinity,Math.max(H/(h*ar),W)); z=Math.min(z,W*3.2);
   I.style.width=z+'px'; I.style.height=z*ar+'px'; S.scrollLeft=(b.x0+b.x1)/2*z-W/2; S.scrollTop=Math.max(0,(b.y0+b.y1)/2*z*ar-H/2);
@@ -1989,12 +2102,17 @@ function mlMark(){
   C.style.display=r.tiep?'none':''; const p=mlPrevDoc(), tb=mlRows.slice(0,mlAt).filter(x=>x.f.to).pop(), up=(s,k)=>String(+s+1).padStart(k||s.length,'0');
   if(!r.f.to&&tb&&/^\d+$/.test(tb.f.to)) add('Tờ '+up(tb.f.to,2),()=>put('to',up(tb.f.to,2))); if(!r.f.num&&p&&/^\d+$/.test(p.f.num)&&p.f.ky) add('Số '+up(p.f.num),()=>put('num',up(p.f.num)));
   if((r.bad.d||r.bad.m||r.bad.y)&&p&&p.f.d&&p.f.m&&p.f.y) add('Ngày '+mlNgay(p),()=>['d','m','y'].forEach(o=>put(o,p.f[o])));
+  const G=r.goi||{}; if(r.bad.to) for(const v of G.to||[]) add('Tờ '+v+'?',()=>put('to',v)); if(r.bad.num) for(const v of G.num||[]) add('Số '+v+'?',()=>put('num',v));
+  if(r.bad.d||r.bad.m) for(const v of G.ng||[]){ const a=v.split('/'); if(a[0]&&a[1]) add('Ngày '+a[0]+'/'+a[1]+'?',()=>{ put('d',a[0]); put('m',a[1]); }); }
+  const dk=mlDuoi(r); if(dk) add(dk,()=>put('ky',dk));
   if(!r.f.tg&&p&&p.f.tg||r.bad.tg&&p&&p.f.tg&&p.f.tg!==r.f.tg) add(p.f.tg,()=>put('tg',p.f.tg));
   if(!r.f.num&&r.bad.num) add('Văn bản không có số',()=>{ put('num',''); note('Không có số văn bản'); }); if((!r.f.d&&r.bad.d)||(!r.f.m&&r.bad.m)) add('Văn bản không ghi đủ ngày',()=>{ ['d','m','y'].forEach(o=>put(o,r.f[o])); note('Thiếu ngày tháng'); });
 }
+/* ký hiệu mất phần tên cơ quan: gợi ý theo cơ quan gặp nhiều nhất */
+function mlDuoi(r){ const m=r.f.ky.match(/^\/(\p{L}{1,4})-?$/u); if(!m||!r.bad.ky) return ''; const n={}; for(const x of mlRows){ const k=x.f.ky.match(/^\/\p{L}+-(\p{L}+)$/u); if(k) n[k[1]]=(n[k[1]]||0)+1; } const a=Object.entries(n).sort((p,q)=>q[1]-p[1])[0]; return a&&a[1]>=3?'/'+m[1]+'-'+a[0]:''; }
 /* Sang trang kế: ô đỏ đã có chữ được coi là đã đối chiếu; ô đỏ còn trống vẫn đỏ */
 function mlNext(){
-  const r=mlRows[mlAt]; if(!r) return; if(r.st!=='wait'&&!r.tiep) for(const o of ML_O) if(r.bad[o]&&r.f[o].trim()&&!mlNgaySai(r)){ delete r.bad[o]; r.tay[o]=true; } mlSave(r);
+  const r=mlRows[mlAt]; if(!r) return; if(r.st!=='wait'&&!r.tiep) for(const o of ML_O) if(r.bad[o]&&r.f[o].trim()&&!mlNgaySai(r)){ delete r.bad[o]; r.tay[o]=true; } mlSave(r); for(const x of mlVote()) if(x!==r) mlSave(x);
   if(mlAt+1>=mlRows.length){ mlClose(); const k=mlDocs().filter(mlRed).length; toast(k?`Hết trang. Còn ${k} văn bản có ô đỏ.`:'Đã soát hết các trang.',3000); return; }
   mlAt++; mlUrl(); mlFill(); const n=mlRows[mlAt], o=n.tiep?null:ML_O.find(x=>n.bad[x]&&!n.f[x]); $('#mlP').scrollTop=0; if(o) $('#ml_'+o).focus(); else { if(document.activeElement) document.activeElement.blur(); mlZoom('dau'); }
 }

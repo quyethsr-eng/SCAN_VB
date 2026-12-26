@@ -137,3 +137,14 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đã đo trên 47 trang thật (chỉ ở /tmp, Chrome trên máy tính, khoảng 2,5 giây/trang khi chạy 3 luồng): tên loại và trích yếu đúng 96,3% số chữ, 27/47 trang đúng trọn; 4 trang khác bản đối chiếu mà không tô đỏ, trong đó 2 trang do từ điển tự sửa lỗi gõ có sẵn trên bản gốc. Ký hiệu đúng 42/47, tác giả 41/47, chỗ sai đều tô đỏ.
 - Đã thử (Chrome giả lập iPhone 13): PDF 15 và 47 trang, camera giả, soát, ngày không có thật, trang tiếp, tải lại vẫn còn dữ liệu, ngắt mạng giữa chừng vẫn đọc tiếp, không có yêu cầu mạng ra ngoài, xuất Word hai kiểu mẫu (xem bằng LibreOffice), nút chụp và Tạo PDF cũ vẫn chạy.
 - CHƯA thử: iPhone/Safari thật, Microsoft Word thật, hơn 47 trang một lần.
+
+## v2.23 (26/12/2026) — Đọc tờ số, số văn bản, ngày tháng viết tay
+- Người dùng báo trên iPhone: số viết tay không nhận được. Bản 2.22 để trống tờ số và hầu hết số, ngày viết tay; khi trang cong còn mất cả tháng in sẵn, ký hiệu "/TTr" đọc thành "/TTL".
+- Thêm bộ đọc chữ số viết tay chạy trên máy (thư mục so/, 429 KB, tự huấn luyện), tự tìm vùng Số, ngày, tờ số bút chì, xét chéo thứ tự giữa các trang. Chưa chắc thì để trống và hiện nút gợi ý "Số 224?".
+- Ô viết tay vẫn tô đỏ để so với ảnh; bấm "Đúng, sang tiếp" là xác nhận cả trang.
+- Địa danh trong trích yếu lấy cách viết gặp nhiều nhất trong các trang. "/TTL" sửa thành "/TTr"; ký hiệu thiếu cơ quan thì gợi ý.
+- Trang đã đọc bằng 2.22 mà còn ô đỏ được đọc lại một lần; ô đã gõ tay giữ nguyên.
+- Đo trên 47 trang thật (Chrome máy tính), chia 4 phần, mỗi trang đọc bằng bộ chưa học trang đó: tờ số 43/47, số văn bản 41/47, ngày 43/46, tháng 46/46, năm 46/46. Ảnh thu nhỏ, xoay 1 độ, nén thêm: 47, 39, 42, 45, 45. Bản phát hành học cả 47 trang nên đọc đúng hết 47 trang đó; con số này không đại diện cho sổ khác.
+- Cùng hồ sơ, cùng nét chữ nên sổ của người viết khác có thể thấp hơn; chưa đo.
+- Đã thử giả lập iPhone 13: chạm gợi ý, sửa tay không bị ghi đè, mất mạng vẫn đọc, nâng từ 2.22 giữ ô đã gõ, xuất Word, chụp và Tạo PDF cũ.
+- CHƯA thử: iPhone/Safari thật, sổ của người viết khác.
