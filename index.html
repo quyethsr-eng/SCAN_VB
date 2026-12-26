@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.27 - Quét tài liệu: soát chính tả trích yếu bằng nhiều lần đọc và từ điển cặp từ tiếng Việt (thư mục tudien/, chạy trên máy); chỉ đánh dấu đúng chữ nghi sai, chạm gợi ý để sửa; nhớ chữ người dùng đã sửa để gợi ý ở trang sau; file Word chỉ tô đỏ chữ nghi sai.
+  Nhật ký: 2.28 - Quét tài liệu: sửa lỗi mất ảnh trang khi iPhone ngắt kho dữ liệu (ảnh lưu riêng, dạng ArrayBuffer); bộ đọc bị treo thì tự mở lại; đọc trước trang đang mở; báo rõ trang chờ đọc. Kho và Đang làm: lấy lại blob sau khi ghi.
+  2.27 - Quét tài liệu: soát chính tả trích yếu bằng nhiều lần đọc và từ điển cặp từ tiếng Việt (thư mục tudien/, chạy trên máy); chỉ đánh dấu đúng chữ nghi sai, chạm gợi ý để sửa; nhớ chữ người dùng đã sửa để gợi ý ở trang sau; file Word chỉ tô đỏ chữ nghi sai.
   2.26 - Xuất Word theo mẫu mục lục mới (dựng sẵn trong app); Thùng rác chọn nhiều, xóa hẳn hoặc khôi phục hàng loạt; sửa lỗi xóa hết trang rồi làm tài liệu mới thì ghi đè file cũ; trang chụp ngang, ngược tự xoay; sao lưu gồm cả Quét tài liệu; báo rõ khi không lưu được.
   2.25 - Quét tài liệu: ảnh chụp cả mặt bàn, lẫn tờ khác, nghiêng thì tự tìm đúng tờ theo dòng quốc hiệu, xoay thẳng rồi mới đọc; hiểu trích yếu dạng (V/v: …).
   2.24 - Hết giật khi Quét tài liệu: bộ đọc số viết tay chạy ở luồng riêng; rời mục thì tạm dừng đọc, quay lại đọc tiếp; danh sách chỉ vẽ lại dòng thay đổi.
@@ -292,6 +293,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 .g3{display:grid;gap:8px}.g3.a{grid-template-columns:1fr 1fr 1.9fr}.g3.b{grid-template-columns:1fr 1fr 1.9fr}
 .why{display:none;color:#b42323;font-size:12px;margin-top:3px;line-height:1.35}
 .nt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}.nt button{min-height:36px;padding:5px 11px;border-radius:9px;border:1px solid #bcd0f5;background:#eef4ff;color:#1746a2;font-size:15px;max-width:100%;overflow-wrap:anywhere}.nt .w{border-color:#e6b95a;background:#fff3d6;color:#7a4b00;font-weight:600}.nt .ok{border-color:#c3ccdb;background:#fff;color:#334155;font-size:13px}.nt .s{border-color:#d5dbe6;background:#f6f8fb;color:#334155;font-size:13px}
+#mlCho{margin-top:8px;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1746a2;font-size:14px;line-height:1.35}
 .mow div+div{margin-top:4px}.mo2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 @media(min-width:800px){.mlbody{flex-direction:row}#mlStage,#ovMl.kb #mlStage{height:auto;flex:1.3}#mlP{max-width:520px}}
 </style>
@@ -497,6 +499,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <div class="top" style="justify-content:space-between"><button id="mlX">Đóng</button><b id="mlNo"></b><span style="display:flex;gap:6px"><button id="mlXoayP" aria-label="Xoay ảnh sang phải rồi đọc lại">Xoay</button><button id="mlAllP">Cả trang</button></span></div>
   <div class="mlbody"><div id="mlStage"><img id="mlImg" alt="Ảnh trang đang soát"></div>
   <div id="mlP">
+    <div id="mlCho" style="display:none"></div>
     <div id="mlF">
       <div class="g3 a"><label>Tờ số<input id="ml_to" type="text" inputmode="numeric" autocomplete="off"></label><label>Số<input id="ml_num" type="text" inputmode="numeric" autocomplete="off"></label><label>Ký hiệu<input id="ml_ky" type="text" autocapitalize="off" autocorrect="off" autocomplete="off"></label></div><div class="why" id="mlW1"></div>
       <div class="g3 b"><label>Ngày<input id="ml_d" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>Tháng<input id="ml_m" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>Năm<input id="ml_y" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><div class="why" id="mlW2"></div>
@@ -539,7 +542,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.27';
+const VERSION = '2.28';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -572,13 +575,25 @@ function openDB(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return 
   r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('pages')) d.createObjectStore('pages',{keyPath:'id'}); if(!d.objectStoreNames.contains('docs')) d.createObjectStore('docs',{keyPath:'id'}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 const dbTx = (mode,fn,store) => new Promise((res,rej)=>{ const t=db.transaction(store,mode); const out=fn(t.objectStore(store)); t.oncomplete=()=>res(out&&out.result); t.onerror=t.onabort=()=>rej(t.error||new Error('không ghi được')); });
 /* iPhone hay ngắt kết nối kho khi app nằm nền lâu: mở lại một lần rồi ghi tiếp. Vẫn lỗi thì báo ra, không coi như đã lưu */
-async function dbOp(mode,fn,store='pages'){ if(!db) db=await openDB(); try{ return await dbTx(mode,fn,store); }catch(e){ if(e&&(e.name==='QuotaExceededError'||e.name==='DataError')) throw e; try{ db.close(); }catch(x){} db=null; db=await openDB(); return dbTx(mode,fn,store); } }
+async function dbOp(mode,fn,store='pages'){ if(!db) db=await openDB(); try{ return await dbTx(mode,fn,store); }catch(e){ if(e&&(e.name==='QuotaExceededError'||e.name==='DataError')) throw e; try{ db.close(); }catch(x){} db=null; try{ db=await openDB(); setTimeout(dbTuoiHet,0); return await dbTx(mode,fn,store); }catch(e2){ khoMat(e2); throw e2; } } }
+/* iPhone tắt hẳn phần giữ kho dữ liệu: chỉ tải lại trang mới nối lại được */
+let khoHoi=false; const khoDut=e=>/server lost|refresh the page/i.test(e&&e.message||''); function khoMat(e){ if(!khoDut(e)||khoHoi) return; khoHoi=true; setTimeout(async()=>{ if(await ask('Cần tải lại app','iPhone vừa ngắt bộ nhớ của app nên chưa lưu tiếp được. Các trang và file đã lưu vẫn còn. Tải lại ngay?')) location.reload(); khoHoi=false; },0); }
+/* Safari: sau khi nối lại kho rồi ghi đè một dòng, blob đang giữ trong bộ nhớ của dòng đó hỏng (NotFoundError) dù bản trong kho vẫn tốt. Vì vậy ghi xong thì lấy lại blob từ kho */
+const blobSong=async b=>{ try{ await b.slice(0,1).arrayBuffer(); return true; }catch(e){ return false; } };
+const dbThay=cu=>{ if(cu&&cu.blob) for(const x of [...pages,...docs,...trash]) if(x.id===cu.id&&x.blob&&x.blob.size===cu.blob.size) x.blob=cu.blob; };
+async function dbGhi(rec,store){
+  try{ await dbOp('readwrite',s=>s.put(rec),store); }
+  catch(e){ if(e&&e.name==='QuotaExceededError'||!rec.blob||await blobSong(rec.blob)) throw e; const cu=await dbOp('readonly',s=>s.get(rec.id),store); if(!cu||!cu.blob||cu.blob.size!==rec.blob.size) throw e; rec.blob=cu.blob; await dbOp('readwrite',s=>s.put(rec),store); }
+  try{ const cu=await dbOp('readonly',s=>s.get(rec.id),store); if(cu&&cu.blob&&rec.blob&&cu.blob.size===rec.blob.size){ rec.blob=cu.blob; dbThay(cu); } }catch(e){}
+}
+async function dbTuoiHet(){ try{ for(const [st,L] of [['pages',pages],['docs',[...docs,...trash]]]){ const x=L.find(x=>x.blob); if(x&&!await blobSong(x.blob)) for(const cu of await dbOp('readonly',s=>s.getAll(),st)||[]) dbThay(cu); } }catch(e){ console.warn('làm tươi kho',e); } }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') setTimeout(dbTuoiHet,300); });
 const loiLuu = e => e&&e.name==='QuotaExceededError'?'bộ nhớ dành cho app đã đầy. Hãy dọn Thùng rác hoặc sao lưu rồi xóa bớt file cũ':(e&&e.message||String(e));
 let pgLoi=false; const pgOp = p => p.catch(e=>{ if(!pgLoi) toast('Không lưu tạm được trang đang làm: '+loiLuu(e)+'. Hãy tạo PDF trước khi đóng app.',7000); pgLoi=true; });   // trang vẫn dùng được trong lần mở này
-const dbPut = rec => pgOp(dbOp('readwrite',s=>s.put(rec)));
+const dbPut = rec => pgOp(dbGhi(rec,'pages'));
 const dbDel = id => pgOp(dbOp('readwrite',s=>s.delete(id)));
 const dbClear = () => pgOp(dbOp('readwrite',s=>s.clear()));
-const docPut = rec => dbOp('readwrite',s=>s.put(rec),'docs');
+const docPut = rec => dbGhi(rec,'docs');
 const docDel = (...ids) => dbOp('readwrite',s=>{ for(const i of ids) s.delete(i); },'docs');   // nhiều file: một lần ghi, được hết hoặc không mất file nào
 const docAdd = async d => { await docPut(d); docs.push(d); };   // ghi xong mới hiện trong Kho
 const docTai = (st,ten) => dbOp('readonly',s=>s.getAll(),st).then(x=>x||[]).catch(e=>{ console.warn(ten,e); setTimeout(()=>toast(`Chưa mở được ${ten}. Hãy đóng hẳn app rồi mở lại, file chưa mất.`,8000),500); return []; });
@@ -1201,7 +1216,7 @@ async function readHead(full,wk,them){   // them(r,c): xử lý thêm trên lầ
 /* Một lần đọc: cả canvas (b=null) hoặc một vùng b được phóng to. box = khung chỗ ghi số, ngày theo tọa độ c; conf = độ tin cậy thấp nhất của từng chữ số */
 async function headPass(c,wk,psm,b){
   let s=c, k=1, ox=0, oy=0; if(b){ ox=Math.max(0,b.x0); oy=Math.max(0,b.y0); const w=Math.min(c.width,b.x1)-ox, h=Math.min(c.height,b.y1)-oy; k=1.5; s=mk(w*k+40,h*k+40); const g=s.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,s.width,s.height); g.imageSmoothingQuality='high'; g.drawImage(c,ox,oy,w,h,20,20,w*k,h*k); }
-  await wk.setParameters({tessedit_pageseg_mode:psm}); const {data}=await wk.recognize(s,{},{blocks:true}), lines=[]; if(b) s.width=1;
+  const con=()=>{ if(wk.tat) throw new Error('bộ đọc đã tắt'); }; con(); await wk.setParameters({tessedit_pageseg_mode:psm}); con(); const {data}=await wk.recognize(s,{},{blocks:true}), lines=[]; ml.nhip=0; if(b) s.width=1;
   for(const x of data.blocks||[]) for(const p of x.paragraphs) for(const l of p.lines) if(l.words.length) lines.push(l);
   lines.sort((a,b)=>a.bbox.y0-b.bbox.y0);
   let text=''; const map=[], sy=[]; for(const l of lines){ for(const w of l.words){ const a=text.length; let o=a; for(const q of w.symbols||[]){ sy.push({a:o,b:o+q.text.length,c:q.confidence}); o+=q.text.length; } text+=w.text+' '; map.push({a,b:a+w.text.length,w}); } text=text.slice(0,-1)+'\n'; }
@@ -1420,7 +1435,7 @@ async function backupAll(){
     for(const d of docs){ let base=sanitizeName(d.name), f=base, i=2; while(used.has(f.toLowerCase())) f=`${base} (${i++})`; used.add(f.toLowerCase());
       files.push({name:f+'.pdf',data:new Uint8Array(await d.blob.arrayBuffer())}); const m={file:f+'.pdf',name:d.name,created:d.created,pages:d.pages,ho:d.ho||''}; 
       if(d.thumb){ m.thumb='.thumbs/'+f+'.jpg'; files.push({name:m.thumb,data:dataUrlBytes(d.thumb)}); } meta.push(m); }
-    const mr=[]; for(const r of mlRows){ const {blob,...m}=r; m.file=`quet-tai-lieu/${String(mr.length+1).padStart(3,'0')}.jpg`; files.push({name:m.file,data:new Uint8Array(await blob.arrayBuffer())}); mr.push(m); }   // danh sách đang soát ở mục Quét tài liệu
+    const mr=[]; for(const r of mlRows){ const {blob:bo,...m}=r, blob=await mlAnh(r); m.file=`quet-tai-lieu/${String(mr.length+1).padStart(3,'0')}.jpg`; files.push({name:m.file,data:new Uint8Array(await blob.arrayBuffer())}); mr.push(m); }   // danh sách đang soát ở mục Quét tài liệu
     if(mlMau) files.push({name:'quet-tai-lieu/mau.docx',data:new Uint8Array(mlMau.buf.slice(0))});
     files.push({name:'scanvb-meta.json',data:new TextEncoder().encode(JSON.stringify({app:'scan-vb',version:VERSION,docs:meta,ml:mr,mau:mlMau?mlMau.ten:'',hoc:td.hoc}))});
     const z=buildZip(files), t=new Date(), z2=v=>String(v).padStart(2,'0'); const name=`ScanVB_saoluu_${t.getFullYear()}-${z2(t.getMonth()+1)}-${z2(t.getDate())}.zip`;
@@ -1435,7 +1450,7 @@ async function restoreFrom(file){
     for(const m of list){ const data=by.get(m.file); if(!data) continue; if(docs.some(d=>d.name===m.name&&d.size===data.length)){ skip++; continue; }
       let thumb=''; if(m.thumb&&by.get(m.thumb)){ const b=by.get(m.thumb); let s=''; for(let i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); thumb='data:image/jpeg;base64,'+btoa(s); }
       const d={id:uid(),name:uniqueName(m.name),created:m.created||Date.now(),blob:new Blob([data.slice()],{type:'application/pdf'}),pages:m.pages||0,size:data.length,thumb}; if(m.ho) d.ho=m.ho; await docAdd(d); add++; }
-    for(const m of mj2.ml||[]){ const data=by.get(m.file); if(!data||mlRows.some(r=>r.id===m.id)) continue; const r={...m,blob:new Blob([data.slice()],{type:'image/jpeg'}),ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1}; delete r.file; mlRows.push(r); await mlPut(r); trg++; }
+    for(const m of mj2.ml||[]){ const data=by.get(m.file); if(!data||mlRows.some(r=>r.id===m.id)) continue; const r={...m,ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1}; delete r.file; mlRows.push(r); await mlDatAnh(r,new Blob([data.slice()],{type:'image/jpeg'})); trg++; }
     if(mj2.mau&&!mlMau&&by.get('quet-tai-lieu/mau.docx')){ mlMau={ten:mj2.mau,buf:by.get('quet-tai-lieu/mau.docx').slice().buffer}; await mlTx('kv','readwrite',s=>s.put({k:'mau',...mlMau})); }
     if(mj2.hoc){ mlHocGop(mj2.hoc); mlHocLuu(); }
     toast(`Đã khôi phục ${add} file${skip?`, bỏ qua ${skip} file đã có`:''}${trg?`, ${trg} trang Quét tài liệu`:''}`,4500);
@@ -1882,7 +1897,7 @@ function soMoHinh(b){ if(new TextDecoder().decode(new Uint8Array(b,0,4))!=='SOVT
 let soW=null;
 function soMo(){ return soW||(soW=(async()=>{ const r=await fetch('so/so-viet-tay-1.bin'); if(!r.ok) throw new Error('không tải được bộ đọc chữ số'); const b=await r.arrayBuffer();
   const u=URL.createObjectURL(new Blob([soMoHinh+'\n'+soTinh+'\nlet L; onmessage=e=>{ const d=e.data; if(d.b){ L=soMoHinh(d.b); return; } try{ postMessage({id:d.id,R:soTinh(L,d.im)}); }catch(x){ postMessage({id:d.id,loi:String(x&&x.message||x)}); } };'],{type:'text/javascript'})), w=new Worker(u), cho=new Map(); URL.revokeObjectURL&&setTimeout(()=>URL.revokeObjectURL(u),10000);
-  w.onmessage=e=>{ const c=cho.get(e.data.id); cho.delete(e.data.id); if(c) e.data.loi?c[1](new Error(e.data.loi)):c[0](e.data.R); }; w.onerror=e=>{ for(const c of cho.values()) c[1](new Error('luồng đọc số lỗi: '+(e.message||''))); cho.clear(); soDong(); };
+  w.onmessage=e=>{ ml.nhip=0; const c=cho.get(e.data.id); cho.delete(e.data.id); if(c) e.data.loi?c[1](new Error(e.data.loi)):c[0](e.data.R); }; w.onerror=e=>{ for(const c of cho.values()) c[1](new Error('luồng đọc số lỗi: '+(e.message||''))); cho.clear(); soDong(); };
   w.postMessage({b},[b]); return {w,cho,n:0}; })().catch(e=>{ soW=null; throw e; })); }
 function soDong(){ const q=tdW; tdW=null; if(q) q.then(x=>x.w.terminate(),()=>{}); const p=soW; soW=null; if(p) p.then(x=>x.w.terminate(),()=>{}); }   // trả bộ nhớ khi không đọc nữa
 async function soRun(im){ const x=await soMo(); return new Promise((ok,no)=>{ const id=++x.n; x.cho.set(id,[ok,no]); x.w.postMessage({id,im}); }); }
@@ -2015,7 +2030,7 @@ const {td,tdHoa,tdTat,tdTach,tdLoai,tdXa,tdDo}=tdBo(plain,mlDist,ML_CUM,ML_MAP);
 /* Từ điển và phép soát chạy ở luồng riêng để màn hình không khựng; đóng cùng bộ đọc chữ số (soDong) */
 let tdW=null; const tdMo=()=>tdW||(tdW=(async()=>{ const q=await fetch('tudien/cap-tu-1.txt'); if(!q.ok) throw new Error('không tải được từ điển'); const txt=await q.text();
   const u=URL.createObjectURL(new Blob([`const plain=${plain}; ${mlDist}\nconst ML_CUM=${JSON.stringify(ML_CUM)}, ML_MAP=new Map(ML_CUM.map(c=>[plain(c),c])); ${tdBo}\nconst T=tdBo(plain,mlDist,ML_CUM,ML_MAP); onmessage=e=>{ const d=e.data; if(d.txt){ T.tdDoc(d.txt); return; } try{ T.td.hoc=d.hoc; postMessage({id:d.id,S:T.tdSoat(d.ws,d.doc,d.o)}); }catch(x){ postMessage({id:d.id,loi:String(x&&x.message||x)}); } };`],{type:'text/javascript'})), w=new Worker(u), cho=new Map(); setTimeout(()=>URL.revokeObjectURL(u),10000);
-  w.onmessage=e=>{ const d=e.data, c=cho.get(d.id); cho.delete(d.id); if(c) d.loi?c[1](new Error(d.loi)):c[0](d.S); }; w.onerror=()=>{ for(const c of cho.values()) c[1](new Error('luồng soát chính tả bị dừng')); cho.clear(); tdW=null; }; w.postMessage({txt}); return {w,cho,n:0}; })().catch(e=>{ tdW=null; throw e; }));
+  w.onmessage=e=>{ ml.nhip=0; const d=e.data, c=cho.get(d.id); cho.delete(d.id); if(c) d.loi?c[1](new Error(d.loi)):c[0](d.S); }; w.onerror=()=>{ for(const c of cho.values()) c[1](new Error('luồng soát chính tả bị dừng')); cho.clear(); tdW=null; }; w.postMessage({txt}); return {w,cho,n:0}; })().catch(e=>{ tdW=null; throw e; }));
 async function tdChay(ws,doc,o){ const p=await tdMo(), g=l=>l.map(w=>({text:w.text,confidence:w.confidence,sure:w.sure,bbox:w.bbox})); return new Promise((ok,no)=>{ const id=++p.n; p.cho.set(id,[ok,no]); p.w.postMessage({id,ws:g(ws),doc:doc.map(g),o,hoc:td.hoc}); }); }
 /*/TD*/
 /* Ghép các từ của vùng trích yếu thành câu; diem = độ chắc trung bình */
@@ -2095,21 +2110,29 @@ let mlDb=null, mlRows=[], mlMau=null, mlRieng=false, mlAt=-1;   // mlRieng: xu�
 const ml={run:false,stop:false};
 const ML_O=['to','num','ky','d','m','y','tri','tg','ghi'], ML_TEN={to:'Tờ số',num:'Số',ky:'Ký hiệu',d:'Ngày',m:'Tháng',y:'Năm',tri:'Tên loại và trích yếu',tg:'Tác giả',ghi:'Ghi chú'};
 function mlOpenDb(){ return new Promise((ok,no)=>{ const r=indexedDB.open('scanvb_ml',1); r.onupgradeneeded=()=>{ r.result.createObjectStore('rows',{keyPath:'id'}); r.result.createObjectStore('kv',{keyPath:'k'}); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
-const mlTx=async(st,mode,fn)=>{ if(!mlDb) return; try{ return await mlTx1(st,mode,fn); }catch(e){ if(e&&e.name==='QuotaExceededError') throw e; try{ mlDb.close(); }catch(x){} mlDb=await mlOpenDb(); return mlTx1(st,mode,fn); } };   // iPhone ngắt kết nối kho khi app nằm nền: mở lại rồi ghi tiếp
-const mlTx1=(st,mode,fn)=>new Promise((ok,no)=>{ const t=mlDb.transaction(st,mode), q=fn(t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('không ghi được')); });
+const mlTx=async(st,mode,fn)=>{ if(!mlDb) return; try{ return await mlTx1(st,mode,fn); }catch(e){ if(e&&e.name==='QuotaExceededError') throw e; try{ mlDb.close(); }catch(x){} try{ mlDb=await mlOpenDb(); return await mlTx1(st,mode,fn); }catch(e2){ khoMat(e2); throw e2; } } };   // iPhone ngắt kết nối kho khi app nằm nền: mở lại rồi ghi tiếp
+const mlTx1=(st,mode,fn)=>new Promise((ok,no)=>{ const t=mlDb.transaction(st,mode), q=fn(Array.isArray(st)?t:t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('không ghi được')); });
 let mlLoi=false;
-const mlPut=async r=>{ try{ await mlTx('rows','readwrite',s=>s.put(r)); }catch(e){ if(!mlLoi) toast('Không lưu được phần đang soát: '+loiLuu(e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; } };
+const mlPut=async r=>{ try{ await mlTx('rows','readwrite',s=>s.put(r)); mlLoi=false; }catch(e){ if(!mlLoi) toast('Không lưu được phần đang soát: '+loiLuu(e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; } };
 const mlSave=r=>{ clearTimeout(r._t); const t=setTimeout(()=>mlPut(mlClean(r)),350); Object.defineProperty(r,'_t',{value:t,configurable:true,enumerable:false,writable:true}); };
 const mlClean=r=>({...r});
+/* Ảnh trang nằm riêng ở kv 'anh:'+id dạng ArrayBuffer (2.28), dòng trong rows không kèm ảnh: ghi chữ không phải ghi lại ảnh, và không giữ blob của kho vì Safari làm hỏng blob đó khi nối lại kho. r.blob chỉ còn ở dòng của bản cũ chưa chuyển xong */
+const mlNho=new Map();   // ảnh chưa ghi được vào kho, giữ tạm trong bộ nhớ
+async function mlAnh(r){ if(r.blob) return r.blob; const b=mlNho.get(r.id); if(b) return b; let x; try{ x=await mlTx('kv','readonly',s=>s.get('anh:'+r.id)); }catch(e){ e.kho=true; throw e; } if(!x) throw new Error('không thấy ảnh trang này trong máy'); return new Blob([x.b],{type:'image/jpeg'}); }
+async function mlDatAnh(r,blob){
+  const b=await blob.arrayBuffer(), {blob:bo,...m}=mlClean(r); mlNho.set(r.id,new Blob([b],{type:'image/jpeg'})); delete r.blob;
+  try{ await mlTx(['rows','kv'],'readwrite',t=>{ t.objectStore('kv').put({k:'anh:'+r.id,b}); t.objectStore('rows').put(m); }); if(mlDb) mlNho.delete(r.id); }catch(e){ if(!mlLoi) toast('Không lưu được ảnh trang: '+loiLuu(e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; }
+}
+async function mlChuyen(){ for(const r of mlRows.slice()) if(r.blob){ try{ const b=await r.blob.arrayBuffer(); if(!mlRows.includes(r)||!r.blob) continue; const {blob,...m}=mlClean(r); await mlTx(['rows','kv'],'readwrite',t=>{ t.objectStore('kv').put({k:'anh:'+r.id,b}); t.objectStore('rows').put(m); }); if(r.blob===blob) delete r.blob; }catch(e){ console.warn('chuyển ảnh',e); } } }   // dòng của bản trước: chỉ bỏ ảnh trong dòng khi đã ghi xong ảnh riêng, cùng một lần ghi
 async function mlInit(){
   try{ mlDb=await mlOpenDb(); mlRows=(await mlTx('rows','readonly',s=>s.getAll())||[]).sort((a,b)=>a.ord-b.ord); const m=await mlTx('kv','readonly',s=>s.get('mau')); mlMau=m?{ten:m.ten,buf:m.buf}:null; const mr=await mlTx('kv','readonly',s=>s.get('mauRieng')); mlRieng=!!(mlMau&&mr&&mr.v); const h=await mlTx('kv','readonly',s=>s.get('hoc')); if(h) mlHocGop(h.v); }catch(e){ console.warn('ml',e); toast('Không mở được dữ liệu Quét tài liệu: '+(e&&e.message||e),6000); }
   for(const r of mlRows) if(r.st==='done'&&(!r.doc||r.vung===undefined||(r.nt===undefined&&!r.tay.tri))&&!r.tiep&&Object.keys(r.bad).length) r.st='wait';   // trang đọc bằng bản cũ, còn ô đỏ: đọc lại một lần, ô đã gõ tay giữ nguyên
-  mlRender();
+  mlRender(); mlChuyen();
 }
 async function mlAddJpeg(blob,W,H,ten){
   const {img,url}=await loadImg(blob), k=150/img.naturalWidth, t=mk(150,img.naturalHeight*k); t.getContext('2d').drawImage(img,0,0,t.width,t.height); URL.revokeObjectURL(url);
-  const f={}; ML_O.forEach(o=>f[o]=''); const r={id:uid(),ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1,blob,W:W||img.naturalWidth,H:H||img.naturalHeight,ten:ten||'',thumb:t.toDataURL('image/jpeg',0.7),st:'wait',f,bad:{},tay:{},box:{},tiep:false}; t.width=1;
-  mlRows.push(r); await mlPut(r); return r;
+  const f={}; ML_O.forEach(o=>f[o]=''); const r={id:uid(),ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1,W:W||img.naturalWidth,H:H||img.naturalHeight,ten:ten||'',thumb:t.toDataURL('image/jpeg',0.7),st:'wait',f,bad:{},tay:{},box:{},tiep:false}; t.width=1;
+  mlRows.push(r); await mlDatAnh(r,blob); return r;
 }
 /* ---------- Nạp trang: từ camera/ảnh (đã qua khung cắt), từ PDF trong Kho, từ file PDF ---------- */
 async function mlAddPages(list){ await busy('Đang nạp trang…'); let n=0; try{ for(const p of list){ await busyText(`Đang nạp trang ${++n}/${list.length}…`); const c=await renderPage(p,2339), b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height); c.width=1; } }catch(e){ toast('Lỗi nạp trang '+n+': '+e.message,5000); } unbusy(); mlRender(); mlRun(); }
@@ -2128,21 +2151,27 @@ async function mlAddPdf(blob,ten){
   if(doc) try{ await doc.destroy(); }catch(e){} unbusy(); mlRender(); mlRun();
 }
 /* ---------- Đọc lần lượt từng trang, chạy nền để vừa đọc vừa soát ---------- */
+/* Trang đọc kế: trang người dùng đang mở và các trang sau nó trước, rồi tới các trang còn lại */
+const mlKe=()=>(mlAt>=0&&mlRows.slice(mlAt).find(x=>x.st==='wait'))||mlRows.find(x=>x.st==='wait');
+/* Canh treo: iPhone thiếu bộ nhớ có thể tắt luồng đọc mà không báo, lời hứa chờ mãi. ML_TREO giây không có bước đọc nào xong thì coi là treo. Đếm nhịp chứ không so giờ, vì app nằm nền thì đồng hồ vẫn chạy */
+let ML_TREO=60; const mlCanh=p=>{ ml.nhip=0; let t; return Promise.race([p,new Promise((_,no)=>{ t=setInterval(()=>{ if(++ml.nhip>=ML_TREO) no(new Error('bộ đọc bị treo')); },1000); })]).finally(()=>clearInterval(t)); };
 async function mlRun(){
   if(ml.run||view!=='ml'||$('#cam').classList.contains('show')||!mlRows.some(r=>r.st==='wait')) return; if(ocrBusy){ clearTimeout(ml.hen); ml.hen=setTimeout(mlRun,2000); return; }
   ml.run=ocrBusy=true; ml.stop=false; let wk=null, lock=null, n=0; mlBar('Đang mở bộ đọc chữ… (lần đầu cần có mạng)');
   const HUY=new Error('tạm dừng'), huy=new Promise((_,no)=>ml.huy=()=>no(HUY)); huy.catch(()=>{}); const doi=p=>Promise.race([p,huy]);
-  const mo=()=>{ const p=ocrWorker(); p.then(w=>{ if(ml.huyRoi===huy) w.terminate(); },()=>{}); return doi(p); }, dong=async()=>{ const w=wk; wk=null; if(w) try{ await w.terminate(); }catch(e){} };
+  const mo=()=>{ const p=ocrWorker(); p.then(w=>{ if(ml.huyRoi===huy) w.terminate(); },()=>{}); return doi(p); }, dong=async()=>{ const w=wk; wk=null; if(w) w.tat=true; if(w) try{ await w.terminate(); }catch(e){} };
   ml.dung=()=>{ ml.stop=true; ml.huyRoi=huy; ml.huy(); };
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(ml.dung) lock=l; else l.release(); },()=>{}); }catch(e){}
-  try{ let r; while(!ml.stop&&(r=mlRows.find(x=>x.st==='wait'))){
-      if(wk&&n%12===0) await dong(); if(!wk) wk=await mo(); n++;   // mở lại bộ đọc định kỳ để không đầy bộ nhớ iPhone
+  try{ let r; while(!ml.stop&&(r=mlKe())){
+      if(wk&&n%12===0) await dong(); if(!wk) wk=await mo(); n++; ml.r=r; if(mlRows[mlAt]) mlCho();   // mở lại bộ đọc định kỳ để không đầy bộ nhớ iPhone
       const xong=mlRows.filter(x=>x.st!=='wait').length; mlBar(`Đang đọc trang ${xong+1}/${mlRows.length}. Có thể soát ngay các trang đã đọc.`,xong/mlRows.length);
-      const lan=r.lan; try{ await doi(mlRead(r,wk)); r.st=r.lan===lan?'done':'wait'; }catch(e){ if(e===HUY) break; r.st='err'; ML_O.forEach(o=>{ if(o!=='ghi'&&!r.f[o]) r.bad[o]='máy không đọc được trang này'; }); console.warn('ml read',e); }
+      const lan=r.lan; try{ await doi(mlCanh(mlRead(r,wk))); r.st=r.lan===lan?'done':'wait'; delete r.hong; }
+      catch(e){ if(e===HUY||e.kho||khoDut(e)) break; console.warn('ml read',e); dong(); soDong(); r.hong=(r.hong||0)+1; if(r.hong<2) continue;   // bộ đọc treo hoặc bị iPhone tắt: mở bộ đọc mới, đọc lại trang một lần
+        r.st='err'; delete r.hong; ML_O.forEach(o=>{ if(o!=='ghi'&&!r.f[o]) r.bad[o]='máy không đọc được trang này'; }); }
       if(!mlRows.includes(r)) continue; for(const x of mlVote()) if(x!==r) mlBan.add(x); mlBan.delete(r); await mlPut(mlClean(r)); if(n%10===0) await mlXa(); mlRender(); if(mlRows[mlAt]===r) mlFill(); }
   }catch(e){ if(e!==HUY) toast('Không mở được bộ đọc chữ: '+(e&&e.message||e)+'. Lần đầu cần có mạng. Vẫn gõ tay được.',7000); }
-  ml.dung=null; soDong(); await dong(); if(lock) try{ await lock.release(); }catch(e){}
-  await mlXa(); ml.run=ocrBusy=false; mlRender(); if(ml.stop) mlRun();
+  ml.dung=null; ml.r=null; soDong(); await dong(); if(lock) try{ await lock.release(); }catch(e){}
+  await mlXa(); ml.run=ocrBusy=false; mlRender(); if(mlRows[mlAt]) mlCho(); if(ml.stop) mlRun();
 }
 /* Rời mục Quét tài liệu hoặc mở camera: dừng đọc ngay để các chức năng khác không bị lag; quay lại thì đọc tiếp từ trang đang dở */
 function mlTam(){ clearTimeout(ml.hen); if(ml.run&&ml.dung){ ml.dung(); } }
@@ -2192,12 +2221,12 @@ async function mlHuong(img,wk,n0){
   return g;
 }
 async function mlXoay(r,d){
-  const c=await decodeBlob(r.blob), o=rotCanvas(c,d), k=150/o.width, t=mk(150,o.height*k); t.getContext('2d').drawImage(o,0,0,t.width,t.height); r.blob=await toBlob(o,'image/jpeg',0.9); r.W=o.width; r.H=o.height; r.thumb=t.toDataURL('image/jpeg',0.7); r.box={}; r.vung=null; r.doc=null; r.xoay=true; c.width=o.width=t.width=1; mlDong.delete(r);
+  const c=await decodeBlob(await mlAnh(r)), o=rotCanvas(c,d), k=150/o.width, t=mk(150,o.height*k); t.getContext('2d').drawImage(o,0,0,t.width,t.height); const moi=await toBlob(o,'image/jpeg',0.9); r.W=o.width; r.H=o.height; r.thumb=t.toDataURL('image/jpeg',0.7); r.box={}; r.vung=null; r.doc=null; r.xoay=true; c.width=o.width=t.width=1; mlDong.delete(r); await mlDatAnh(r,moi);
 }
 /* Đọc lại một trang theo yêu cầu; ô đã gõ tay giữ nguyên */
-function mlDocLai(r){ r.lan=(r.lan||0)+1; r.st='wait'; for(const o of ML_O) if(!r.tay[o]&&o!=='ghi') r.f[o]=''; r.bad={}; r.goi={}; r.doc=r.may=null; if(!r.tay.tri){ r.nt=null; r.sua=[]; delete r.hocT; } mlSave(r); mlRender(); mlFill(); mlRun(); }
+function mlDocLai(r){ r.lan=(r.lan||0)+1; r.st='wait'; for(const o of ML_O) if(r.bad[o]==='còn trống') delete r.tay[o]; for(const o of ML_O) if(!r.tay[o]&&o!=='ghi') r.f[o]=''; r.bad={}; r.goi={}; r.doc=r.may=null; if(!r.tay.tri){ r.nt=null; r.sua=[]; delete r.hocT; } mlSave(r); mlRender(); mlFill(); mlRun(); }
 async function mlRead(r,wk){
-  const {img,url}=await loadImg(r.blob), c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
+  const {img,url}=await loadImg(await mlAnh(r)), c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
   const TO=new Error('đọc lại'); let v=null, goc=0; try{ return await mlRead1(r,wk,c,null,async(r1,cc,P)=>{ const W=cc.width, H=W*img.naturalHeight/img.naturalWidth; let q=mlQuocHieu(r1.lines)[0]; if(!q&&!r.xoay){ goc=await mlHuong(img,wk,mlSoChu(r1.lines)); if(goc) throw TO; } if(!q) q=await mlTimLai(cc,wk); v=mlTimTo(q,W,H,P.box.tg); if(v) throw TO; }); }
   catch(e){ if(e!==TO) throw e; } if(goc){ c.width=1; await mlXoay(r,goc); if(mlRows[mlAt]===r) mlUrl(); return mlRead(r,wk); } return mlRead1(r,wk,mlCatTo(img,v),v);   // chụp cả mặt bàn, lẫn tờ khác: cắt đúng tờ rồi đọc lại
 }
@@ -2337,7 +2366,8 @@ function mlRender(){
 /* ---------- Màn soát: ảnh trang và các ô ---------- */
 function mlOpen(i){ mlAt=i; mlUrl(); $('#ovMl').classList.add('show'); mlVV(); mlFill(); mlZoom('dau'); }
 function mlClose(){ const r=mlRows[mlAt]; if(r&&r.tay.tri) mlHocTrang(r); $('#ovMl').classList.remove('show'); mlAt=-1; if(document.activeElement) document.activeElement.blur(); mlRender(); }
-let mlU=''; function mlUrl(){ if(mlU) URL.revokeObjectURL(mlU); mlU=URL.createObjectURL(mlRows[mlAt].blob); $('#mlImg').src=mlU; }
+let mlU=''; async function mlUrl(lai){ const r=mlRows[mlAt], I=$('#mlImg'); if(!r) return; I.style.visibility='hidden'; let u=''; try{ u=URL.createObjectURL(await mlAnh(r)); }catch(e){ console.warn('ảnh trang',e); if(mlRows[mlAt]===r&&!khoDut(e)) toast('Không mở được ảnh trang này: '+(e&&e.message||e),5000); return; }
+  if(mlRows[mlAt]!==r) return URL.revokeObjectURL(u); if(mlU) URL.revokeObjectURL(mlU); mlU=u; I.onerror=()=>{ if(I.src===u&&!lai) mlUrl(true); }; I.src=u; }
 /* Bàn phím iPhone che nửa dưới: co màn soát theo phần còn nhìn thấy để ảnh không bị đẩy mất */
 function mlVV(){ const v=window.visualViewport, o=$('#ovMl'); if(!v||!o.classList.contains('show')) return; o.style.height=v.height+'px'; o.style.top=v.offsetTop+'px'; o.style.bottom='auto'; o.classList.toggle('kb',v.height<window.innerHeight*0.8); }
 if(window.visualViewport){ visualViewport.addEventListener('resize',()=>{ mlVV(); if(mlAt>=0) setTimeout(()=>mlZoom(mlCur),60); }); visualViewport.addEventListener('scroll',mlVV); }
@@ -2354,14 +2384,16 @@ function mlFill(){
   for(const o of ML_O){ const e=$('#ml_'+o); if(document.activeElement!==e||e.value===''||e.dataset.id!==r.id) e.value=r.f[o]; e.dataset.id=r.id; } $('#mlTiep').checked=r.tiep; $('#mlTiep').disabled=mlAt===0; $('#mlTiepR').style.opacity=mlAt===0?0.4:1; mlMark();
 }
 function mlPrevDoc(){ for(let i=mlAt-1;i>=0;i--) if(!mlRows[i].tiep) return mlRows[i]; return null; }
+function mlCho(){ const r=mlRows[mlAt], e=$('#mlCho'); if(!r) return; const w=r.st==='wait', n=w&&ml.r!==r?mlRows.filter(x=>x.st==='wait').length:0;
+  e.textContent=!w?'':ml.r===r?'Đang đọc trang này, chữ sẽ tự hiện sau ít giây…':ml.run?'Trang này chưa đọc tới, sẽ đọc ngay sau trang đang đọc. Còn '+n+' trang chờ.':'Trang này chưa đọc.'; e.style.display=w?'':'none'; }
 function mlMark(){
-  const r=mlRows[mlAt]; if(!r) return; const sai=mlNgaySai(r), why=[]; $('#mlF').classList.toggle('off',r.tiep);
+  const r=mlRows[mlAt]; if(!r) return; mlCho(); const sai=mlNgaySai(r), why=[]; $('#mlF').classList.toggle('off',r.tiep);
   for(const o of ML_O){ const x=!r.tiep&&(!!r.bad[o]||(sai&&(o==='d'||o==='m'||o==='y'))); const n=o==='tri'&&x&&r.bad.tri===ML_CHU; $('#ml_'+o).classList.toggle('x',x&&!n); $('#ml_'+o).classList.toggle('n',n); }
   const w=(id,t)=>{ $(id).textContent=t; $(id).style.display=t?'':'none'; }; const B=r.tiep?{}:r.bad, nx=a=>[...new Set(a.filter(o=>B[o]).map(o=>`${ML_TEN[o]}: ${B[o]}`))].join('. ');
   w('#mlW1',nx(['to','num','ky'])); w('#mlW2',sai&&!r.tiep?`Ngày ${mlNgay(r)} không có thật, xem lại ảnh`:nx(['d','m','y'])); w('#mlW3',B.tri===ML_CHU?'Chữ nghi sai, so với ảnh rồi chạm cách viết đúng:':nx(['tri'])); mlNtVe(r); w('#mlW4',nx(['tg']));
   const T=$('#ml_tri'); T.style.height='auto'; T.style.height=Math.max(76,T.scrollHeight+4)+'px'; // cao theo chữ, không khuất dòng cuối
   const C=$('#mlCh'); C.textContent=''; const add=(t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ fn(); mlFill(); mlSave(r); }; C.appendChild(b); }, put=(o,v)=>{ r.f[o]=v; r.tay[o]=true; delete r.bad[o]; $('#ml_'+o).value=v; }, note=t=>{ if(!r.f.ghi.includes(t)) put('ghi',(r.f.ghi?r.f.ghi+'; ':'')+t); };
-  C.style.display=r.tiep?'none':''; const p=mlPrevDoc(), tb=mlRows.slice(0,mlAt).filter(x=>x.f.to).pop(), up=(s,k)=>String(+s+1).padStart(k||s.length,'0');
+  C.style.display=r.tiep||r.st==='wait'?'none':''; const p=mlPrevDoc(), tb=mlRows.slice(0,mlAt).filter(x=>x.f.to).pop(), up=(s,k)=>String(+s+1).padStart(k||s.length,'0');
   if(!r.f.to&&tb&&/^\d+$/.test(tb.f.to)) add('Tờ '+up(tb.f.to,2),()=>put('to',up(tb.f.to,2))); if(!r.f.num&&p&&/^\d+$/.test(p.f.num)&&p.f.ky) add('Số '+up(p.f.num),()=>put('num',up(p.f.num)));
   if((r.bad.d||r.bad.m||r.bad.y)&&p&&p.f.d&&p.f.m&&p.f.y) add('Ngày '+mlNgay(p),()=>['d','m','y'].forEach(o=>put(o,p.f[o])));
   const G=r.goi||{}; if(r.bad.to) for(const v of G.to||[]) add('Tờ '+v+'?',()=>put('to',v)); if(r.bad.num) for(const v of G.num||[]) add('Số '+v+'?',()=>put('num',v));
@@ -2470,17 +2502,18 @@ $('#maNat').onclick=()=>{ mlAddX(); $('#inMlCam').click(); }; $('#maPick').oncli
 for(const id of ['#inMlCam','#inMl','#inMlPdf']) $(id).addEventListener('change',e=>{ const f=[...e.target.files]; e.target.value=''; mlAddFiles(f); });
 $('#maKho').onclick=()=>{ mlAddX(); if(!docs.length) return toast('Kho chưa có file nào'); const L=$('#mkList'); L.textContent=''; docs.slice().sort((a,b)=>b.created-a.created).forEach(d=>{ const b=document.createElement('button'); b.textContent=`${d.name} (${d.pages} trang)`; b.style.overflowWrap='anywhere'; b.style.textAlign='left'; b.onclick=()=>{ $('#ovMlKho').classList.remove('show'); mlAddPdf(d.blob,d.name); }; L.appendChild(b); }); $('#ovMlKho').classList.add('show'); };
 $('#mkNo').onclick=()=>$('#ovMlKho').classList.remove('show'); $('#mlGo').onclick=mlRun; $('#mlSoat').onclick=()=>{ const i=mlRows.findIndex(r=>r.st!=='wait'&&mlRed(r)); mlOpen(i<0?0:i); }; $('#mlWord').onclick=mlOut;
-$('#mlClear').onclick=async()=>{ if(!await ask('Xóa danh sách này?','Các trang và chữ đã soát trong mục Quét tài liệu sẽ bị xóa. Hãy xuất Word trước. File trong Kho và file mẫu vẫn còn.')) return; mlTam(); mlRows=[]; mlBan.clear(); await mlTx('rows','readwrite',s=>s.clear()); mlRender(); };
+$('#mlClear').onclick=async()=>{ if(!await ask('Xóa danh sách này?','Các trang và chữ đã soát trong mục Quét tài liệu sẽ bị xóa. Hãy xuất Word trước. File trong Kho và file mẫu vẫn còn.')) return; mlTam(); const ids=mlRows.map(r=>r.id); mlRows=[]; mlBan.clear(); mlNho.clear(); await mlTx(['rows','kv'],'readwrite',t=>{ t.objectStore('rows').clear(); for(const i of ids) t.objectStore('kv').delete('anh:'+i); }); mlRender(); };
 $('#mlX').onclick=mlClose; $('#mlPrev').onclick=()=>{ if(mlAt>0){ if(mlRows[mlAt].tay.tri) mlHocTrang(mlRows[mlAt]); mlSave(mlRows[mlAt]); mlAt--; mlUrl(); mlFill(); mlZoom('dau'); } }; $('#mlNext').onclick=mlNext; $('#mlAllP').onclick=()=>mlZoom(mlCur==='trang'?'dau':'trang');
-$('#mlDel').onclick=async()=>{ const r=mlRows[mlAt]; if(!r||!await ask('Xóa trang này?','Trang bị bỏ khỏi danh sách Quét tài liệu.')) return; clearTimeout(r._t); mlRows.splice(mlAt,1); await mlTx('rows','readwrite',s=>s.delete(r.id)); if(!mlRows.length) return mlClose(); if(mlAt>=mlRows.length) mlAt--; mlUrl(); mlFill(); mlZoom('dau'); };
+$('#mlDel').onclick=async()=>{ const r=mlRows[mlAt]; if(!r||!await ask('Xóa trang này?','Trang bị bỏ khỏi danh sách Quét tài liệu.')) return; clearTimeout(r._t); mlRows.splice(mlAt,1); mlNho.delete(r.id); await mlTx(['rows','kv'],'readwrite',t=>{ t.objectStore('rows').delete(r.id); t.objectStore('kv').delete('anh:'+r.id); }); if(!mlRows.length) return mlClose(); if(mlAt>=mlRows.length) mlAt--; mlUrl(); mlFill(); mlZoom('dau'); };
 $('#mlLai').onclick=()=>{ const r=mlRows[mlAt]; if(!r) return; mlDocLai(r); toast('Đang đọc lại trang này. Ô đã gõ tay được giữ nguyên.',2500); };
 $('#mlXoayP').onclick=async()=>{ const r=mlRows[mlAt]; if(!r) return; await busy('Đang xoay…'); try{ await mlXoay(r,90); mlUrl(); mlDocLai(r); mlZoom('trang'); }catch(e){ toast('Không xoay được: '+(e&&e.message||e),4000); } unbusy(); };
 $('#mlTiep').onchange=e=>{ const r=mlRows[mlAt]; r.tiep=e.target.checked; r.tay.tiep=true; mlMark(); mlSave(r); };
 ML_O.forEach((o,i)=>{ const e=$('#ml_'+o); e.addEventListener('focus',()=>{ mlZoom(o); setTimeout(()=>e.scrollIntoView({block:'nearest'}),250); });
-  e.addEventListener('input',()=>{ const r=mlRows[mlAt]; if(!r) return; r.f[o]=e.value.replace(/\n/g,' '); r.tay[o]=true; if(o==='tri'&&r.bad.tri===ML_CHU&&e.value.trim()&&mlNt(r).length) ; else if(o==='ghi'||e.value.trim()) delete r.bad[o]; else r.bad[o]='còn trống'; mlMark(); mlSave(r); });
+  e.addEventListener('input',()=>{ const r=mlRows[mlAt]; if(!r) return; r.f[o]=e.value.replace(/\n/g,' '); if(r.st==='wait'&&!e.value.trim()){ delete r.tay[o]; delete r.bad[o]; mlMark(); mlSave(r); return; }   // trang chưa đọc, gõ rồi xóa: để máy điền
+    r.tay[o]=true; if(o==='tri'&&r.bad.tri===ML_CHU&&e.value.trim()&&mlNt(r).length) ; else if(o==='ghi'||e.value.trim()) delete r.bad[o]; else r.bad[o]='còn trống'; mlMark(); mlSave(r); });
   e.addEventListener('keydown',k=>{ if(k.key!=='Enter'||k.isComposing) return; k.preventDefault(); if(i+1<ML_O.length) $('#ml_'+ML_O[i+1]).focus(); else mlNext(); }); });
 $('#ovMl').addEventListener('keydown',k=>{ if(k.key==='PageDown'){ k.preventDefault(); mlNext(); } else if(k.key==='PageUp'){ k.preventDefault(); $('#mlPrev').click(); } });
-$('#mlImg').onload=()=>mlZoom(mlCur); window.addEventListener('resize',()=>{ if(mlAt>=0) mlZoom(mlCur); });
+$('#mlImg').onload=()=>{ $('#mlImg').style.visibility=''; mlZoom(mlCur); }; window.addEventListener('resize',()=>{ if(mlAt>=0) mlZoom(mlCur); });
 $('#moNo').onclick=()=>$('#ovMlOut').classList.remove('show'); $('#moYes').onclick=mlExport; $('#moPick').onclick=()=>$('#inMau').click(); $('#moSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='1'&&!mlMau) $('#inMau').click(); else mlChonMau(b.dataset.v==='1'); });
 $('#inMau').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) mlSetMau(f); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ if(mlRows[mlAt]) mlPut(mlClean(mlRows[mlAt])); mlXa(); } else if(document.visibilityState==='visible'&&view==='ml') mlRun(); });

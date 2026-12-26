@@ -196,3 +196,12 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Trang đọc bằng bản trước còn ô đỏ được đọc lại một lần; ô đã gõ tay giữ nguyên.
 - Đã thử giả lập iPhone 13 (Chrome): chạm gợi ý, trả lại chữ, nhớ và quên chữ, xuất Word, sao lưu rồi khôi phục, mất mạng, thiếu từ điển, nâng từ 2.26, rời mục rồi quay lại, camera, Thùng rác.
 - CHƯA thử: iPhone/Safari thật, Microsoft Word thật.
+
+## v2.28 (26/12/2026) — Quét tài liệu: mất ảnh trang, trang phía sau trống
+- Người dùng gửi ảnh màn hình: trang 13 có chữ nhưng ô ảnh chỉ còn dòng "Ảnh trang đang soát"; trang 12–14 trống các ô.
+- Mất ảnh: làm lại được trên WebKitGTK 2.52 (cùng nhân với Safari). Khi kho IndexedDB bị ngắt rồi app nối lại (thêm từ 2.26) và ghi đè dòng, blob đang giữ trong bộ nhớ của dòng đó báo NotFoundError, các lần ghi sau cũng lỗi. Bản trong kho vẫn còn. Chrome không có lỗi này nên trước đây không thấy.
+- Sửa: ảnh trang nằm riêng ở kv `anh:<id>` dạng ArrayBuffer, dòng trong `rows` không kèm ảnh; lấy ảnh qua `mlAnh`, ghi qua `mlDatAnh`. Dữ liệu 2.27 tự chuyển lúc mở app (`mlChuyen`), ảnh cũ chỉ bỏ khi ảnh riêng đã ghi xong trong cùng một lần ghi. Ghi chữ không còn phải ghi lại ảnh. Kho và Đang làm: `dbGhi` lấy lại blob từ kho sau mỗi lần ghi, `dbTuoiHet` kiểm tra khi quay lại app. WebKit mất hẳn kho thì app hỏi để tải lại.
+- Trang trống: các trang đó chưa đọc tới mà màn soát không báo. Nay có dòng báo "Đang đọc trang này" hoặc "chưa đọc tới", và app đọc trước trang đang mở. Gõ rồi xóa ở trang chưa đọc thì máy vẫn điền.
+- Phòng treo: 60 giây không xong bước đọc nào, hoặc bộ đọc lỗi, thì mở bộ đọc mới và đọc lại trang một lần; vẫn lỗi thì tô đỏ rồi sang trang sau.
+- Đã thử: WebKitGTK (nâng từ 2.27, ngắt kho, xoay, tải lại, tắt tiến trình giữ kho, đọc 4 trang thật); Chrome đọc liền 47 trang (bản 2.27) và giả lập iPhone 13: treo bộ đọc, soát chữ, camera, rời mục, sao lưu, mất mạng, Thùng rác.
+- CHƯA thử: iPhone thật. Chưa biết chắc trên iPhone bộ đọc có bị treo hay chỉ đọc chậm.
