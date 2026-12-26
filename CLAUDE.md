@@ -6,7 +6,7 @@ App web tiếng Việt "Scan văn bản → PDF", dùng chủ yếu trên iPhone
 
 ## Ràng buộc
 
-- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài chỉ có tesseract.js trong `ocr/` và pdf.js trong `pdfjs/`; bộ đọc chữ số viết tay trong `so/` là mạng tự huấn luyện; nguồn, phiên bản, SHA-256 ghi ở `NGUON.md` của từng thư mục, đổi tệp thì cập nhật theo.
+- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài chỉ có tesseract.js trong `ocr/` và pdf.js trong `pdfjs/`; bộ đọc chữ số viết tay trong `so/` là mạng tự huấn luyện; từ điển cặp từ trong `tudien/` lấy từ langdata của Tesseract; nguồn, phiên bản, SHA-256 ghi ở `NGUON.md` của từng thư mục, đổi tệp thì cập nhật theo.
 - Repo công khai: không commit ảnh văn bản thật hay dữ liệu hồ sơ. Ảnh thử phải là ảnh giả tự tạo.
 - Giữ màu gốc (con dấu đỏ, chữ ký xanh); không tự ép xám hoặc đen trắng.
 
@@ -32,7 +32,7 @@ GitHub Pages phục vụ các tệp ở gốc repo, nhánh `main`. Mỗi bản m
 2. `CACHE` (và chú thích) trong `sw.js`. Service worker trả bản trong bộ nhớ đệm trước, tải bản mới ngầm, nên quên đổi thì iPhone vẫn chạy bản cũ.
 3. Thêm một mục cuối `tien-do.md`.
 
-Tệp trong `ocr/`, `pdfjs/` và `so/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
+Tệp trong `ocr/`, `pdfjs/`, `so/` và `tudien/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
 
 Hướng dẫn người dùng cập nhật bằng Cài đặt > "Làm mới / cập nhật phần mềm". Không bảo họ xóa dữ liệu trang web của Safari vì sẽ mất toàn bộ Kho.
 
@@ -58,7 +58,9 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Chữ số viết tay** (khối "ĐỌC CHỮ SỐ VIẾT TAY"): `soVung` tìm dòng Số, dòng ngày, góc tờ số từ tọa độ chữ máy đọc → `soCat` cắt ảnh cao 64, chữ in cỡ 27 → `soRun` chạy mạng trong `so/` ở Web Worker (`soMoHinh`, `soTinh` được chép nguyên văn sang worker, không dùng biến ngoài) → `soBeam` cho nhiều cách đọc → `mlSoVote` xét chéo thứ tự tăng dần giữa các trang (`soChuoi`). Chỉ điền khi xác suất từ 0,5; các cách đọc khác thành nút gợi ý. `mlVote` chạy lại sau mỗi trang đọc xong và mỗi lần người dùng xác nhận; không bao giờ đổi ô có `r.tay`.
 
-**Đừng làm khựng màn hình:** tính toán nặng phải ở worker. `mlRun` chỉ chạy khi đang ở mục Quét tài liệu; `setView` sang mục khác hoặc `openCam` gọi `mlTam` để đóng cả hai worker ngay, quay lại thì đọc tiếp. `mlRender` chỉ vẽ lại dòng đổi; `mlBan`/`mlXa` gom việc ghi vì mỗi dòng kèm cả ảnh trang.
+**Soát chính tả trích yếu** (khối giữa `/*TD*/` và `/*/TD*/`): `mlSoatTri` đọc thêm vùng trích yếu ở hai cỡ chữ → `tdSoat` so các lần đọc bằng từ điển cặp từ → `r.nt` (chữ nghi sai và gợi ý), `r.sua` (chỗ đã tự sửa). `tdBo` được chép nguyên văn sang worker (`tdMo`) nên không dùng biến ngoài tham số. Tên riêng và số chỉ gợi ý, đừng cho từ điển tự thay. `bad.tri === ML_CHU` nghĩa là chỉ vài chữ nghi sai: ô viền vàng, Word chỉ tô đỏ các chữ đó. `td.hoc` là chữ người dùng đã sửa, có trong sao lưu.
+
+**Đừng làm khựng màn hình:** tính toán nặng phải ở worker. `mlRun` chỉ chạy khi đang ở mục Quét tài liệu; `setView` sang mục khác hoặc `openCam` gọi `mlTam` để đóng các worker ngay, quay lại thì đọc tiếp. `mlRender` chỉ vẽ lại dòng đổi; `mlBan`/`mlXa` gom việc ghi vì mỗi dòng kèm cả ảnh trang.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
 

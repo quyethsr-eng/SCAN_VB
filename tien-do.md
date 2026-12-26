@@ -184,3 +184,15 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đo: 6 trang thật xoay 90, 180, 270 độ (18 lượt): đủ 18 lượt tự xoay đúng chiều, số và ngày đúng; 1 lượt thiếu ký hiệu. 47 trang gốc và 47 ảnh giả lập: số, ngày, tờ số, tác giả như 2.25.
 - Đã thử giả lập iPhone 13 (Chrome): các mục trên, nâng từ 2.25, sao lưu rồi khôi phục sang máy mới, mất mạng. File Word mở bằng LibreOffice với 1, 16, 47 dòng.
 - CHƯA thử: iPhone/Safari thật, Microsoft Word thật.
+
+## v2.27 (26/12/2026) — Quét tài liệu: soát chính tả trích yếu
+- Người dùng gửi hai ảnh màn hình còn sai chính tả và chọn phương án "3 lớp + từ điển lớn": âm tiết đúng cách ghép vần, cụm từ hành chính, chữ người dùng đã sửa, thêm từ điển cặp từ.
+- `tudien/cap-tu-1.txt`: 166.328 cặp từ lấy từ langdata của Tesseract (Apache 2.0), khoảng 430 KB khi tải nén, tải một lần, sau đó chạy khi mất mạng. Đã thử Viet74K: gần như không thêm được gì trên dữ liệu thử, giấy phép GPL, nên không dùng.
+- `mlSoatTri` đọc thêm vùng trích yếu ở hai cỡ chữ, `tdSoat` so các lần đọc với từ điển. Chữ thường đủ bằng chứng thì tự sửa, ghi lại ở `r.sua` để trả lại được. Tên riêng, số: chỉ gợi ý, trừ khi các lần đọc ảnh đều cho thấy rõ. Hai lần đọc đầu giống hệt nhau thì khỏi đọc thêm.
+- Màn soát: ô trích yếu viền vàng khi chỉ vài chữ nghi sai; mỗi chữ một hàng nút (chạm chữ để tới chỗ sửa, chạm gợi ý để thay, "Đúng rồi"). File Word chỉ tô đỏ đúng các chữ đó.
+- Nhớ chữ đã sửa (kv `hoc` trong `scanvb_ml`): chữ vừa sửa dùng ngay từ trang sau, cặp chỉ lướt qua phải gặp ở 3 trang. Chỉ gợi ý, không tự thay. Có trong file sao lưu; xóa ở Menu > Quên chữ đã nhớ khi soát.
+- Bản nháp đầu làm khựng màn hình tới 0,9 giây (Chrome giảm tốc 4 lần), nên từ điển và phép soát chuyển sang luồng riêng (`tdMo`). Đo lại: lâu nhất 0,15 giây, như 2.26. Đọc chậm hơn 2.26 khoảng 20% vì đọc thêm.
+- Đo trên 47 trang thật: tên loại và trích yếu đúng 97,8% số chữ (2.26: 96,5%), 33 trang đúng trọn; 27 chữ được đánh dấu ở 19 trang. Còn 3 trang khác bản đối chiếu mà không đánh dấu, đều là lỗi gõ sẵn trong văn bản gốc. 47 ảnh giả lập: 92,5% (trước 91%), 4 trang sai không đánh dấu. Số, ngày, tờ số không đổi.
+- Trang đọc bằng bản trước còn ô đỏ được đọc lại một lần; ô đã gõ tay giữ nguyên.
+- Đã thử giả lập iPhone 13 (Chrome): chạm gợi ý, trả lại chữ, nhớ và quên chữ, xuất Word, sao lưu rồi khôi phục, mất mạng, thiếu từ điển, nâng từ 2.26, rời mục rồi quay lại, camera, Thùng rác.
+- CHƯA thử: iPhone/Safari thật, Microsoft Word thật.
