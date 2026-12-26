@@ -52,7 +52,9 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Quét tài liệu** (khối cuối phần script, tiền tố `ml`): mỗi trang là một dòng, `mlRead` = `readHead` + `mlParse` (tách tên loại, trích yếu, ký hiệu, tác giả) → màn soát `mlOpen` → `mlDocx` điền vào bản sao file Word mẫu. Dữ liệu ở IndexedDB riêng `scanvb_ml` (`rows`, `kv` giữ file mẫu), không nằm trong Sao lưu. Số, ngày, tháng luôn tô đỏ để so với ảnh vì bộ đọc từng trả chữ số viết tay sai với điểm cao; đừng bỏ bước này. `mlVote` so ký hiệu cơ quan và tác giả giữa các trang, không gán sẵn tên xã trong mã.
 
-**Chữ số viết tay** (khối "ĐỌC CHỮ SỐ VIẾT TAY"): `soVung` tìm dòng Số, dòng ngày, góc tờ số từ tọa độ chữ máy đọc → `soCat` cắt ảnh cao 64, chữ in cỡ 27 → `soRun` chạy mạng trong `so/` → `soBeam` cho nhiều cách đọc → `mlSoVote` xét chéo thứ tự tăng dần giữa các trang (`soChuoi`). Chỉ điền khi xác suất từ 0,5; các cách đọc khác thành nút gợi ý. `mlVote` chạy lại sau mỗi trang đọc xong và mỗi lần người dùng xác nhận; không bao giờ đổi ô có `r.tay`.
+**Chữ số viết tay** (khối "ĐỌC CHỮ SỐ VIẾT TAY"): `soVung` tìm dòng Số, dòng ngày, góc tờ số từ tọa độ chữ máy đọc → `soCat` cắt ảnh cao 64, chữ in cỡ 27 → `soRun` chạy mạng trong `so/` ở Web Worker (`soMoHinh`, `soTinh` được chép nguyên văn sang worker, không dùng biến ngoài) → `soBeam` cho nhiều cách đọc → `mlSoVote` xét chéo thứ tự tăng dần giữa các trang (`soChuoi`). Chỉ điền khi xác suất từ 0,5; các cách đọc khác thành nút gợi ý. `mlVote` chạy lại sau mỗi trang đọc xong và mỗi lần người dùng xác nhận; không bao giờ đổi ô có `r.tay`.
+
+**Đừng làm khựng màn hình:** tính toán nặng phải ở worker. `mlRun` chỉ chạy khi đang ở mục Quét tài liệu; `setView` sang mục khác hoặc `openCam` gọi `mlTam` để đóng cả hai worker ngay, quay lại thì đọc tiếp. `mlRender` chỉ vẽ lại dòng đổi; `mlBan`/`mlXa` gom việc ghi vì mỗi dòng kèm cả ảnh trang.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
 

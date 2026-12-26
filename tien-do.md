@@ -148,3 +148,11 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Cùng hồ sơ, cùng nét chữ nên sổ của người viết khác có thể thấp hơn; chưa đo.
 - Đã thử giả lập iPhone 13: chạm gợi ý, sửa tay không bị ghi đè, mất mạng vẫn đọc, nâng từ 2.22 giữ ô đã gõ, xuất Word, chụp và Tạo PDF cũ.
 - CHƯA thử: iPhone/Safari thật, sổ của người viết khác.
+
+## v2.24 (26/12/2026) — Hết giật, lag khi Quét tài liệu
+- Lỗi người dùng báo trên iPhone: đang quét thì lag, sang tính năng khác cũng lag.
+- Nguyên nhân: bộ đọc chữ số viết tay của v2.23 tính ngay trên luồng vẽ màn hình; việc đọc vẫn chạy nền khi đã sang mục khác; mỗi trang đọc xong lại vẽ lại cả danh sách.
+- Sửa: bộ đọc số chạy trong Web Worker; rời mục hoặc mở camera thì dừng ngay và đóng bộ đọc, quay lại đọc tiếp từ trang đang dở; danh sách chỉ vẽ lại dòng đổi; gom việc ghi dữ liệu; mở lại bộ đọc sau mỗi 12 trang (trước 25) để đỡ tốn bộ nhớ.
+- Đo (Chrome giả lập iPhone 13, làm chậm 4 lần, 45 giây đầu của sổ 47 trang): màn hình bị khóa 25,6 giây còn 1,9 giây; lần khựng dài nhất 2029 ms còn 165 ms.
+- Kết quả đọc 47 trang không đổi. Đã thử: qua lại nhanh giữa các mục, mở/đóng camera, tải lại, mất mạng, nâng từ 2.23.
+- CHƯA thử: iPhone/Safari thật.
