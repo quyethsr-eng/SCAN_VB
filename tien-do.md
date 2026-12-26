@@ -128,3 +128,12 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Sửa hộp Tạo PDF tràn mép phải trên iPhone (ô ngày kiểu date của Safari rộng hơn hộp): thay bằng ô số thường.
 - Đã thử (Chrome giả lập điện thoại): ảnh cắt từ màn hình người dùng (chỉ ở /tmp) ở 6 cỡ ảnh, cả 6 điền đúng /QĐ-UBND và 2012, để trống số viết tay; 16 ảnh giả đánh máy đều đúng. Đọc khoảng 3 giây mỗi văn bản trên máy tính.
 - CHƯA làm: nhận dạng chữ số viết tay (bộ đọc hiện có không làm được). CHƯA thử: iPhone thật.
+
+## v2.22 (26/12/2026) — Quét tài liệu, xuất mục lục Word
+- Nút "Quét tài liệu" ngay cạnh nút chụp. Lấy trang từ camera, ảnh có sẵn, PDF trong Kho hoặc PDF khác; mỗi trang là một văn bản, trang sau của cùng văn bản thì bật "Là trang tiếp theo".
+- App đọc chữ in trên máy, lọc ký hiệu, ngày, tên loại và trích yếu, tác giả. Màn soát có ảnh tự phóng tới đúng chỗ của ô đang gõ. Tờ số, số và ngày viết tay do người dùng gõ; số, ngày, tháng máy đọc được vẫn tô đỏ để so với ảnh.
+- Xuất Word: sắp theo tờ số, điền vào bản sao file mẫu 7 cột (app nhớ mẫu, không sửa file gốc) hoặc bảng có sẵn trong app. Ô chưa soát ra chữ đỏ.
+- Dữ liệu ở kho riêng scanvb_ml, không đụng Kho; chưa nằm trong Sao lưu.
+- Đã đo trên 47 trang thật (chỉ ở /tmp, Chrome trên máy tính, khoảng 2,5 giây/trang khi chạy 3 luồng): tên loại và trích yếu đúng 96,3% số chữ, 27/47 trang đúng trọn; 4 trang khác bản đối chiếu mà không tô đỏ, trong đó 2 trang do từ điển tự sửa lỗi gõ có sẵn trên bản gốc. Ký hiệu đúng 42/47, tác giả 41/47, chỗ sai đều tô đỏ.
+- Đã thử (Chrome giả lập iPhone 13): PDF 15 và 47 trang, camera giả, soát, ngày không có thật, trang tiếp, tải lại vẫn còn dữ liệu, ngắt mạng giữa chừng vẫn đọc tiếp, không có yêu cầu mạng ra ngoài, xuất Word hai kiểu mẫu (xem bằng LibreOffice), nút chụp và Tạo PDF cũ vẫn chạy.
+- CHƯA thử: iPhone/Safari thật, Microsoft Word thật, hơn 47 trang một lần.

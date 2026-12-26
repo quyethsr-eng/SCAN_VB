@@ -6,7 +6,7 @@ App web tiếng Việt "Scan văn bản → PDF", dùng chủ yếu trên iPhone
 
 ## Ràng buộc
 
-- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài duy nhất là tesseract.js trong `ocr/`; nguồn, phiên bản, SHA-256 ghi ở `ocr/NGUON.md`, đổi tệp thì cập nhật theo.
+- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài chỉ có tesseract.js trong `ocr/` và pdf.js trong `pdfjs/`; nguồn, phiên bản, SHA-256 ghi ở `NGUON.md` của từng thư mục, đổi tệp thì cập nhật theo.
 - Repo công khai: không commit ảnh văn bản thật hay dữ liệu hồ sơ. Ảnh thử phải là ảnh giả tự tạo.
 - Giữ màu gốc (con dấu đỏ, chữ ký xanh); không tự ép xám hoặc đen trắng.
 
@@ -32,7 +32,7 @@ GitHub Pages phục vụ các tệp ở gốc repo, nhánh `main`. Mỗi bản m
 2. `CACHE` (và chú thích) trong `sw.js`. Service worker trả bản trong bộ nhớ đệm trước, tải bản mới ngầm, nên quên đổi thì iPhone vẫn chạy bản cũ.
 3. Thêm một mục cuối `tien-do.md`.
 
-Tệp trong `ocr/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
+Tệp trong `ocr/` và `pdfjs/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
 
 Hướng dẫn người dùng cập nhật bằng Cài đặt > "Làm mới / cập nhật phần mềm". Không bảo họ xóa dữ liệu trang web của Safari vì sẽ mất toàn bộ Kho.
 
@@ -49,6 +49,8 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 **`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
 
 **OCR** nạp khi cần, dùng ở hai nơi: `readHead` → `parseVB` gợi ý loại/số/ngày từ nửa trên trang đầu (đọc hai lần, chữ số chỉ điền khi hai lần giống nhau, chữ viết tay thì để trống); `docToDocx` chuyển PDF sang Word, trong đó `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+
+**Quét tài liệu** (khối cuối phần script, tiền tố `ml`): mỗi trang là một dòng, `mlRead` = `readHead` + `mlParse` (tách tên loại, trích yếu, ký hiệu, tác giả) → màn soát `mlOpen` → `mlDocx` điền vào bản sao file Word mẫu. Dữ liệu ở IndexedDB riêng `scanvb_ml` (`rows`, `kv` giữ file mẫu), không nằm trong Sao lưu. Số, ngày, tháng luôn tô đỏ để so với ảnh vì bộ đọc từng trả chữ số viết tay sai với điểm cao; đừng bỏ bước này. `mlVote` so ký hiệu cơ quan và tác giả giữa các trang, không gán sẵn tên xã trong mã.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
 

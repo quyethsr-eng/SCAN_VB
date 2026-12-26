@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.21 - Đọc được văn bản có số, ngày viết tay: điền phần in (ký hiệu, năm), để trống chữ số viết tay cho người dùng gõ; tách ô số/ký hiệu và ngày/tháng/năm; sửa hộp Tạo PDF tràn mép phải trên iPhone.
+  Nhật ký: 2.22 - Nút Quét tài liệu cạnh nút chụp: đọc chữ in trên máy, lọc số ký hiệu, ngày, trích yếu, tác giả của từng trang, màn soát có ảnh, xuất mục lục Word theo file mẫu. Dữ liệu ở kho IndexedDB riêng 'scanvb_ml'. Đọc PDF từ ngoài bằng pdf.js nhúng sẵn (thư mục pdfjs/).
+   2.21 - Đọc được văn bản có số, ngày viết tay: điền phần in (ký hiệu, năm), để trống chữ số viết tay cho người dùng gõ; tách ô số/ký hiệu và ngày/tháng/năm; sửa hộp Tạo PDF tràn mép phải trên iPhone.
    2.20 - Tự đọc số ký hiệu và ngày khi mở hộp Tạo PDF, tên file dạng số_ngày (123-QĐ-UBND_2021-03-05), ảnh cắt dòng số để đối chiếu, nhãn Cần soát; đặt tên hàng loạt cho file trong Kho có bảng xem trước.
    2.19 - Chuyển Word: dựng lại bố cục (bảng hai cột đầu văn bản và Nơi nhận/chữ ký, thứ tự đọc theo trang, tự chia đoạn), sửa số 1/Ì, TT-BGDĐT, khoảng trắng số hiệu; số hiệu/ngày luôn tô vàng.
    2.18 - Chuyển Word: màn Soát lỗi (ảnh gốc từng dòng cạnh chữ máy đọc, sửa trực tiếp), sửa dấu phẩy/chấm, ký tự thừa, III., số hiệu, nối đoạn; tô vàng thưa hơn.
@@ -264,6 +265,24 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 .lcam .pop.show{opacity:1}
 .lcam .pop.fly{opacity:0;transform:translate(60%,90%) scale(.25)}
 .rvrow{border:1px solid #d8e2f5;border-radius:12px;padding:6px;margin:6px 0;background:#fff}.rvrow img{width:100%;display:block;border-radius:6px;background:#f2f4f8;margin-bottom:4px}.rved{font:15px/1.45 'Times New Roman',serif;padding:6px;border-radius:8px;background:#fbfcff;outline:none;min-height:28px;word-break:break-word}.rved:focus{box-shadow:0 0 0 2px #7aa7ff}.rved .mk{background:#fff176}#rvList.only .rvrow:not(.fl){display:none}
+/* ===== v2.22: Quét tài liệu ===== */
+#nav .tab{white-space:nowrap}
+.btns3{display:flex;gap:8px;margin-top:10px}.btns3 button{flex:1;min-height:42px}
+.mlpr{height:6px;border-radius:3px;background:rgba(30,50,90,.1);margin-top:8px;overflow:hidden}.mlpr i{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}
+.mlr{display:grid;grid-template-columns:36px 34px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;margin-bottom:6px;padding:6px 10px 6px 6px;justify-content:initial}
+.mlr img{width:36px;height:50px;object-fit:cover;object-position:top;border-radius:4px;background:#dfe5ef}.mlr .to{font-weight:700;font-size:16px;text-align:center}.mlr .to.x{color:var(--danger)}
+.mlr .tx{min-width:0}.mlr .tx b{display:block;font-size:13px}.mlr .tx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--muted);line-height:1.35}
+.mlr i{font-style:normal;font-size:12px;white-space:nowrap}.mlr i.x{color:var(--danger);font-weight:600}.mlr i.v{color:var(--ok);font-weight:700;font-size:16px}.mlr.tiep{margin-left:24px;width:calc(100% - 24px)}
+.mlbody{flex:1;min-height:0;display:flex;flex-direction:column}
+#mlStage{height:38%;flex:none;overflow:auto;background:#cfd6e3;-webkit-overflow-scrolling:touch}#mlImg{display:block;max-width:none}
+#ovMl.kb #mlStage{height:42%}#ovMl.kb .foot{display:none}
+#mlP{flex:1;min-height:0;overflow:auto;padding:4px 12px 12px;-webkit-overflow-scrolling:touch}
+#mlF label{display:block;font-size:12px;color:var(--muted);margin-top:8px;min-width:0}#mlF input,#mlF textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:42px;padding:8px 10px;margin-top:2px;border:1px solid #c3ccdb;border-radius:10px;background:#fff}#mlF textarea{line-height:1.35;resize:vertical;display:block}
+#mlF .x{border:2px solid var(--danger);background:#fff1f1}#mlF :focus{outline:3px solid rgba(37,99,235,.35);outline-offset:0}#mlF.off{display:none}
+.g3{display:grid;gap:8px}.g3.a{grid-template-columns:1fr 1fr 1.9fr}.g3.b{grid-template-columns:1fr 1fr 1.9fr}
+.why{display:none;color:#b42323;font-size:12px;margin-top:3px;line-height:1.35}
+.mow div+div{margin-top:4px}.mo2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+@media(min-width:800px){.mlbody{flex-direction:row}#mlStage,#ovMl.kb #mlStage{height:auto;flex:1.3}#mlP{max-width:520px}}
 </style>
 </head>
 <body>
@@ -326,6 +345,14 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   </section>
   <div id="libList"></div>
 </div>
+<div id="viewMl" style="display:none">
+  <section class="card" id="mlTop" style="display:none"><div id="mlSum" style="font-weight:600"></div>
+    <div class="btns3"><button id="mlSoat" class="primary">Soát</button><button id="mlWord">Xuất Word</button><button id="mlAdd">+ Thêm trang</button></div>
+    <button id="mlClear" class="ghost danger" style="margin-top:4px;padding-left:0">Xóa danh sách, làm sổ mới</button></section>
+  <section class="card" id="mlSt" style="display:none"><div id="mlStT"></div><div class="mlpr"><i id="mlPr"></i></div><button id="mlGo" style="margin-top:8px">Đọc tiếp</button></section>
+  <section class="card empty" id="mlEmpty"><b style="color:var(--ink);font-size:16px">Quét văn bản, điền mục lục Word</b><p style="margin:8px 0 14px">App đọc chữ in ngay trên máy và lọc ra số ký hiệu, ngày, trích yếu, tác giả. Tờ số và chữ viết tay cần gõ theo ảnh.</p><button id="mlAdd0" class="primary" style="min-height:46px;font-size:15px;padding:0 22px">Thêm trang</button></section>
+  <div id="mlList"></div>
+</div>
 </main>
 
 <div class="bar" id="barDraft"><div class="in"><button id="btnPrev">Xem trước</button><button id="btnExport" class="primary" style="flex:2">Tạo PDF</button></div></div>
@@ -334,6 +361,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <button class="tab" id="tabHome"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Trang chủ</button>
   <button class="tab" id="tabLib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tập tin</button>
   <button class="tab cam" id="tabCam" aria-label="Quét hàng loạt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+  <button class="tab" id="tabMl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>Quét tài liệu<span class="badge" id="mlBadge" style="display:none">0</span></button>
   <button class="tab" id="tabDraft"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Đang làm<span class="badge" id="badge" style="display:none">0</span></button>
   <button class="tab" id="tabMore"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Cài đặt</button>
 </nav>
@@ -439,6 +467,33 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <input id="inTest" type="file" accept="image/*" capture="environment" hidden>
   <div id="tsOut" style="margin-top:10px;font-size:13px"></div>
   <div class="btns"><button id="tsClose">Đóng</button></div></div></div>
+<!-- Quét tài liệu: nguồn trang, chọn file trong Kho, xuất Word, màn soát -->
+<input id="inMlCam" type="file" accept="image/*" capture="environment" hidden><input id="inMl" type="file" accept="image/*" multiple hidden><input id="inMlPdf" type="file" accept="application/pdf,.pdf" multiple hidden><input id="inMau" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<div class="ov" id="ovMlAdd"><div class="sheet menu"><h3>Thêm trang từ đâu?</h3><button id="maCam" class="primary">Chụp hàng loạt bằng camera trong app</button><button id="maNat">Chụp bằng camera máy (nét nhất)</button><button id="maPick">Chọn ảnh có sẵn</button><button id="maKho">PDF trong Kho của app</button><button id="maPdf">File PDF khác trong máy</button><div class="btns"><button id="maNo" style="justify-content:center">Đóng</button></div></div></div>
+<div class="ov" id="ovMlKho"><div class="sheet menu"><h3>Chọn PDF trong Kho</h3><div id="mkList" style="max-height:55vh;overflow:auto"></div><div class="btns"><button id="mkNo" style="justify-content:center">Đóng</button></div></div></div>
+<div class="ov" id="ovMlOut"><div class="sheet"><h3>Xuất mục lục Word</h3><div class="note" id="moI" style="font-size:13px"></div><div class="rdst warn mow" id="moW"></div>
+  <label class="f">Tên file<input type="text" id="moTen" autocomplete="off"></label>
+  <div class="mo2"><label class="f">Năm<input type="text" id="moNam" inputmode="numeric" autocomplete="off"></label><label class="f">Số, ký hiệu hồ sơ (nếu có)<input type="text" id="moHs" autocomplete="off"></label></div>
+  <div class="note" id="moMau" style="font-size:13px;overflow-wrap:anywhere"></div><div class="btns" style="margin-top:6px"><button id="moPick">Chọn file Word mẫu</button><button id="moBo">Bỏ mẫu</button></div>
+  <div class="note">App chỉ đọc file mẫu và điền vào bản sao. Mẫu có sẵn dữ liệu cũng được, các dòng cũ sẽ được thay.</div>
+  <div class="btns"><button id="moNo">Đóng</button><button id="moYes" class="primary">Xuất Word</button></div></div></div>
+<div class="editor" id="ovMl" style="z-index:48">
+  <div class="top" style="justify-content:space-between"><button id="mlX">Đóng</button><b id="mlNo"></b><button id="mlAllP">Cả trang</button></div>
+  <div class="mlbody"><div id="mlStage"><img id="mlImg" alt="Ảnh trang đang soát"></div>
+  <div id="mlP">
+    <div id="mlF">
+      <div class="g3 a"><label>Tờ số<input id="ml_to" type="text" inputmode="numeric" autocomplete="off"></label><label>Số<input id="ml_num" type="text" inputmode="numeric" autocomplete="off"></label><label>Ký hiệu<input id="ml_ky" type="text" autocapitalize="off" autocorrect="off" autocomplete="off"></label></div><div class="why" id="mlW1"></div>
+      <div class="g3 b"><label>Ngày<input id="ml_d" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>Tháng<input id="ml_m" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>Năm<input id="ml_y" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><div class="why" id="mlW2"></div>
+      <div class="chips" id="mlCh"></div>
+      <label>Tên loại và trích yếu<textarea id="ml_tri" rows="3"></textarea></label><div class="why" id="mlW3"></div>
+      <label>Tác giả<input id="ml_tg" type="text" autocomplete="off"></label><div class="why" id="mlW4"></div>
+      <label>Ghi chú<input id="ml_ghi" type="text" autocomplete="off"></label>
+    </div>
+    <div class="row" id="mlTiepR"><label for="mlTiep">Là trang tiếp theo của văn bản ngay trên</label><span class="switch"><input type="checkbox" id="mlTiep"><i></i></span></div>
+    <button id="mlDel" class="ghost danger" style="margin-top:6px;padding-left:0">Xóa trang này</button>
+  </div></div>
+  <div class="foot"><button id="mlPrev" style="flex:.6">Trước</button><button id="mlNext" class="primary">Đúng, sang tiếp</button></div>
+</div>
 <!-- Hỏi xác nhận -->
 <div class="ov" id="ovAsk"><div class="sheet"><h3 id="askT"></h3><div id="askM" class="note" style="font-size:15px"></div>
   <div class="btns"><button id="askNo">Không</button><button id="askYes" class="primary">Đồng ý</button></div></div></div>
@@ -468,7 +523,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.21';
+const VERSION = '2.22';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1097,10 +1152,10 @@ async function ocrWorker(onStat){
 }
 /* Đọc nửa trên trang đầu (canvas full bị giải phóng), trả về kết quả parseVB kèm ảnh cắt chỗ ghi số, ngày.
    Đọc cả phần đầu, rồi phóng to đọc riêng dòng số và dòng ngày: chữ số chỉ được điền khi hai lần đọc giống nhau (chữ viết tay hay ra kết quả khác nhau). */
-async function readHead(full,wk){
+async function readHead(full,wk,them){   // them(r,c): xử lý thêm trên lần đọc đầu (mục Quét tài liệu)
   const h=Math.round(full.height*0.5), k=Math.max(1,Math.min(2,1900/full.width)), c=mk(full.width*k,h*k), cg=c.getContext('2d'); cg.imageSmoothingQuality='high'; cg.drawImage(full,0,0,full.width,h,0,0,c.width,c.height); full.width=1;   // ảnh nhỏ thì phóng to cho máy dễ đọc
   try{
-    const r=await headPass(c,wk,'3',null); let B=r.box; const TEN={num:'số',d:'ngày',m:'tháng',y:'năm'};
+    const r=await headPass(c,wk,'3',null); let B=r.box; if(them) await them(r,c); const TEN={num:'số',d:'ngày',m:'tháng',y:'năm'};
     const take=(x,ks)=>{ for(const q of ks) r[q]=x[q]; for(const q of x.why) if(!r.why.includes(q)) r.why.push(q); };
     if(!r.ky||!B.ngay){ const x=await headPass(c,wk,'11',null); if(!r.ky&&x.ky){ take(x,['num','ky','trong']); B.so=x.box.so; r.conf.num=x.conf.num; } if(!B.ngay&&x.box.ngay){ take(x,['d','m','y']); B.ngay=x.box.ngay; for(const q of ['d','m','y']) r.conf[q]=x.conf[q]; } if(!r.loai) r.loai=x.loai; }
     // số ký hiệu và ngày nằm ngang hàng nhau: thấy một bên thì tìm bên kia trên cùng dải
@@ -1126,7 +1181,7 @@ async function headPass(c,wk,psm,b){
   for(const x of data.blocks||[]) for(const p of x.paragraphs) for(const l of p.lines) if(l.words.length) lines.push(l);
   lines.sort((a,b)=>a.bbox.y0-b.bbox.y0);
   let text=''; const map=[], sy=[]; for(const l of lines){ for(const w of l.words){ const a=text.length; let o=a; for(const q of w.symbols||[]){ sy.push({a:o,b:o+q.text.length,c:q.confidence}); o+=q.text.length; } text+=w.text+' '; map.push({a,b:a+w.text.length,w}); } text=text.slice(0,-1)+'\n'; }
-  const r=parseVB(text); r.text=text; r.conf={}; r.box={};
+  const r=parseVB(text); r.text=text; r.lines=lines.map(l=>l.words); r.conf={}; r.box={};
   for(const q of ['num','d','m','y']) if(r.at[q]){ const cs=sy.filter(x=>x.a<r.at[q][1]&&x.b>r.at[q][0]).map(x=>x.c); r.conf[q]=cs.length?Math.min(...cs):0; }
   for(const q of ['so','ngay']) if(r.at[q]){ const ws=map.filter(x=>x.a<r.at[q][1]&&x.b>r.at[q][0]).map(x=>x.w.bbox), g=(n,f)=>f(...ws.map(z=>z[n])), z=b?20:0; if(ws.length) r.box[q]={x0:(g('x0',Math.min)-z)/k+ox,x1:(g('x1',Math.max)-z)/k+ox,y0:(g('y0',Math.min)-z)/k+oy,y1:(g('y1',Math.max)-z)/k+oy}; }
   return r;
@@ -1137,7 +1192,7 @@ let readKey='';      // trang đầu (kèm khung cắt, chiều xoay) đã đọ
 const pageKey=p=>JSON.stringify([p.id,p.corners,p.rot]);
 function readNote(t,cls){ const n=$('#ocrNote'); n.className='note rdst'+(cls?' '+cls:''); n.textContent=t; n.style.display=t?'':'none'; }
 async function autoRead(force){
-  if(ocrBusy||!pages.length) return; const p=pages[0], key=pageKey(p); if(!force&&readKey===key) return;
+  if(ocrBusy&&ml.run) readNote('Bộ đọc đang bận ở mục Quét tài liệu. Hãy gõ tay số và ngày, hoặc bấm “Đọc lại” sau khi đọc xong.','warn'); if(ocrBusy||!pages.length) return; const p=pages[0], key=pageKey(p); if(!force&&readKey===key) return;
   ocrBusy=true; const btn=$('#ocrBtn'); btn.disabled=true; let wk=null; const live=()=>pages.length&&pageKey(pages[0])===key&&exPage===p.id, say=(t,c)=>{ if(live()) readNote(t,c); };
   say('Đang đọc số ký hiệu và ngày… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.','');
   try{ wk=await ocrWorker((st,pr)=>{ if(st==='recognizing text') say(`Đang đọc số ký hiệu và ngày ${Math.round(pr*100)}%… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.`,''); });
@@ -1199,10 +1254,10 @@ function nextSuggestions(exceptId){
 function chipsFor(chipSel,inputSel,onPick,exceptId){ const box=$(chipSel); box.textContent=''; const sg=nextSuggestions(exceptId); if(!sg.length) return;
   const lab=document.createElement('span'); lab.className='note'; lab.style.alignSelf='center'; lab.textContent='Gợi ý số kế tiếp:'; box.appendChild(lab);
   sg.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ $(inputSel).value=t; if(onPick) onPick(); }; box.appendChild(b); }); }
-function setView(v){ view=v; $('#viewHome').style.display=v==='home'?'':'none'; $('#viewDraft').style.display=v==='draft'?'':'none'; $('#viewLib').style.display=v==='lib'?'':'none';
+function setView(v){ view=v; $('#viewHome').style.display=v==='home'?'':'none'; $('#viewDraft').style.display=v==='draft'?'':'none'; $('#viewLib').style.display=v==='lib'?'':'none'; $('#viewMl').style.display=v==='ml'?'':'none'; $('#tabMl').classList.toggle('on',v==='ml');
   $('#tabHome').classList.toggle('on',v==='home'); $('#tabLib').classList.toggle('on',v==='lib'); $('#tabDraft').classList.toggle('on',v==='draft');
   $('#hdSearch').style.display=v==='home'?'flex':'none'; document.querySelector('.brand').style.display=v==='home'?'none':'flex';
-  document.querySelector('.brand h1').textContent=v==='lib'?'Kho tập tin':'Trang đang làm'; renderLib(); window.scrollTo(0,0); }
+  document.querySelector('.brand h1').textContent=v==='lib'?'Kho tập tin':v==='ml'?'Quét tài liệu':'Trang đang làm'; renderLib(); if(v==='ml'){ mlRender(); mlRun(); } window.scrollTo(0,0); }
 function docRow(d){
   const el=document.createElement('div'); el.className='doc'+(openDocId===d.id?' open':'');
   el.innerHTML='<div class="hd"><img class="th" alt=""><div><div class="nm"></div><div class="mt"></div></div><input type="checkbox" aria-label="Chọn"></div><div class="ac"><button class="zl">Gửi Zalo</button><button class="vw">Xem</button><button class="mr">Thêm…</button></div>';
@@ -1380,6 +1435,7 @@ function camErrText(e){ const n=(e&&e.name)||'Lỗi', m=(e&&e.message)||'';
   if(n==='NotFoundError'||n==='OverconstrainedError') return `Không tìm thấy camera phù hợp (${n}). Tạm thời dùng nút “Camera máy”.`;
   return `Không mở được camera trong app (${n}${m?': '+m.slice(0,80):''}). Tạm thời dùng nút “Camera máy”.`; }
 async function openCam(){
+  cam.ml=ml.cam; ml.cam=false;   // chụp cho mục Quét tài liệu
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $('#inCam').click(); return; }
   $('#cam').classList.add('show'); $('#camMsg').className=''; $('#camMsg').textContent='Đang mở camera…'; $('#camRt').style.display='none'; cam.list=[]; cam.shots=0; cam.prev=null; cam.stable=0; cam.armed=true; cam.manual=null; cam.drag=-1; cam.paused=false; cam.busy=false; $('#camReset').style.display='none'; $('#camRes').textContent=''; syncCamUI();
   try{ cam.stream=await getCamStream();
@@ -1482,8 +1538,9 @@ async function camUndo(retake){
 }
 $('#camShot').onclick=()=>camShoot(false);
 const camWait=async()=>{ for(let i=0;i<150&&(cam.busy||cam.pend);i++) await sleep(100); };
-$('#camClose').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n){ setView('draft'); toast(`Đã giữ ${n} trang trong mục Đang làm`,3000); } };
-$('#camDone').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n) setView('draft'); else toast('Chưa chụp trang nào',1800); };
+$('#camClose').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n&&cam.ml) return camSangMl(); if(n){ setView('draft'); toast(`Đã giữ ${n} trang trong mục Đang làm`,3000); } };
+$('#camDone').onclick=async()=>{ await camWait(); const n=cam.list.length; closeCam(); if(n&&cam.ml) return camSangMl(); if(n) setView('draft'); else toast('Chưa chụp trang nào',1800); };
+function camSangMl(){ const l=cam.list.slice(); setView('ml'); mlAddPages(l); toast('Các trang cũng nằm trong mục Đang làm để tạo PDF.',3500); }
 document.addEventListener('visibilitychange',async()=>{ if(document.visibilityState!=='visible'||!$('#cam').classList.contains('show')) return;
   const tr=cam.stream&&cam.stream.getVideoTracks()[0]; if(tr&&tr.readyState==='live') return;   // iPhone tắt camera khi rời app: mở lại khi quay về
   try{ if(cam.stream) cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=await getCamStream(); const v=$('#camV'); v.srcObject=cam.stream; try{ await v.play(); }catch(e){} cam.ic=null; try{ if(window.ImageCapture) cam.ic=new ImageCapture(cam.stream.getVideoTracks()[0]); }catch(e){} }catch(e){ closeCam(); toast('Không mở lại được camera',3000); } });
@@ -1721,13 +1778,328 @@ $('#tsA').onclick=()=>{ $('#ovTest').classList.remove('show'); cam.test='app'; o
 $('#tsB').onclick=()=>$('#inTest').click();
 $('#inTest').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; await busy('Đang đo…'); try{ const {img,url}=await loadImg(f), k=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)), c=mk(img.naturalWidth*k,img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); unbusy(); showTest('native',c); }catch(err){ unbusy(); toast('Lỗi: '+err.message,4000); } });
 
+/* ================= QUÉT TÀI LIỆU → MỤC LỤC WORD (v2.22) ================= */
+/* ---------- Lọc trích yếu, loại, tác giả từ các dòng chữ của phần đầu văn bản ---------- */
+const ML_LOAI=[...LOAI_CHU,['GIẤY XÁC NHẬN','Giấy xác nhận'],['GIẤY CHỨNG NHẬN','Giấy chứng nhận'],['GIẤY GIỚI THIỆU','Giấy giới thiệu'],['HỢP ĐỒNG','Hợp đồng'],['PHƯƠNG ÁN','Phương án'],['ĐỀ ÁN','Đề án'],['QUY CHẾ','Quy chế'],['QUY ĐỊNH','Quy định'],['ĐƠN','Đơn'],['DANH SÁCH','Danh sách'],['CÔNG ĐIỆN','Công điện'],['LỊCH CÔNG TÁC','Lịch công tác']];
+/* Cụm từ hành chính hay gặp. Máy hay đọc sai dấu (chí đạo, sứ dụng): cụm nào bỏ dấu giống hệt thì lấy đúng dấu ở đây.
+   Không đưa tên người, địa danh vào danh sách này: những chữ đó phải theo đúng văn bản. */
+const ML_CUM='về việc;quyền sử dụng đất;chứng nhận quyền;mất giấy;để tạo;để thực hiện;đề xuất;để phục vụ;xử phạt;phê duyệt;điều chỉnh;bổ sung;báo cáo;kinh tế;kỹ thuật;xây dựng;công trình;hạ tầng;khu dân cư;dân cư;kết quả;chỉ định thầu;chỉ định;gói thầu;xây lắp;thí nghiệm;vật liệu;niêm yết;công khai;phân chia;tài sản;di sản;thừa kế;quyền sử dụng;sử dụng đất;gắn liền;với đất;kết thúc;giấy chứng nhận;xác nhận;thông báo;đăng ký;kế hoạch;bảo vệ;môi trường;dự án;cải tạo;mặt bằng;san lấp;tận thu;đấu giá;cán bộ;thu thập;theo dõi;đánh giá;nước sạch;nông thôn;nông thôn mới;thành lập;bầu cử;trưởng thôn;phó thôn;thanh tra;nhân dân;ủy ban;nhiệm kỳ;hoàn thành;thi công;thực hiện;công tác;dân vận;chính quyền;cơ sở;phương hướng;nhiệm vụ;hướng dẫn;bình xét;công nhận;danh hiệu;văn hóa;ban chỉ đạo;chỉ đạo;danh sách;hộ gia đình;gia đình;tham gia;tổ chức;hoạt động;tuyên truyền;đại hội;đại biểu;đảng bộ;đảng ủy;kiện toàn;ban quản lý;quản lý;giúp việc;tư vấn;thẩm tra;khối lượng;hồ sơ;thiết kế;tình hình;thi hành;pháp luật;xử lý;vi phạm;hành chính;đơn vị;trích đo;chỉnh lý;thửa đất;bản đồ;chi tiết;hội đồng;nghĩa vụ;quân sự;triển khai;chương trình;bồi dưỡng;kiến thức;nhà nước;kết luận;đồng chí;chủ tịch;cuộc họp;ưu tiên;đối với;diễn đàn;lực lượng;công an;trong sạch;vững mạnh;giáo dục;quốc phòng;an ninh;hậu cần;phong trào;toàn dân;đoàn kết;đời sống;thủ tướng;chính phủ;quyết định;sơ kết;tổng kết;cuộc vận động;vận động;rèn luyện;thân thể;theo gương;vĩ đại;giai đoạn;cho phép;xét duyệt;trợ cấp;xã hội;cải thiện;vệ sinh;công cộng;tiếp cận;gọi tắt;hội nghị;sản xuất;kinh phí;trung học;phòng học;tổ lập;địa bàn;quy hoạch;giao thông;nội đồng;khu vực;cộng hòa;chủ nghĩa;việt nam;quy chế;tài chính;kiểm tra;kiểm soát;giao thông vận tải;hiến máu;tình nguyện;dân quân;tự vệ;huấn luyện;phòng chống;lụt bão;thiên tai;phổ cập;mầm non;tiểu học;trẻ em;bổ nhiệm;miễn nhiệm;điều động;khen thưởng;kỷ luật;ngân sách;dự toán;quyết toán;đất đai;khu đất;quỹ đất;đất ở;chuyển nhượng;cấp phép;công chức;viên chức;tiếp công dân;khiếu nại;tố cáo;y tế;bảo hiểm;người nghèo;hộ nghèo;chính sách;thương binh;liệt sĩ;người có công;để lại;đề nghị;năm học;nhà trường;học sinh;giáo viên;tuyển sinh;phát triển;kinh doanh;an toàn;thực phẩm;cháy nổ;phòng cháy;chữa cháy;tờ trình;nghị quyết;kỳ họp'.split(';');
+const ML_MAP=new Map(ML_CUM.map(c=>[plain(c),c]));
+const mlPlain=t=>plain(t).replace(/[^a-z0-9/ ]+/g,' ').replace(/\s+/g,' ').trim();
+function mlDist(a,b){ const n=b.length; let p=Array.from({length:n+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ const q=[i]; for(let j=1;j<=n;j++) q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=q; } return p[n]; }
+/* Sửa dấu theo ML_CUM, giữ kiểu viết hoa và dấu câu. Trả về các từ đã sửa */
+function mlFixWords(ws){
+  const core=ws.map(w=>{ const m=w.text.match(/^([^\p{L}\d]*)(.*?)([^\p{L}\d]*)$/u); return {a:m[1],t:m[2],z:m[3]}; }), done=ws.map(()=>false);
+  for(let n=4;n>=2;n--) for(let i=0;i+n<=ws.length;i++){ if(done.slice(i,i+n).some(Boolean)) continue; const s=core.slice(i,i+n); if(s.slice(0,-1).some(x=>x.z)||s.slice(1).some(x=>x.a)) continue;
+    const hit=ML_MAP.get(plain(s.map(x=>x.t).join(' '))); if(!hit) continue; const hoa=s.every(x=>x.t===x.t.toUpperCase());
+    hit.split(' ').forEach((h,k)=>{ const c=core[i+k], old=c.t, up=hoa; c.t=up?h.toUpperCase():(old[0]!==old[0].toLowerCase()?h[0].toUpperCase()+h.slice(1):h); done[i+k]=true; }); }
+  core.forEach((c,i)=>{ if(/^nam$/i.test(plain(c.t))&&core[i+1]&&/^(19|20)\d\d/.test(core[i+1].t)){ c.t='năm'; done[i]=true; } });
+  return ws.map((w,i)=>({...w,text:core[i].a+core[i].t+core[i].z,sure:done[i]}));
+}
+/* Ghép các từ của vùng trích yếu thành câu; diem = độ chắc trung bình */
+function mlTri(tw,loai,out){
+  let ws=tw.map(w=>({...w,text:w.text.replace(/Ð/g,'Đ').replace(/ð/g,'đ')})), v=false;
+    const p0=mlPlain(ws[0].text), p01=mlPlain(ws.slice(0,2).map(w=>w.text).join(' '));
+    if(/^ve viec$/.test(p01)){ ws=ws.slice(2); v=true; } else if(/^[/›]v$/.test(ws[0].text)||/^[VvWw][^\p{L}\d]{0,2}[\p{L}›\/]{0,2}[.,]?$/u.test(ws[0].text)&&ws[0].text.length<=4){ ws=ws.slice(1); v=true; }
+    ws=ws.filter(w=>/[\p{L}\d]/u.test(w.text)||/^[-–—“”"«»()&]+$/.test(w.text)).map(w=>({...w,text:w.text.replace(/^[«]|^[‘']{2}/,'“').replace(/[»]$/,'”').replace(/^—$|^-—$/,'–')})); ws=mlFixWords(ws.flatMap(w=>{ const m=w.text.match(/^(.*\p{L}{2}[,;])(\p{L}{2}.*)$/u); return m?[{...w,text:m[1]},{...w,text:m[2]}]:[w]; }));
+    let s=ws.map(w=>w.text).join(' ').replace(/([“(]) /g,'$1').replace(/ ([”),;:.])/g,'$1').replace(/^([^”]*“[^”]*)[?'"]$/,'$1”').replace(/[\s.,;:]+$/,'');
+    const lt=s.replace(/[^\p{L}]/gu,''); if(lt&&[...lt].filter(c=>c===c.toUpperCase()).length>lt.length*0.9){ s=s.toLowerCase(); out.hoa=true; }
+    if(s&&/^\p{Lu}\p{Ll}/u.test(s)) s=s[0].toLowerCase()+s.slice(1);
+    out.tri=(v?'về việc ':'')+s; out.nghi=[...new Set(ws.filter(w=>!w.sure&&/\p{L}/u.test(w.text)&&w.confidence<82).map(w=>w.text.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')))];  const cf=ws.filter(w=>/\p{L}/u.test(w.text)).map(w=>w.sure?96:w.confidence); out.diem=cf.length?cf.reduce((a,b)=>a+b,0)/cf.length:0;
+}
+/* lines: [[{text,confidence,bbox}]] theo thứ tự từ trên xuống; W: bề ngang ảnh. Trả về {loai,tri,tg,box:{tri,tg},nghi:[từ nghi sai],coHeader} */
+function mlParse(lines,W,lai){
+  const bb=ws=>({x0:Math.min(...ws.map(w=>w.bbox.x0)),x1:Math.max(...ws.map(w=>w.bbox.x1)),y0:Math.min(...ws.map(w=>w.bbox.y0)),y1:Math.max(...ws.map(w=>w.bbox.y1))}), txt=ws=>ws.map(w=>w.text).join(' ');
+  const L=lines.map(l=>l.filter(w=>w.text.trim())).filter(l=>l.length).map(ws=>({ws,b:bb(ws),t:txt(ws),p:mlPlain(txt(ws))})).filter(l=>l.p.length>1), out={loai:'',tri:'',tg:'',box:{},nghi:[],coHeader:false};
+  if(!L.length) return out;
+  if(lai){ mlTri(L.flatMap(l=>l.ws),lai.loai,out); return out; }
+  const lh=out.tb=med(L.filter(l=>l.ws.length>2).map(l=>med(l.ws.map(w=>w.bbox.y1-w.bbox.y0))))||30;
+  // cột phải bắt đầu ở chữ CỘNG (HÒA XÃ HỘI…) hoặc Độc lập
+  let div=0, yQH=0; for(const l of L.slice(0,14)){ const i=l.ws.findIndex((w,k)=>{ const a=mlPlain(w.text), r=mlPlain(txt(l.ws.slice(k))); return (/^cong$/.test(a)&&/chu ng|viet n|xa hoi|xa noi/.test(r))||(/^doc$/.test(a)&&/tu d|hanh|phuc/.test(r)); }); if(i>=0){ out.coHeader=true; const x=l.ws[i].bbox.x0; if(!div||x<div) div=x; yQH=Math.max(yQH,l.b.y1); } }
+  if(!div) div=W*0.42;
+  const isDate=p=>/ng?a?y.{0,14}th\S{0,3}g.{0,10}n\S?m/.test(p)||/ nam ?20\d\d$/.test(p), code=/[/\-–] ?[A-ZĐÐ]{2,}|\/ ?[A-ZĐÐ]{1,}/, soRe=/^\W*[sS5][^\s\d/]{0,2} ?[:;.,¿¡z]?|^\W*[sS].?:/;
+  // dòng loại văn bản: chữ in hoa, nằm giữa trang
+  const cen=l=>Math.abs((l.b.x0+l.b.x1)/2-W/2)<W*0.13; let ti=-1, tl=null, rest=[];
+  for(let i=0;i<L.length&&ti<0;i++){ const l=L[i]; if(/^(can cu|kinh ?g)/.test(l.p)) break; if(!cen(l)||l.t.replace(/[^\p{L}]/gu,'').length<3) continue; const letters=l.t.replace(/[^\p{L}]/gu,''), upN=[...letters].filter(c=>c===c.toUpperCase()).length; if(upN<letters.length*0.8) continue;
+    for(const [k,v] of ML_LOAI){ const kp=plain(k).replace(/ /g,''), n=k.split(' ').length, cand=l.ws.filter(w=>/\p{L}/u.test(w.text)), h=plain(cand.slice(0,n).map(w=>w.text).join('')).replace(/[^a-z]/g,''), whole=plain(letters); if(mlDist(h,kp)<=(kp.length>6?1:0)||(kp.length>6&&mlDist(whole,kp)<=2)){ ti=i; tl=v; rest=mlDist(whole,kp)<=2?[]:cand.slice(n); break; } } }
+  const stop=p=>/^(can cu|can cir|uy ban|u ban|ubnd (xa|huyen|tinh|phuong)|kinh ?g|chu tich|hoi dong nhan dan|theo de nghi|xet de nghi|thuc hien (cong|nghi|ke|thong|quyet|chi)|[ivx1l]{1,3}[ .,]+ ?(ong|ba|ket|muc|tinh|cong|thanh|quyen)|quyet dinh$)/.test(p);
+  let tw=[]; const take=ls=>{ tw=ls.flatMap(l=>l.ws); if(tw.length) out.box.tri=bb(tw); };
+  if(ti>=0){ out.loai=tl; const got=rest.length?[{ws:rest,b:bb(rest)}]:[]; let py=L[ti].b.y1;
+    for(let i=ti+1;i<L.length&&got.length<6;i++){ const l=L[i], first=!got.length; if(l.b.y0-py>lh*(first?2.6:1.25)) break; if(stop(l.p)||/^\d+[.,] /.test(l.t)&&!first) break; if(l.b.y1<=L[ti].b.y0) continue;
+      if(!cen(l)&&!first) break; if(l.ws.length===1&&l.t.length<4&&l.ws[0].confidence<70){ continue; } if(!/\p{L}{2}|\d{2}/u.test(l.t)) continue; got.push(l); py=l.b.y1; }
+    take(got); }
+  else { // công văn: "V/v …" ngay dưới dòng số, trong cột trái
+    out.loai='Công văn'; const isV=p=>/^(v ?\/ ?[vy]|v ?[av]? |ve viec|v [a-z])/.test(p); let st=-1; for(let i=0;i<L.length;i++){ if(/^kinh ?g/.test(L[i].p)) break; const w0=L[i].ws[0]; if(w0.bbox.x0<W*0.4&&/^V.{0,3}[vyA›]?$|^V[/›A]|^[/›]v$/.test(w0.text)&&L[i].ws.length>2){ st=i; break; } }
+    if(st>=0){ const got=[], lim=div+W*0.03; let py=0; for(let i=st;i<L.length&&got.length<6;i++){ const l=L[i]; if(/^kinh ?g/.test(l.p)||(got.length&&l.b.y0-py>lh*1.3)) break; let cut=l.ws.length; for(let k=1;k<l.ws.length;k++) if(l.ws[k].bbox.x0-l.ws[k-1].bbox.x1>W*0.04||(l.ws[k].bbox.x0>div-W*0.02&&isDate(l.p))){ cut=k; break; } const ws=l.ws.slice(0,cut); if(ws[0].bbox.x0>lim) continue; got.push({ws,b:bb(ws)}); py=bb(ws).y1; } take(got); } }
+  if(tw.length) mlTri(tw,out.loai,out); out.lien=!!rest.length;
+  out.ma=mlCode((ti>=0?L.slice(0,ti):L.slice(0,9)).map(l=>l.t).join('\n'));
+  // tác giả: cột trái, phía trên dòng số
+  let ySo=0; for(const l of L){ if(ti>=0&&l===L[ti]) break; const left=l.ws.filter(w=>w.bbox.x1<=div+W*0.02); if(!left.length||l.b.y0>(yQH||l.b.y0)+lh*7) continue; const t=txt(left); if(yQH&&l.b.y0<yQH-lh*1.6) continue; if(/\d/.test(t)&&/[/\-]/.test(t)||/^\W*[Ss5].{0,2}[:;]/.test(t)){ ySo=l.b.y0; break; } }
+  const cap=(yQH||L[0].b.y1)+lh*1.2, au=[]; for(const l of L){ if(l.b.y0>(ySo?ySo-2:cap)||(ti>=0&&l.b.y0>=L[ti].b.y0)) break; const ws=l.ws.filter(w=>w.bbox.x1<=div+W*0.015&&/\p{L}[\p{L}\d]/u.test(w.text)), s=ws.map(w=>w.text).join(' '), lt=s.replace(/[^\p{L}]/gu,''); if(!ws.length||lt.length<4||[...lt].filter(c=>c===c.toUpperCase()).length<lt.length*0.7) continue; au.push(ws); }
+  if(au.length){ out.box.tg=bb(au.flat()); const o=mlAuthor(au.map(ws=>ws.map(w=>w.text.replace(/Ð/g,'Đ')).join(' ').replace(/(?<=\p{Lu})[1\]|!](?=\p{Lu})/gu,'I').replace(/(^| )XÃ(?=\p{Lu}{2})/gu,'$1XÃ ').replace(/[^\p{L}\d “”"&-]+/gu,'').trim())); out.tg=o.t; out.tgOk=o.ok; out.dv=o.dv; out.tho=mlPlain(au.flat().map(w=>w.text).join(' ')).replace(/ /g,''); }
+  // địa danh ở dòng ngày, để đối chiếu tên xã
+  for(const l of L){ const m=l.t.match(/(\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+){0,3})\s*[,.]\s*ng\p{L}{1,2}/u); if(m){ out.dd=m[1]; break; } }
+  return out;
+}
+const mlCap=s=>s.toLowerCase().split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
+const ML_CAP=[['XA','xã'],['PHUONG','phường'],['THI TRAN','thị trấn'],['HUYEN','huyện'],['TINH','tỉnh'],['THI XA','thị xã'],['THANH PHO','thành phố'],['QUAN','quận']];
+/* Tên cơ quan: ỦY BAN NHÂN DÂN + XÃ X → "UBND xã X". dv = {cap:'xã', ten:'X'} */
+function mlAuthor(ls){
+  const all=ls.join(' ').replace(/\s+/g,' '), P=plain(all).toUpperCase(); let dv=null;
+  const m=P.match(/(^| )(XA|PHUONG|THI TRAN|HUYEN|TINH|THI XA|THANH PHO|QUAN) ([A-Z]+(?: [A-Z]+){0,3})/); let after='', before='';
+  if(m){ const a=m.index+m[1].length, line=ls.find(l=>new RegExp('(^| )'+m[2]+' ').test(plain(l).toUpperCase()))||'', lp=plain(line).toUpperCase(), at=lp.search(new RegExp('(^| )'+m[2]+' ')), ten=line.slice(at).trim().slice(m[2].length).trim(); before=all.slice(0,a).trim(); const e=all.indexOf(ten,a); after=e>=0?all.slice(e+ten.length).trim():''; dv={cap:ML_CAP.find(x=>x[0]===m[2])[1],ten:mlCap(ten)}; }
+  const bp=plain(before).toUpperCase().replace(/[^A-Z]/g,''); let cq='', ok=true;
+  const co=(k,d)=>{ for(let i=0;i+k.length-1<=bp.length;i++) if(mlDist(bp.slice(i,i+k.length),k)<=d) return true; return mlDist(bp,k)<=d; };
+  if(/UBND$/.test(bp)||co('UYBANNHANDAN',3)) cq='UBND'; else if(/HDND$/.test(bp)||co('HOIDONGNHANDAN',2)) cq='HĐND'; else if(mlDist(bp,'DANGUY')<=1) cq='Đảng ủy'; else if(mlDist(bp,'BANCHIDAO')<=1){ cq='Ban Chỉ đạo'; ok=false; } else { cq=before; ok=false; }
+  if(/^(B[A-Z]{1,3}|BAN|HOI|TRUNG|TRUONG|DOAN|TO|PT|DANG|TRAM|CONG AN) /.test(plain(after).toUpperCase())&&!/UBND/.test(after)&&cq==='UBND'&&dv){ return {t:after+' '+dv.cap+' '+dv.ten,ok:false,dv}; }   // UBND XÃ X / BQL XD NÔNG THÔN MỚI: đơn vị ban hành là dòng dưới
+  return {t:dv?(cq+' '+dv.cap+' '+dv.ten).trim():(cq==='UBND'?cq:all),ok:ok&&!!dv,dv};
+}
+/* Ký hiệu khi parseVB không nhận ra (chữ viết tay làm hỏng chữ "Số:"): tìm riêng phần in QĐ-UBND, BC/UBND… trong nửa trái, phía trên tên loại */
+function mlCode(text){
+  const s=text.replace(/Ð/g,'Đ').split('\n').slice(0,12).join('\n'), m=s.match(/(?:([\/.7 ])\s?|\d|^|[^\p{L}])((?:[OQ0][ĐD]|TTr|TTt|TT|TB|BC|KH|GM|CV|TM|BB|NQ|HD|CTr))\s?([-–\/])\s?((?:UBND|UB|BC[DĐ]|BQL\p{Lu}*|HĐND|HDND|HU|ĐU|VP)\b)/u); if(!m) return '';
+  let k=m[2].replace(/^[OQ0][ĐD]$/,'QĐ').replace('TTt','TTr'), c=m[4].replace('BCD','BCĐ').replace('HDND','HĐND'); return m[3]==='/'?k+'/'+c:'/'+k+'-'+c;
+}
+/* Sửa ký hiệu đọc sai kiểu chữ: OĐ, QĐĐ, UIND… */
+const mlKy=k=>k.replace(/^\/[OQ0][ĐD]+(?=[-\/])/,'/QĐ').replace(/(?<=[-\/])U[BRI8]?[IN][NI]?D$/,'UBND').replace(/BCD$/,'BCĐ').replace(/BQLI?$/,'BQL');
+/* ---------- Dữ liệu: kho riêng 'scanvb_ml', không đụng Kho PDF ('scanvb') ----------
+   rows: một trang quét. f = các ô (to, num, ky, d, m, y, tri, tg, ghi); bad = {ô: lý do cần soát} (hiện màu đỏ); tay = ô người dùng đã sửa, máy không ghi đè;
+   box = vùng trên ảnh ứng với từng ô (tỉ lệ 0–1); st = wait | done | err; tiep = trang tiếp theo của văn bản ngay trên. kv: 'mau' = file Word mẫu. */
+let mlDb=null, mlRows=[], mlMau=null, mlAt=-1;
+const ml={run:false,stop:false};
+const ML_O=['to','num','ky','d','m','y','tri','tg','ghi'], ML_TEN={to:'Tờ số',num:'Số',ky:'Ký hiệu',d:'Ngày',m:'Tháng',y:'Năm',tri:'Tên loại và trích yếu',tg:'Tác giả',ghi:'Ghi chú'};
+function mlOpenDb(){ return new Promise((ok,no)=>{ const r=indexedDB.open('scanvb_ml',1); r.onupgradeneeded=()=>{ r.result.createObjectStore('rows',{keyPath:'id'}); r.result.createObjectStore('kv',{keyPath:'k'}); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+const mlTx=(st,mode,fn)=>new Promise((ok,no)=>{ if(!mlDb) return ok(); const t=mlDb.transaction(st,mode), q=fn(t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('không ghi được')); });
+let mlLoi=false;
+const mlPut=async r=>{ try{ await mlTx('rows','readwrite',s=>s.put(r)); }catch(e){ if(!mlLoi) toast('Không lưu được phần đang soát: '+(e&&e.message||e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; } };
+const mlSave=r=>{ clearTimeout(r._t); const t=setTimeout(()=>mlPut(mlClean(r)),350); Object.defineProperty(r,'_t',{value:t,configurable:true,enumerable:false,writable:true}); };
+const mlClean=r=>({...r});
+async function mlInit(){
+  try{ mlDb=await mlOpenDb(); mlRows=(await mlTx('rows','readonly',s=>s.getAll())||[]).sort((a,b)=>a.ord-b.ord); const m=await mlTx('kv','readonly',s=>s.get('mau')); mlMau=m?{ten:m.ten,buf:m.buf}:null; }catch(e){ console.warn('ml',e); toast('Không mở được dữ liệu Quét tài liệu: '+(e&&e.message||e),6000); }
+  mlRender();
+}
+async function mlAddJpeg(blob,W,H,ten){
+  const {img,url}=await loadImg(blob), k=150/img.naturalWidth, t=mk(150,img.naturalHeight*k); t.getContext('2d').drawImage(img,0,0,t.width,t.height); URL.revokeObjectURL(url);
+  const f={}; ML_O.forEach(o=>f[o]=''); const r={id:uid(),ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1,blob,W:W||img.naturalWidth,H:H||img.naturalHeight,ten:ten||'',thumb:t.toDataURL('image/jpeg',0.7),st:'wait',f,bad:{},tay:{},box:{},tiep:false}; t.width=1;
+  mlRows.push(r); await mlPut(r); return r;
+}
+/* ---------- Nạp trang: từ camera/ảnh (đã qua khung cắt), từ PDF trong Kho, từ file PDF ---------- */
+async function mlAddPages(list){ await busy('Đang nạp trang…'); let n=0; try{ for(const p of list){ await busyText(`Đang nạp trang ${++n}/${list.length}…`); const c=await renderPage(p,2339), b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height); c.width=1; } }catch(e){ toast('Lỗi nạp trang '+n+': '+e.message,5000); } unbusy(); mlRender(); mlRun(); }
+async function mlAddFiles(files){
+  files=[...files]; if(!files.length) return; setView('ml'); const anh=files.filter(f=>!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'), pdf=files.filter(f=>!anh.includes(f));
+  if(anh.length){ await busy('Đang nạp ảnh…'); const ps=[]; for(let i=0;i<anh.length;i++){ try{ await busyText(`Đang nạp ảnh ${i+1}/${anh.length}…`); const {img,url}=await loadImg(anh[i]), s=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)), c=mk(img.naturalWidth*s,img.naturalHeight*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ps.push(await ingestCanvas(c)); }catch(e){ toast(`Lỗi ảnh ${anh[i].name}: ${e.message}`,5000); } } unbusy(); render(); if(ps.length) await mlAddPages(ps); }
+  for(const f of pdf) await mlAddPdf(f,f.name);
+}
+async function mlAddPdf(blob,ten){
+  await busy('Đang mở PDF…'); let n=0, doc=null; ten=(ten||'').replace(/\.pdf$/i,'');
+  try{ let its=null; try{ its=await docItems({blob}); }catch(e){ its=null; }   // PDF do app tạo: lấy thẳng ảnh gốc
+    if(its){ for(const it of its){ await busyText(`Đang nạp trang ${++n}/${its.length}…`); if(it.bw){ const c=await itemCanvas(it), b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height,ten); c.width=1; } else await mlAddJpeg(new Blob([it.jpeg],{type:'image/jpeg'}),it.w,it.h,ten); } }
+    else { const L=await import('./pdfjs/pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc='pdfjs/pdf.worker.min.mjs'; doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise;
+      for(let i=1;i<=doc.numPages;i++){ await busyText(`Đang nạp trang ${n=i}/${doc.numPages}…`); const p=await doc.getPage(i), v0=p.getViewport({scale:1}), v=p.getViewport({scale:2339/Math.max(v0.width,v0.height)}), c=mk(v.width,v.height), g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); await p.render({canvasContext:g,viewport:v}).promise; const b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height,ten); c.width=1; p.cleanup(); } }
+  }catch(e){ toast(`Không đọc được PDF${n?' ở trang '+n:''}: ${e&&e.message||e}`,7000); }
+  if(doc) try{ await doc.destroy(); }catch(e){} unbusy(); mlRender(); mlRun();
+}
+/* ---------- Đọc lần lượt từng trang, chạy nền để vừa đọc vừa soát ---------- */
+async function mlRun(){
+  if(ml.run||!mlRows.some(r=>r.st==='wait')) return; if(ocrBusy){ setTimeout(mlRun,2000); return; }
+  ml.run=ocrBusy=true; ml.stop=false; let wk=null, lock=null, n=0; mlBar('Đang mở bộ đọc chữ… (lần đầu cần có mạng)');
+  try{ if(navigator.wakeLock) lock=await navigator.wakeLock.request('screen'); }catch(e){}
+  try{ let r; while(!ml.stop&&(r=mlRows.find(x=>x.st==='wait'))){
+      if(wk&&n%25===0){ await wk.terminate(); wk=null; } if(!wk) wk=await ocrWorker(); n++;   // mở lại bộ đọc định kỳ để không đầy bộ nhớ iPhone
+      const xong=mlRows.filter(x=>x.st!=='wait').length; mlBar(`Đang đọc trang ${xong+1}/${mlRows.length}. Có thể soát ngay các trang đã đọc.`,xong/mlRows.length);
+      try{ await mlRead(r,wk); r.st='done'; }catch(e){ r.st='err'; ML_O.forEach(o=>{ if(o!=='ghi'&&!r.f[o]) r.bad[o]='máy không đọc được trang này'; }); console.warn('ml read',e); }
+      if(!mlRows.includes(r)) continue; for(const x of mlVote()) if(x!==r) await mlPut(mlClean(x)); await mlPut(mlClean(r)); mlRender(); if(mlRows[mlAt]===r) mlFill(); }
+  }catch(e){ toast('Không mở được bộ đọc chữ: '+(e&&e.message||e)+'. Lần đầu cần có mạng. Vẫn gõ tay được.',7000); }
+  if(wk) try{ await wk.terminate(); }catch(e){} if(lock) try{ await lock.release(); }catch(e){}
+  ml.run=ocrBusy=false; mlRender();
+}
+async function mlRead(r,wk){
+  const {img,url}=await loadImg(r.blob), c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
+  let P=null, sz=null;
+  const h=await readHead(c,wk,async(r1,cc)=>{ sz={w:cc.width,h:cc.height*2}; P=mlParse(r1.lines,cc.width);
+    // đọc lại riêng vùng trích yếu, phóng to; lấy lần đọc máy chắc hơn
+    const b=P.box.tri; if(b&&!P.lien){ const t=P.tb, lai=await headPass(cc,wk,'6',{x0:b.x0-t*0.8,x1:b.x1+t*0.8,y0:b.y0-t*0.2,y1:b.y1+t*0.2}), Q=mlParse(lai.lines,cc.width,P); if(Q.tri&&Q.diem>P.diem+1&&Q.tri.length>P.tri.length*0.85&&Q.tri.length<P.tri.length*1.3){ P.tri=Q.tri; P.nghi=Q.nghi; P.diem=Q.diem; } } });
+  const set=(o,v,bad)=>{ if(r.tay[o]) return; r.f[o]=v||''; if(bad) r.bad[o]=bad; else delete r.bad[o]; }, norm=b=>b?{x0:b.x0/sz.w,x1:b.x1/sz.w,y0:b.y0/sz.h,y1:b.y1/sz.h}:null;
+  const tren=!P.box.tri||!h.box.ngay||h.box.ngay.y0<P.box.tri.y1; if(!tren) h.d=h.m='';   // ngày nằm dưới trích yếu là ngày trong nội dung, không phải ngày ban hành
+  const ky=mlKy(h.ky||P.ma), so='so với ảnh, chữ viết tay có thể đọc sai';
+  set('to','','chưa nhập, số bút chì góc trên phải'); set('num',h.num,h.num?so:'số viết tay hoặc mờ, gõ theo ảnh');
+  const lm=(ky.match(/[\p{L}]+/u)||[''])[0].toUpperCase(), lk=LOAI_MA[lm]||'';
+  set('ky',ky,!ky?'không đọc được ký hiệu':!/[-\/]\p{L}+[-\/]/u.test(ky)&&!/^\p{L}+\//u.test(ky)?'ký hiệu không có chữ viết tắt tên loại, xem lại':!h.ky?'chữ Số bị nét viết tay che, xem lại ký hiệu':(lk&&P.loai!==lk?`ký hiệu là ${lk} nhưng tên loại là ${P.loai}`:''));
+  set('d',h.d,h.d?so:'chưa đọc được ngày'); set('m',h.m,h.m?so:'chưa đọc được tháng'); set('y',h.y,h.y?'':'chưa đọc được năm');
+  const doi=P.loai==='Công văn'&&/^(Tờ trình|Quyết định|Thông báo)$/.test(lk||''); // dòng tên loại bị mờ: ba loại này luôn có tên trên văn bản nên lấy theo ký hiệu
+  set('tri',((doi?lk:P.loai)+' '+P.tri).trim(),doi?`tên loại lấy theo ký hiệu (${lk}), xem lại`:!P.tri?'không thấy trích yếu, gõ theo ảnh':P.hoa?'bản gốc viết hoa cả câu, xem lại tên riêng':P.nghi.length?'xem lại: '+P.nghi.slice(0,6).join(', '):'');
+  r.may={dv:P.dv||null,dd:P.dd||'',tho:P.tho||'',tgOk:!!P.tgOk}; set('tg',P.tg,!P.tg?'không đọc được tác giả':P.tgOk?'':'xem lại tên cơ quan');
+  r.box={so:norm(h.box.so),ngay:tren?norm(h.box.ngay):null,tri:norm(P.box.tri),tg:norm(P.box.tg)};
+  if(!r.tay.tiep) r.tiep=mlRows.indexOf(r)>0&&!P.coHeader&&!h.ky&&!h.y&&P.loai==='Công văn'&&!P.tri; r.nghiTiep=r.tiep;
+}
+/* Tên xã: máy hay sai dấu (Giá/Gia). Đối chiếu tên ở phần cơ quan với địa danh dòng ngày trên MỌI trang của đợt này, lấy cách viết gặp nhiều nhất */
+function mlVote(){
+  const cu=mlRows.map(r=>JSON.stringify([r.f,r.bad])), g=new Map(), key=s=>plain(s).replace(/[^a-z]/g,''), add=(s,cap)=>{ const k=key(s); if(k.length<3) return; if(!g.has(k)) g.set(k,{cap:cap||'',n:new Map()}); const x=g.get(k); if(cap) x.cap=cap; x.n.set(s,(x.n.get(s)||0)+1); };
+  for(const r of mlRows){ const m=r.may; if(!m) continue; if(m.dv) add(m.dv.ten,m.dv.cap); if(m.dd) add(m.dd); }
+  const best=new Map(); for(const [k,x] of g){ const a=[...x.n].sort((p,q)=>q[1]-p[1]||(q[0].split(' ').length-p[0].split(' ').length)); if(x.cap) best.set(k,{ten:a[0][0],cap:x.cap,chac:a.length===1?a[0][1]>1:a[0][1]>a[1][1]*1.5,n:a.reduce((t,y)=>t+y[1],0)}); }
+  for(const r of mlRows){ const m=r.may; if(!m) continue; let b=m.dv&&best.get(key(m.dv.ten)), tu=!!b;
+    for(const [k,x] of best) if(x.n>=3&&(!b||x.n>b.n)&&(m.tho.includes(k)||(m.dv&&k.endsWith(key(m.dv.ten))&&k!==key(m.dv.ten)&&key(m.dv.ten).length>=4))){ b=x; tu=false; }
+    if(!r.tay.tg&&b){ if(m.dv&&r.f.tg) { const i=r.f.tg.lastIndexOf(' '+m.dv.cap+' '); if(i>=0) r.f.tg=r.f.tg.slice(0,i)+' '+b.cap+' '+b.ten; } else if(r.f.tg==='UBND') r.f.tg='UBND '+b.cap+' '+b.ten;
+      if(m.tgOk||(!tu&&/^UBND /.test(r.f.tg))){ if(b.chac) delete r.bad.tg; else r.bad.tg='tên xã đọc chưa chắc, xem lại dấu'; } }
+    if(!r.tay.tri&&b&&b.chac){ const n=b.ten.split(' ').length; r.f.tri=r.f.tri.replace(new RegExp(`(?<![\\p{L}])\\p{L}+(?: \\p{L}+){${n-1}}(?![\\p{L}])`,'gu'),x=>key(x)===key(b.ten)&&(/^\p{Lu}/u.test(x)||/viết hoa cả câu/.test(r.bad.tri||''))?b.ten:x); } }
+  return mlRows.filter((r,i)=>JSON.stringify([r.f,r.bad])!==cu[i]);
+}
+/* ---------- Danh sách ---------- */
+const mlDocs=()=>mlRows.filter(r=>!r.tiep), mlRed=r=>r.tiep?0:ML_O.filter(o=>r.bad[o]).length+(mlNgaySai(r)&&!r.bad.d&&!r.bad.m&&!r.bad.y?1:0);
+const mlNgaySai=r=>r.f.d&&r.f.m&&r.f.y&&!isoDate(+r.f.d,+r.f.m,+r.f.y);
+const mlSo=r=>{ const k=r.f.ky.trim(), n=r.f.num.trim(); return !k?n:!n?k:/^[\/-]/.test(k)?n+k:n+' '+k; };
+const mlNgay=r=>[r.f.d,r.f.m,r.f.y].map((x,i)=>i<2&&x?x.padStart(2,'0'):x).filter((x,i,a)=>x&&(i!==0||a[1])).join('/');
+const mlToN=r=>{ const m=String(r.f.to).match(/\d+/); return m?+m[0]:Infinity; };
+function mlBar(t,p){ $('#mlSt').style.display=t?'':'none'; $('#mlStT').textContent=t||''; $('#mlPr').style.width=Math.round((p||0)*100)+'%'; }
+function mlRender(){
+  const n=mlRows.length, wait=mlRows.filter(r=>r.st==='wait').length, D=mlDocs(), red=D.filter(r=>r.st!=='wait'&&mlRed(r)).length; if(!ml.run) mlBar(wait?`Còn ${wait} trang chưa đọc.`:'',n?(n-wait)/n:0);
+  $('#mlGo').style.display=wait&&!ml.run?'':'none'; $('#mlBadge').textContent=red; $('#mlBadge').style.display=red?'':'none';
+  $('#mlSum').textContent=n?`${n} trang, ${D.length} văn bản. `+(red?`Còn ${red} văn bản có ô đỏ cần soát.`:wait?'':'Đã soát xong, có thể xuất Word.'):''; $('#mlTop').style.display=n?'':'none'; $('#mlEmpty').style.display=n?'none':'';
+  if(view!=='ml') return; const L=$('#mlList'); L.textContent='';
+  mlRows.forEach((r,i)=>{ const e=document.createElement('button'), k=mlRed(r); e.className='mlr'+(r.tiep?' tiep':''); e.innerHTML='<img alt=""><span class="to"></span><span class="tx"><b></b><span></span></span><i></i>'; e.querySelector('img').src=r.thumb; e.querySelector('.to').textContent=r.tiep?'↳':(r.f.to||'?'); if(!r.f.to&&!r.tiep) e.querySelector('.to').classList.add('x');
+    e.querySelector('b').textContent=r.tiep?'Trang tiếp của văn bản trên':r.st==='wait'?`Trang ${i+1}: chờ đọc`:(mlSo(r)||'(chưa có số)')+' · '+(mlNgay(r)||'(chưa có ngày)'); e.querySelector('.tx span').textContent=r.tiep||r.st==='wait'?'':r.f.tri;
+    const s=e.querySelector('i'); if(r.st!=='wait'){ s.textContent=k?k+' ô':'✓'; s.className=k?'x':'v'; } e.onclick=()=>mlOpen(i); L.appendChild(e); });
+}
+/* ---------- Màn soát: ảnh trang và các ô ---------- */
+function mlOpen(i){ mlAt=i; mlUrl(); $('#ovMl').classList.add('show'); mlVV(); mlFill(); mlZoom('dau'); }
+function mlClose(){ $('#ovMl').classList.remove('show'); mlAt=-1; if(document.activeElement) document.activeElement.blur(); mlRender(); }
+let mlU=''; function mlUrl(){ if(mlU) URL.revokeObjectURL(mlU); mlU=URL.createObjectURL(mlRows[mlAt].blob); $('#mlImg').src=mlU; }
+/* Bàn phím iPhone che nửa dưới: co màn soát theo phần còn nhìn thấy để ảnh không bị đẩy mất */
+function mlVV(){ const v=window.visualViewport, o=$('#ovMl'); if(!v||!o.classList.contains('show')) return; o.style.height=v.height+'px'; o.style.top=v.offsetTop+'px'; o.style.bottom='auto'; o.classList.toggle('kb',v.height<window.innerHeight*0.8); }
+if(window.visualViewport){ visualViewport.addEventListener('resize',()=>{ mlVV(); if(mlAt>=0) setTimeout(()=>mlZoom(mlCur),60); }); visualViewport.addEventListener('scroll',mlVV); }
+let mlCur='dau';
+function mlZoom(k){
+  mlCur=k; const r=mlRows[mlAt], S=$('#mlStage'), I=$('#mlImg'); if(!r) return; const W=S.clientWidth, H=S.clientHeight, B=r.box||{}, ar=r.H/r.W;
+  let b=k==='to'?{x0:0.62,x1:1,y0:0,y1:0.11}:k==='num'||k==='ky'?B.so||(B.tg&&{x0:B.tg.x0-0.03,x1:B.tg.x1+0.08,y0:B.tg.y0,y1:B.tg.y1+0.06}):k==='d'||k==='m'||k==='y'?B.ngay||{x0:0.45,x1:1,y0:0.03,y1:0.2}:k==='tri'?B.tri:k==='tg'?B.tg:null;
+  if(k==='trang') b={x0:0,x1:1,y0:0,y1:1}; if(!b) b={x0:0,x1:1,y0:0,y1:Math.min(0.42,H/W/ar)};
+  const px=k==='trang'||k==='dau'||b.x1-b.x0===1?0:0.03, w=Math.min(1,b.x1-b.x0+px*2), h=b.y1-b.y0+px; let z=Math.min(W/w,k==='trang'?H/(h*ar):Infinity,Math.max(H/(h*ar),W)); z=Math.min(z,W*3.2);
+  I.style.width=z+'px'; I.style.height=z*ar+'px'; S.scrollLeft=(b.x0+b.x1)/2*z-W/2; S.scrollTop=Math.max(0,(b.y0+b.y1)/2*z*ar-H/2);
+}
+function mlFill(){
+  const r=mlRows[mlAt]; if(!r) return; $('#mlNo').textContent=`Trang ${mlAt+1}/${mlRows.length}`; $('#mlPrev').disabled=mlAt===0;
+  for(const o of ML_O){ const e=$('#ml_'+o); if(document.activeElement!==e||e.value===''||e.dataset.id!==r.id) e.value=r.f[o]; e.dataset.id=r.id; } $('#mlTiep').checked=r.tiep; $('#mlTiep').disabled=mlAt===0; $('#mlTiepR').style.opacity=mlAt===0?0.4:1; mlMark();
+}
+function mlPrevDoc(){ for(let i=mlAt-1;i>=0;i--) if(!mlRows[i].tiep) return mlRows[i]; return null; }
+function mlMark(){
+  const r=mlRows[mlAt]; if(!r) return; const sai=mlNgaySai(r), why=[]; $('#mlF').classList.toggle('off',r.tiep);
+  for(const o of ML_O){ const x=!r.tiep&&(!!r.bad[o]||(sai&&(o==='d'||o==='m'||o==='y'))); $('#ml_'+o).classList.toggle('x',x); }
+  const w=(id,t)=>{ $(id).textContent=t; $(id).style.display=t?'':'none'; }; const B=r.tiep?{}:r.bad, nx=a=>[...new Set(a.filter(o=>B[o]).map(o=>`${ML_TEN[o]}: ${B[o]}`))].join('. ');
+  w('#mlW1',nx(['to','num','ky'])); w('#mlW2',sai&&!r.tiep?`Ngày ${mlNgay(r)} không có thật, xem lại ảnh`:nx(['d','m','y'])); w('#mlW3',nx(['tri'])); w('#mlW4',nx(['tg']));
+  const T=$('#ml_tri'); T.style.height='auto'; T.style.height=Math.max(76,T.scrollHeight+4)+'px'; // cao theo chữ, không khuất dòng cuối
+  const C=$('#mlCh'); C.textContent=''; const add=(t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ fn(); mlFill(); mlSave(r); }; C.appendChild(b); }, put=(o,v)=>{ r.f[o]=v; r.tay[o]=true; delete r.bad[o]; $('#ml_'+o).value=v; }, note=t=>{ if(!r.f.ghi.includes(t)) put('ghi',(r.f.ghi?r.f.ghi+'; ':'')+t); };
+  C.style.display=r.tiep?'none':''; const p=mlPrevDoc(), tb=mlRows.slice(0,mlAt).filter(x=>x.f.to).pop(), up=(s,k)=>String(+s+1).padStart(k||s.length,'0');
+  if(!r.f.to&&tb&&/^\d+$/.test(tb.f.to)) add('Tờ '+up(tb.f.to,2),()=>put('to',up(tb.f.to,2))); if(!r.f.num&&p&&/^\d+$/.test(p.f.num)&&p.f.ky) add('Số '+up(p.f.num),()=>put('num',up(p.f.num)));
+  if((r.bad.d||r.bad.m||r.bad.y)&&p&&p.f.d&&p.f.m&&p.f.y) add('Ngày '+mlNgay(p),()=>['d','m','y'].forEach(o=>put(o,p.f[o])));
+  if(!r.f.tg&&p&&p.f.tg||r.bad.tg&&p&&p.f.tg&&p.f.tg!==r.f.tg) add(p.f.tg,()=>put('tg',p.f.tg));
+  if(!r.f.num&&r.bad.num) add('Văn bản không có số',()=>{ put('num',''); note('Không có số văn bản'); }); if((!r.f.d&&r.bad.d)||(!r.f.m&&r.bad.m)) add('Văn bản không ghi đủ ngày',()=>{ ['d','m','y'].forEach(o=>put(o,r.f[o])); note('Thiếu ngày tháng'); });
+}
+/* Sang trang kế: ô đỏ đã có chữ được coi là đã đối chiếu; ô đỏ còn trống vẫn đỏ */
+function mlNext(){
+  const r=mlRows[mlAt]; if(!r) return; if(r.st!=='wait'&&!r.tiep) for(const o of ML_O) if(r.bad[o]&&r.f[o].trim()&&!mlNgaySai(r)){ delete r.bad[o]; r.tay[o]=true; } mlSave(r);
+  if(mlAt+1>=mlRows.length){ mlClose(); const k=mlDocs().filter(mlRed).length; toast(k?`Hết trang. Còn ${k} văn bản có ô đỏ.`:'Đã soát hết các trang.',3000); return; }
+  mlAt++; mlUrl(); mlFill(); const n=mlRows[mlAt], o=n.tiep?null:ML_O.find(x=>n.bad[x]&&!n.f[x]); $('#mlP').scrollTop=0; if(o) $('#ml_'+o).focus(); else { if(document.activeElement) document.activeElement.blur(); mlZoom('dau'); }
+}
+/* ---------- File Word: điền vào bản sao của mẫu ---------- */
+async function unzipAll(buf){
+  const v=new DataView(buf), u=new Uint8Array(buf); let e=-1; for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--) if(v.getUint32(i,true)===0x06054b50){ e=i; break; } if(e<0) throw new Error('không phải file Word .docx');
+  const n=v.getUint16(e+10,true), out=[], dec=new TextDecoder(); let p=v.getUint32(e+16,true);
+  for(let i=0;i<n;i++){ const mt=v.getUint16(p+10,true), cs=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true), lo=v.getUint32(p+42,true), name=dec.decode(u.subarray(p+46,p+46+nl)), st=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true); let d=u.slice(st,st+cs);
+    if(mt===8){ if(!window.DecompressionStream) throw new Error('iPhone cần iOS 16.4 trở lên để dùng file mẫu'); d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); } else if(mt!==0) throw new Error('kiểu nén lạ'); if(!name.endsWith('/')) out.push({name,data:d}); p+=46+nl+xl+cl; }
+  return out;
+}
+const WN='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const wKid=(e,n)=>[...e.childNodes].find(x=>x.namespaceURI===WN&&x.localName===n), wKids=(e,n)=>[...e.childNodes].filter(x=>x.namespaceURI===WN&&x.localName===n), wAll=(e,n)=>[...e.getElementsByTagNameNS(WN,n)];
+const wEl=(d,n,a)=>{ const e=d.createElementNS(WN,'w:'+n); for(const k in a||{}) e.setAttributeNS(WN,'w:'+k,a[k]); return e; };
+const wText=e=>wKids(e,'p').map(p=>wAll(p,'t').map(t=>t.textContent).join('')).join(' ').trim();
+const ML_COT=[['tt',/^(so )?(tt|thu tu)$|^stt$/],['to',/^(to so|trang so|so to)/],['ngay',/^ngay/],['tri',/trich yeu|ten loai/],['tg',/tac gia/],['ghi',/ghi chu/],['so',/^so.{0,4}ky hieu|^so van ban/]];
+function mlTable(doc){   // tìm bảng mục lục theo tiêu đề cột thật trong file mẫu
+  for(const t of wAll(doc,'tbl')) for(const tr of wKids(t,'tr').slice(0,3)){ const m={}; wKids(tr,'tc').forEach((c,i)=>{ const p=mlPlain(wText(c)); const k=ML_COT.find(x=>x[1].test(p)&&!(x[0] in m)); if(k) m[k[0]]=i; }); if('so' in m&&'ngay' in m&&'tri' in m) return {t,tr,m}; }
+  throw new Error('không thấy bảng mục lục có các cột Số ký hiệu, Ngày tháng, Trích yếu');
+}
+const RPR=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','color','spacing','w','kern','position','sz','szCs','highlight','u','vertAlign','lang'];
+function wCell(doc,tc,text,o){
+  const ps=wKids(tc,'p'), p=ps[0]; ps.slice(1).forEach(x=>x.remove()); const pPr=wKid(p,'pPr'), run=wAll(p,'r')[0], src=(run&&wKid(run,'rPr'))||null, mk0=pPr&&wKid(pPr,'rPr'); [...p.childNodes].forEach(x=>{ if(x!==pPr) x.remove(); });
+  if(!text) return; const m={}; for(const s of [mk0,src]) if(s) for(const x of [...s.childNodes]) if(x.namespaceURI===WN) m[x.localName]=x.cloneNode(true);
+  delete m.b; delete m.bCs; delete m.spacing; delete m.lang; m.sz=wEl(doc,'sz',{val:24}); m.szCs=wEl(doc,'szCs',{val:24}); if(o.red) m.color=wEl(doc,'color',{val:'FF0000'}); if(o.scale) m.w=wEl(doc,'w',{val:o.scale});
+  const r=wEl(doc,'r'), rp=wEl(doc,'rPr'); RPR.forEach(k=>{ if(m[k]) rp.appendChild(m[k]); }); r.appendChild(rp); const t=wEl(doc,'t'); t.textContent=text; t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve'); r.appendChild(t); p.appendChild(r);
+}
+function wNarrow(doc,tc){ let pr=wKid(tc,'tcPr'); if(!pr){ pr=wEl(doc,'tcPr'); tc.insertBefore(pr,tc.firstChild); } const old=wKid(pr,'tcMar'); if(old) old.remove(); const m=wEl(doc,'tcMar'); m.append(wEl(doc,'left',{w:28,type:'dxa'}),wEl(doc,'right',{w:28,type:'dxa'})); pr.insertBefore(m,[...pr.childNodes].find(x=>['textDirection','tcFitText','vAlign','hideMark'].includes(x.localName))||null); }
+let mlMs=null; const wWidth=s=>{ if(!mlMs) mlMs=mk(8,8).getContext('2d'); mlMs.font='100px "Times New Roman",Times,serif'; return mlMs.measureText(s).width/100*12*20; };   // bề ngang chữ cỡ 12, đơn vị twip
+function wFit(tc,text){ const pr=wKid(tc,'tcPr'), w=pr&&wKid(pr,'tcW'), W=w?+w.getAttributeNS(WN,'w')-70:0; if(!W||W<200) return 0; const max=Math.max(...text.split(/(?<=-)| /).map(wWidth)); return max>W?Math.max(50,Math.floor(W/max*98)):0; }
+function wAfter(p,label,val){ const ts=wAll(p,'t'); if(!ts.length) return; let done=false; const all=ts.map(t=>t.textContent).join(''), i=all.indexOf(':'); ts[0].textContent=all.slice(0,i+1)+' '; ts[0].setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve'); ts.slice(1).forEach(t=>t.textContent=''); (ts[1]||ts[0]).textContent=(ts[1]?'':ts[0].textContent)+val; }
+/* Mẫu dựng sẵn, dùng khi người dùng chưa chọn file mẫu */
+async function mlMauSan(){
+  const C=[['Số TT',650],['Số, ký hiệu văn bản',1250],['Ngày, tháng văn bản',1350],['Tên loại và trích yếu nội dung văn bản',3150],['Tác giả văn bản',1150],['Tờ số/ Trang số',750],['Ghi chú',772]], bd=['top','left','bottom','right','insideH','insideV'].map(x=>`<w:${x} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+  const P=(t,b)=>`<w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr>${b?'<w:b/>':''}<w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`, tc=(w,t,j)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="${j}"/></w:pPr>${t?`<w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>${t}</w:t></w:r>`:''}</w:p></w:tc>`;
+  const x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="'+WN+'"><w:body>'+P('MỤC LỤC VĂN BẢN, TÀI LIỆU',1)+P('Số, ký hiệu hồ sơ: ',1)+P('Năm: ',0)+`<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${C.map(c=>`<w:gridCol w:w="${c[1]}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${C.map(c=>tc(c[1],c[0],'center')).join('')}</w:tr><w:tr>${C.map((c,i)=>tc(c[1],'',i===3?'left':'center')).join('')}</w:tr></w:tbl><w:p/><w:sectPr><w:pgSz w:w="11907" w:h="16840"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return await buildDocx(x).arrayBuffer();
+}
+/* rows: văn bản đã sắp. Trả về Blob .docx; file mẫu trong máy không bị sửa vì chỉ đọc bản sao */
+async function mlDocx(rows,buf,nam,hs){
+  const files=await unzipAll(buf), F=files.find(f=>f.name==='word/document.xml'); if(!F) throw new Error('không phải file Word .docx');
+  const doc=new DOMParser().parseFromString(new TextDecoder().decode(F.data),'application/xml'); if(doc.getElementsByTagName('parsererror').length) throw new Error('file mẫu bị lỗi');
+  const {t,tr,m}=mlTable(doc), all=wKids(t,'tr'), nC=wKids(tr,'tc').length, data=all.slice(all.indexOf(tr)+1), goc=data.find(x=>wKids(x,'tc').length===nC); if(!goc) throw new Error('bảng trong file mẫu chưa có dòng nào dưới tiêu đề');
+  const pro=goc.cloneNode(true); data.forEach(x=>x.remove()); for(const e of [pro,...pro.getElementsByTagName('*')]) for(const a of [...e.attributes]) if(/paraId|textId/.test(a.localName)) e.removeAttributeNode(a);
+  let pr=wKid(pro,'trPr'); if(!pr){ pr=wEl(doc,'trPr'); const ex=wKid(pro,'tblPrEx'); pro.insertBefore(pr,ex?ex.nextSibling:pro.firstChild); } if(!wKid(pr,'cantSplit')) pr.insertBefore(wEl(doc,'cantSplit'),pr.firstChild); const hh=wKid(pr,'trHeight'); if(hh&&hh.getAttributeNS(WN,'hRule')==='exact') hh.remove();
+  rows.forEach((r,i)=>{ const x=pro.cloneNode(true), c=wKids(x,'tc'), put=(k,v,red,hep)=>{ if(!(k in m)) return; const q=c[m[k]]; let sc=0; if(hep&&v){ wNarrow(doc,q); sc=wFit(q,v); } wCell(doc,q,v,{red,scale:sc}); }, B=r.bad;
+    if('tt' in m){ const q=c[m.tt]; wCell(doc,q,wAll(q,'numPr').length?'':String(i+1),{}); }   // mẫu đã tự đánh số thì không gõ thêm
+    put('so',mlSo(r),B.num||B.ky,true); put('ngay',mlNgay(r),B.d||B.m||B.y||mlNgaySai(r),true); put('tri',r.f.tri.trim(),B.tri); put('tg',r.f.tg.trim(),B.tg); put('to',r.f.to.trim(),B.to,true); put('ghi',r.ghi,false); t.appendChild(x); });
+  for(const p of wKids(t.parentNode,'p')){ if(!(p.compareDocumentPosition(t)&4)) continue; const s=mlPlain(wText({childNodes:[p]})); if(/^nam( \d{4}| ?$)/.test(s)) wAfter(p,'Năm',nam); else if(/^so ky hieu ho so/.test(s)) wAfter(p,'',hs); }
+  // đoạn trống bắt buộc sau bảng: thu nhỏ để không đẻ ra trang trắng
+  let z=t.nextSibling; const cuoi=[]; while(z&&z.localName!=='sectPr'){ if(z.localName==='p') cuoi.push(z); z=z.nextSibling; } if(cuoi.length&&cuoi.every(p=>!wAll(p,'t').some(q=>q.textContent.trim())&&!wAll(p,'sectPr').length&&!wAll(p,'drawing').length)){ cuoi.slice(1).forEach(p=>p.remove()); const p=cuoi[0]; [...p.childNodes].forEach(x=>x.remove()); const pp=wEl(doc,'pPr'), rp=wEl(doc,'rPr'); pp.append(wEl(doc,'spacing',{before:0,after:0,line:20,lineRule:'exact'}),rp); rp.append(wEl(doc,'sz',{val:2}),wEl(doc,'szCs',{val:2})); p.appendChild(pp); }
+  let xml=new XMLSerializer().serializeToString(doc); if(!/^<\?xml/.test(xml)) xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+xml; F.data=new TextEncoder().encode(xml);
+  return new Blob([buildZip(files)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+/* ---------- Xuất ---------- */
+function mlSorted(){   // sắp theo tờ số; văn bản nhiều trang: tờ đầu, dải tờ ghi vào ghi chú
+  const D=[]; let cur=null; for(const r of mlRows){ if(r.tiep&&cur){ cur.them.push(r); continue; } cur={r,them:[]}; D.push(cur); }
+  return D.map(({r,them},i)=>{ const cuoi=them.map(x=>x.f.to).filter(Boolean).pop(), dai=cuoi&&r.f.to&&cuoi!==r.f.to?`Tờ ${r.f.to}-${cuoi}`:''; return {...r,i,ghi:[r.f.ghi.trim(),dai].filter(Boolean).join('; ')}; }).sort((a,b)=>{ const x=mlToN(a), y=mlToN(b); return x===y?a.i-b.i:x<y?-1:1; });
+}
+const mlMode=a=>{ const m=new Map(); a.filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1)); return [...m].sort((p,q)=>q[1]-p[1]); };
+const ML_TAT={'Quyết định':'QĐ','Tờ trình':'Tờ trình','Báo cáo':'BC','Thông báo':'TB','Kế hoạch':'KH','Công văn':'CV','Nghị quyết':'NQ'};
+function mlTen(rows,nam){ const ls=mlMode(rows.map(r=>{ const k=ML_LOAI.find(x=>r.f.tri.startsWith(x[1])); return k?k[1]:r.f.tri.startsWith('Công văn')?'Công văn':''; })), dv=mlMode(rows.map(r=>(r.f.tg.match(/(?:xã|phường|thị trấn|huyện) .+$/)||[''])[0])), to=rows.map(r=>r.f.to).filter(Boolean); return sanitizeName([ls.length===1?ML_TAT[ls[0][0]]||ls[0][0]:'VB',dv[0]&&dv[0][0],nam,to.length?to[0]+(to.length>1?'-'+to[to.length-1]:''):''].filter(Boolean).join(' ')); }
+function mlOut(){
+  if(!mlRows.length) return; const R=mlSorted(), W=[], red=R.filter(mlRed), nam=mlMode(R.map(r=>r.f.y)), dv=mlMode(R.map(r=>(r.f.tg.match(/(?:xã|phường|thị trấn) .+$/)||[''])[0])), to=mlMode(R.map(r=>r.f.to)).filter(x=>x[1]>1), so=mlMode(R.map(r=>r.f.num&&mlSo(r)+' ngày '+mlNgay(r))).filter(x=>x[1]>1), cho=mlRows.filter(r=>r.st==='wait').length;
+  if(cho) W.push(`Còn ${cho} trang chưa đọc xong.`); if(red.length) W.push(`${red.length} văn bản còn ô đỏ. Nếu xuất luôn, các ô đó có chữ đỏ hoặc để trống trong Word.`); const kt=R.filter(r=>!r.f.to).length; if(kt) W.push(`${kt} văn bản chưa có tờ số, sẽ xếp ở cuối.`); if(to.length) W.push('Trùng tờ số: '+to.map(x=>x[0]).join(', ')+'.'); if(so.length) W.push('Trùng số và ngày: '+so.map(x=>x[0]).join('; ')+'. Có thể quét trùng.');
+  if(nam.length>1) W.push('Lẫn nhiều năm: '+nam.map(x=>x[0]).join(', ')+'.'); if(dv.length>1) W.push('Lẫn nhiều nơi: '+dv.map(x=>x[0]).join(', ')+'.');
+  $('#moW').textContent=''; W.forEach(t=>{ const e=document.createElement('div'); e.textContent=t; $('#moW').appendChild(e); }); $('#moW').style.display=W.length?'':'none'; $('#moI').textContent=`${R.length} văn bản, sắp theo tờ số.`; $('#moNam').value=nam.length?nam[0][0]:''; $('#moTen').value=mlTen(R,$('#moNam').value); mlMauUI(); $('#ovMlOut').classList.add('show');
+}
+function mlMauUI(){ $('#moMau').textContent=mlMau?'Đang dùng mẫu: '+mlMau.ten:'Chưa chọn file mẫu: dùng bảng 7 cột dựng sẵn.'; $('#moBo').style.display=mlMau?'':'none'; }
+async function mlSetMau(f){
+  try{ const buf=await f.arrayBuffer(); await mlDocx([],buf,'','');  // thử điền trước khi nhận
+    mlMau={ten:f.name,buf}; await mlTx('kv','readwrite',s=>s.put({k:'mau',ten:f.name,buf})); toast('Đã nhận file mẫu. App nhớ cho các lần sau.',3000); }catch(e){ toast('Không dùng được file mẫu này: '+(e&&e.message||e),7000); } mlMauUI();
+}
+async function mlExport(){
+  const R=mlSorted(), ten=sanitizeName($('#moTen').value).replace(/\.docx$/i,'')||'Muc luc'; $('#moYes').disabled=true;
+  try{ const b=await mlDocx(R,mlMau?mlMau.buf:await mlMauSan(),$('#moNam').value.trim(),$('#moHs').value.trim()); $('#ovMlOut').classList.remove('show'); await shareFiles([new File([b],ten+'.docx',{type:b.type})],false); }catch(e){ toast('Không xuất được Word: '+(e&&e.message||e),7000); } $('#moYes').disabled=false;
+}
+/* ---------- Gán sự kiện ---------- */
+$('#tabMl').onclick=()=>setView('ml');
+const mlAdd=()=>$('#ovMlAdd').classList.add('show'), mlAddX=()=>$('#ovMlAdd').classList.remove('show'); $('#mlAdd').onclick=$('#mlAdd0').onclick=mlAdd; $('#maNo').onclick=mlAddX;
+$('#maCam').onclick=()=>{ mlAddX(); if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $('#inMlCam').click(); return; } ml.cam=true; openCam(); };
+$('#maNat').onclick=()=>{ mlAddX(); $('#inMlCam').click(); }; $('#maPick').onclick=()=>{ mlAddX(); $('#inMl').click(); }; $('#maPdf').onclick=()=>{ mlAddX(); $('#inMlPdf').click(); };
+for(const id of ['#inMlCam','#inMl','#inMlPdf']) $(id).addEventListener('change',e=>{ const f=[...e.target.files]; e.target.value=''; mlAddFiles(f); });
+$('#maKho').onclick=()=>{ mlAddX(); if(!docs.length) return toast('Kho chưa có file nào'); const L=$('#mkList'); L.textContent=''; docs.slice().sort((a,b)=>b.created-a.created).forEach(d=>{ const b=document.createElement('button'); b.textContent=`${d.name} (${d.pages} trang)`; b.style.overflowWrap='anywhere'; b.style.textAlign='left'; b.onclick=()=>{ $('#ovMlKho').classList.remove('show'); mlAddPdf(d.blob,d.name); }; L.appendChild(b); }); $('#ovMlKho').classList.add('show'); };
+$('#mkNo').onclick=()=>$('#ovMlKho').classList.remove('show'); $('#mlGo').onclick=mlRun; $('#mlSoat').onclick=()=>{ const i=mlRows.findIndex(r=>r.st!=='wait'&&mlRed(r)); mlOpen(i<0?0:i); }; $('#mlWord').onclick=mlOut;
+$('#mlClear').onclick=async()=>{ if(!await ask('Xóa danh sách này?','Các trang và chữ đã soát trong mục Quét tài liệu sẽ bị xóa. Hãy xuất Word trước. File trong Kho và file mẫu vẫn còn.')) return; ml.stop=true; mlRows=[]; await mlTx('rows','readwrite',s=>s.clear()); mlRender(); };
+$('#mlX').onclick=mlClose; $('#mlPrev').onclick=()=>{ if(mlAt>0){ mlSave(mlRows[mlAt]); mlAt--; mlUrl(); mlFill(); mlZoom('dau'); } }; $('#mlNext').onclick=mlNext; $('#mlAllP').onclick=()=>mlZoom(mlCur==='trang'?'dau':'trang');
+$('#mlDel').onclick=async()=>{ const r=mlRows[mlAt]; if(!r||!await ask('Xóa trang này?','Trang bị bỏ khỏi danh sách Quét tài liệu.')) return; clearTimeout(r._t); mlRows.splice(mlAt,1); await mlTx('rows','readwrite',s=>s.delete(r.id)); if(!mlRows.length) return mlClose(); if(mlAt>=mlRows.length) mlAt--; mlUrl(); mlFill(); mlZoom('dau'); };
+$('#mlTiep').onchange=e=>{ const r=mlRows[mlAt]; r.tiep=e.target.checked; r.tay.tiep=true; mlMark(); mlSave(r); };
+ML_O.forEach((o,i)=>{ const e=$('#ml_'+o); e.addEventListener('focus',()=>{ mlZoom(o); setTimeout(()=>e.scrollIntoView({block:'nearest'}),250); });
+  e.addEventListener('input',()=>{ const r=mlRows[mlAt]; if(!r) return; r.f[o]=e.value.replace(/\n/g,' '); r.tay[o]=true; if(o==='ghi'||e.value.trim()) delete r.bad[o]; else r.bad[o]='còn trống'; mlMark(); mlSave(r); });
+  e.addEventListener('keydown',k=>{ if(k.key!=='Enter'||k.isComposing) return; k.preventDefault(); if(i+1<ML_O.length) $('#ml_'+ML_O[i+1]).focus(); else mlNext(); }); });
+$('#ovMl').addEventListener('keydown',k=>{ if(k.key==='PageDown'){ k.preventDefault(); mlNext(); } else if(k.key==='PageUp'){ k.preventDefault(); $('#mlPrev').click(); } });
+$('#mlImg').onload=()=>mlZoom(mlCur); window.addEventListener('resize',()=>{ if(mlAt>=0) mlZoom(mlCur); });
+$('#moNo').onclick=()=>$('#ovMlOut').classList.remove('show'); $('#moYes').onclick=mlExport; $('#moPick').onclick=()=>$('#inMau').click(); $('#moBo').onclick=async()=>{ mlMau=null; await mlTx('kv','readwrite',s=>s.delete('mau')); mlMauUI(); };
+$('#inMau').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) mlSetMau(f); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&mlRows[mlAt]) mlPut(mlClean(mlRows[mlAt])); else if(document.visibilityState==='visible'&&view==='ml') mlRun(); });
+
 /* ---------- Khởi động ---------- */
 (async function init(){
   try{ db=await openDB(); }catch(e){ db=null; }
   try{ const all=await dbAll(); let order=[]; try{ order=JSON.parse(localStorage.getItem('scanvb_order')||'[]'); }catch(e){}
     const map=new Map(all.map(r=>[r.id,r])); pages=order.map(id=>map.get(id)).filter(Boolean); all.forEach(r=>{ if(!pages.includes(r)) pages.push(r); }); }catch(e){ pages=[]; }
   { const all=await docAll(), now=Date.now(); docs=[]; trash=[]; for(const d of all){ if(d.deleted){ if(now-d.deleted>TRASH_DAYS*864e5) await docDel(d.id); else trash.push(d); } else docs.push(d); } } try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  render(); syncCap(); setView('home'); if(pages.length) toast('Có '+pages.length+' trang đang làm dở. Bấm “Tiếp tục” để làm tiếp.',3500);
+  render(); syncCap(); setView('home'); mlInit(); if(pages.length) toast('Có '+pages.length+' trang đang làm dở. Bấm “Tiếp tục” để làm tiếp.',3500);
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     const had=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').catch(()=>{});
