@@ -156,3 +156,14 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đo (Chrome giả lập iPhone 13, làm chậm 4 lần, 45 giây đầu của sổ 47 trang): màn hình bị khóa 25,6 giây còn 1,9 giây; lần khựng dài nhất 2029 ms còn 165 ms.
 - Kết quả đọc 47 trang không đổi. Đã thử: qua lại nhanh giữa các mục, mở/đóng camera, tải lại, mất mạng, nâng từ 2.23.
 - CHƯA thử: iPhone/Safari thật.
+
+## v2.25 (26/12/2026) — Quét tài liệu: ảnh chụp cả mặt bàn, lẫn tờ khác
+- Người dùng gửi hai ảnh màn hình: một trang lẫn tờ khác bên trái (tác giả lấy nhầm chữ của tờ kia, trích yếu "(V/v: …)" có chữ rác), một trang chụp cả mặt bàn, tờ giấy nhỏ và nghiêng (mất số, ký hiệu, dòng hai của trích yếu).
+- Sửa: tìm dòng quốc hiệu, từ bề ngang của nó suy ra vùng tờ giấy, cắt và xoay thẳng một bản tạm rồi đọc lại (`mlQuocHieu`, `mlTimTo`, `mlCatTo`). Không thấy quốc hiệu thì xoay theo độ nghiêng của dòng chữ rồi tìm lại (`mlTimLai`). Ảnh lưu trong app không bị cắt. Trang đã gọn thì đọc như cũ.
+- Màn soát phóng tới đúng tờ giấy. Hiểu "(V/v: …)"; năm đọc hai lần ra khác nhau thì tô đỏ. Không nhận ra chữ "Số" thì tìm theo hàng của dòng ngày.
+- Trang đọc bằng bản trước còn ô đỏ được đọc lại một lần; ô đã gõ tay giữ nguyên.
+- Đo trên 47 ảnh GIẢ LẬP (ghép trang thật lên nền bàn, thu nhỏ 68–85%, nghiêng tới 5 độ, có tờ khác thò ra; chỉ ở /tmp), bản 2.24 → 2.25: số văn bản 20 → 47/47, ngày 39 → 46/46, tháng 37 → 46/46, năm 38 → 45/46 (trang sai tô đỏ), trích yếu 54% → 91% số chữ, ký hiệu 27 → 38/47, tác giả 29 → 42/47, tờ số 39 → 39/47. Bộ đọc chữ số đã học 47 trang này nên sổ khác có thể thấp hơn. Trích yếu còn 4 trang sai mà không tô đỏ.
+- 47 trang gốc: số, ngày không đổi; trích yếu 96,5% số chữ.
+- Hai ảnh người dùng gửi (cắt lại từ ảnh màn hình nên nhỏ hơn ảnh gốc): trang lẫn tờ đọc đúng hết các ô; trang chụp cả bàn có đủ hai dòng trích yếu, đúng tờ số, còn sai vài chữ vì ảnh màn hình quá nhỏ.
+- Trang phải cắt đọc lâu hơn khoảng 1,5 lần. Đã thử giả lập iPhone 13: chọn ảnh, camera, soát, rời mục và quay lại, mất mạng, nâng từ 2.24.
+- CHƯA thử: iPhone/Safari thật, ảnh gốc của hai trang trên. Tờ chụp ngang hoặc ngược chưa xử lý.
