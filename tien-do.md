@@ -205,3 +205,11 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Phòng treo: 60 giây không xong bước đọc nào, hoặc bộ đọc lỗi, thì mở bộ đọc mới và đọc lại trang một lần; vẫn lỗi thì tô đỏ rồi sang trang sau.
 - Đã thử: WebKitGTK (nâng từ 2.27, ngắt kho, xoay, tải lại, tắt tiến trình giữ kho, đọc 4 trang thật); Chrome đọc liền 47 trang (bản 2.27) và giả lập iPhone 13: treo bộ đọc, soát chữ, camera, rời mục, sao lưu, mất mạng, Thùng rác.
 - CHƯA thử: iPhone thật. Chưa biết chắc trên iPhone bộ đọc có bị treo hay chỉ đọc chậm.
+
+## v2.29 (26/12/2026) — Quét tài liệu: Soát nhanh chữ nghi sai
+- Người dùng chọn làm màn gom chữ vàng. Nút "Soát nhanh n chữ nghi sai" ở đầu mục Quét tài liệu mở danh sách: mỗi chữ có mẩu ảnh (khoanh đúng chữ), câu chứa chữ, gợi ý, "Đúng rồi", chạm chữ vàng để tự gõ, "Trả lại". Trang đọc xong sau tự thêm vào cuối. Chữ chỉ được nhớ khi đóng màn, để còn trả lại được.
+- `tdSoat` ghi khung chữ vào `nt[].b` (tỉ lệ theo ảnh gốc). Trang đọc từ 2.28 về trước không có khung thì mẩu ảnh là cả vùng trích yếu.
+- Lần đọc lại vùng trích yếu dính dòng tên loại phía trên ("A QUYẾT ĐỊNH Về việc…") thì bỏ dòng đó. Công văn có chữ "V/v" đọc hỏng: lấy dòng ngay dưới dòng Số, trong cột trái, phía trên "Kính gửi".
+- Đo lần đầu trên WebKitGTK (nhân của Safari), 47 trang thật: đọc đủ 47 trang; tờ số, số 47/47, ngày tháng 46/46; tên loại và trích yếu 95,7% số chữ (Chrome 97,8%), trước khi sửa chỗ "V/v". Kết quả trên hai nhân khác nhau ở khoảng 14 trang vì cách thu phóng ảnh khác nhau, nên khi sửa phần đọc phải đo cả hai.
+- Đã thử giả lập iPhone 13 (Chrome): gợi ý, tự gõ, trả lại, đóng rồi học, tải lại, trang bản cũ; WebKitGTK: mở màn có đủ mẩu ảnh.
+- CHƯA thử: iPhone thật.
