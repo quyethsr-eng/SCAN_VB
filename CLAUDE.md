@@ -60,6 +60,8 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Soát chính tả trích yếu** (khối giữa `/*TD*/` và `/*/TD*/`): `mlSoatTri` đọc thêm vùng trích yếu ở hai cỡ chữ → `tdSoat` so các lần đọc bằng từ điển cặp từ → `r.nt` (chữ nghi sai và gợi ý), `r.sua` (chỗ đã tự sửa). `tdBo` được chép nguyên văn sang worker (`tdMo`) nên không dùng biến ngoài tham số. Tên riêng và số chỉ gợi ý, đừng cho từ điển tự thay. `bad.tri === ML_CHU` nghĩa là chỉ vài chữ nghi sai: ô viền vàng, Word chỉ tô đỏ các chữ đó. `td.hoc` là chữ người dùng đã sửa, có trong sao lưu. Màn Soát nhanh (`mlNh…`, `#ovMlN`) gom `r.nt` của mọi trang, cắt mẩu ảnh theo `nt[].b`; chỉ học khi đóng màn. Sửa phần đọc thì đo cả Chrome lẫn WebKitGTK, kết quả hai nhân khác nhau.
 
+**Tên cá nhân sau trích yếu** (khối giữa `/*TN*/` và `/*/TN*/`): `tnDoc` ghi thêm “: Ông …” vào `r.f.tri` và một mục `r.nt` có `ten:true`. Văn bản tập thể (`TN_TAPTHE`) không ghi; tên thiếu, đếm không chắc thì để “…”, không đoán. Tên không đưa vào `td.hoc` (`mlBoTen`). Họ và mẫu câu trong mã là chung, không ghi tên người thật.
+
 **Đừng làm khựng màn hình:** tính toán nặng phải ở worker. `mlRun` chỉ chạy khi đang ở mục Quét tài liệu; `setView` sang mục khác hoặc `openCam` gọi `mlTam` để đóng các worker ngay, quay lại thì đọc tiếp. `mlRender` chỉ vẽ lại dòng đổi; `mlBan`/`mlXa` gom việc ghi vì mỗi dòng kèm cả ảnh trang.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.

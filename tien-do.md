@@ -213,3 +213,13 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đo lần đầu trên WebKitGTK (nhân của Safari), 47 trang thật: đọc đủ 47 trang; tờ số, số 47/47, ngày tháng 46/46; tên loại và trích yếu 95,7% số chữ (Chrome 97,8%), trước khi sửa chỗ "V/v". Kết quả trên hai nhân khác nhau ở khoảng 14 trang vì cách thu phóng ảnh khác nhau, nên khi sửa phần đọc phải đo cả hai.
 - Đã thử giả lập iPhone 13 (Chrome): gợi ý, tự gõ, trả lại, đóng rồi học, tải lại, trang bản cũ; WebKitGTK: mở màn có đủ mẩu ảnh.
 - CHƯA thử: iPhone thật.
+
+## v2.30 (26/12/2026) — Quét tài liệu: thêm tên cá nhân vào sau trích yếu
+- Người dùng yêu cầu: văn bản về một người thì ghi thêm tên sau tên văn bản, vd. "Quyết định về việc xử phạt vi phạm hành chính: Ông Nguyễn Văn A"; văn bản về tập thể, việc chung thì giữ nguyên. Người dùng đã chọn: trích yếu có sẵn tên thì không ghi lại; nhiều người thì "Ông A và n người khác"; Ông hay Bà theo văn bản, không rõ thì "Ông/bà"; tự điền rồi tô vàng để soát.
+- Khối giữa `/*TN*/` và `/*/TN*/`: `tnLoai` xét chủ đề trong trích yếu, `tnChuoi` tìm mọi chỗ có tên người và vùng của nó, `tnChon` chọn người, `tnDoc` đọc thêm nửa dưới trang khi nửa trên chưa đủ rồi đọc lại riêng cái tên. Chỉ lấy tên ở phần mở đầu và Điều 1; bỏ Căn cứ, Xét đề nghị, từ Điều 2, Nơi nhận, người ký.
+- Tên đọc thiếu, danh sách không liền số thứ tự hoặc sang trang khác: để "…", không đoán, không có nút "Đúng rồi". Chủ đề rõ là cá nhân mà không thấy tên: tô đỏ, có nút "Không cần tên".
+- Thông báo thừa kế (tự chọn, chưa hỏi người dùng): ghi tên người để lại di sản như các thông báo khác trong cùng bộ hồ sơ; người đứng tên giấy chứng nhận nằm ở nút gợi ý.
+- Màn soát có thêm "Xem chỗ ghi tên", "Bỏ tên". Tên người không đưa vào chữ đã nhớ. Trang đọc bằng bản trước, có thể cần thêm tên thì tự đọc lại một lần.
+- Đo trên 47 trang thật, Chrome và WebKitGTK như nhau: 6 trang cần tên đều được ghi, 5 tên đúng trọn, 1 tên thiếu chữ cuối (bản scan mờ, để "…"); 41 trang còn lại không bị thêm nhầm. 47 ảnh giả lập chụp điện thoại: đủ 6 trang, 1 tên sai dấu, 1 trang không đếm được số người nên để "…". Phần trích yếu, số, ngày không kém bản 2.29. 5 văn bản giả (xử phạt, nâng lương, nghỉ hưu, kỷ luật, giao dự toán) đúng cả 5.
+- Đã thử giả lập iPhone 13 (Chrome): soát, bỏ tên, trả lại, xuất Word, đọc lại trang cũ, treo bộ đọc, rời mục, camera, mất mạng.
+- CHƯA thử: iPhone thật; văn bản xử phạt, kỷ luật thật (bộ 47 trang không có).
