@@ -167,3 +167,20 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Hai ảnh người dùng gửi (cắt lại từ ảnh màn hình nên nhỏ hơn ảnh gốc): trang lẫn tờ đọc đúng hết các ô; trang chụp cả bàn có đủ hai dòng trích yếu, đúng tờ số, còn sai vài chữ vì ảnh màn hình quá nhỏ.
 - Trang phải cắt đọc lâu hơn khoảng 1,5 lần. Đã thử giả lập iPhone 13: chọn ảnh, camera, soát, rời mục và quay lại, mất mạng, nâng từ 2.24.
 - CHƯA thử: iPhone/Safari thật, ảnh gốc của hai trang trên. Tờ chụp ngang hoặc ngược chưa xử lý.
+
+## v2.26 (26/12/2026) — Mẫu Word mới, Thùng rác xóa hàng loạt, rà lỗi
+- Mẫu Word: dựng lại trong mã (`mlMauSan`) đúng mẫu trống người dùng gửi (.doc): khổ A4, 7 cột, bề rộng cột, tiêu đề lặp ở trang sau, số thứ tự 01, 02… tự đánh, số trang góc dưới phải. Chữ trích yếu, tác giả để Times New Roman đen thay cho Segoe UI xanh còn sót trong mẫu. Là mặc định; mẫu riêng đã chọn trước đây còn giữ, chuyển qua lại ở hộp Xuất Word. File .doc được báo cách đổi sang .docx.
+- Thùng rác: chạm để chọn, Chọn tất cả, Xóa hẳn (n), Khôi phục (n), hỏi một lần; xóa trong một lần ghi. 200 file mất 0,14 giây trên Chrome máy tính.
+- Lỗi đã sửa khi rà:
+  - Mất file: tạo PDF xong, xóa từng trang cho hết (hoặc thêm trang vào file khác rồi xóa trang) rồi quét tài liệu mới, PDF mới ghi đè file cũ trong Kho. Đã làm lại được lỗi trên 2.25.
+  - Bộ nhớ đầy hoặc iPhone ngắt kết nối kho: trước đây im lặng, file tưởng đã lưu mà mất khi mở lại. Nay tự mở lại kho, vẫn lỗi thì báo rõ và nhắc lưu ra Tệp.
+  - Bấm Làm mới khi mất mạng: trước xóa bộ nhớ đệm làm app không mở được. Nay thử mạng trước và giữ bộ đọc chữ.
+  - Sao lưu: hủy bảng chia sẻ vẫn bị ghi là đã sao lưu; file gói lâu thì Safari không mở bảng chia sẻ. Nay hỏi lại một lần bấm.
+  - Sao lưu, khôi phục gồm cả danh sách Quét tài liệu và mẫu Word riêng.
+  - Bấm “Dùng camera máy” khi đang chụp cho Quét tài liệu thì ảnh lạc sang Đang làm.
+  - Lỗi bất ngờ khi đang xử lý làm màn hình chờ quay mãi.
+  - Thanh chọn file trong Kho có nền, có số file đang chọn và nút bỏ chọn.
+- Quét tài liệu: trang chụp ngang hoặc ngược tự xoay lại rồi đọc; thêm nút Xoay và “Đọc lại trang này”, ô gõ tay giữ nguyên.
+- Đo: 6 trang thật xoay 90, 180, 270 độ (18 lượt): đủ 18 lượt tự xoay đúng chiều, số và ngày đúng; 1 lượt thiếu ký hiệu. 47 trang gốc và 47 ảnh giả lập: số, ngày, tờ số, tác giả như 2.25.
+- Đã thử giả lập iPhone 13 (Chrome): các mục trên, nâng từ 2.25, sao lưu rồi khôi phục sang máy mới, mất mạng. File Word mở bằng LibreOffice với 1, 16, 47 dòng.
+- CHƯA thử: iPhone/Safari thật, Microsoft Word thật.

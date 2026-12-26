@@ -1,5 +1,5 @@
-// Service worker Scan văn bản — phiên bản 2.25. Đổi CACHE khi phát hành bản mới.
-const CACHE = 'scanvb-v2.25';
+// Service worker Scan văn bản — phiên bản 2.26. Đổi CACHE khi phát hành bản mới.
+const CACHE = 'scanvb-v2.26';
 const OCRC = 'scanvb-ocr';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

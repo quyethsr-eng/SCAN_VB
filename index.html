@@ -18,7 +18,8 @@
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.25 - Quét tài liệu: ảnh chụp cả mặt bàn, lẫn tờ khác, nghiêng thì tự tìm đúng tờ theo dòng quốc hiệu, xoay thẳng rồi mới đọc; hiểu trích yếu dạng (V/v: …).
+  Nhật ký: 2.26 - Xuất Word theo mẫu mục lục mới (dựng sẵn trong app); Thùng rác chọn nhiều, xóa hẳn hoặc khôi phục hàng loạt; sửa lỗi xóa hết trang rồi làm tài liệu mới thì ghi đè file cũ; trang chụp ngang, ngược tự xoay; sao lưu gồm cả Quét tài liệu; báo rõ khi không lưu được.
+  2.25 - Quét tài liệu: ảnh chụp cả mặt bàn, lẫn tờ khác, nghiêng thì tự tìm đúng tờ theo dòng quốc hiệu, xoay thẳng rồi mới đọc; hiểu trích yếu dạng (V/v: …).
   2.24 - Hết giật khi Quét tài liệu: bộ đọc số viết tay chạy ở luồng riêng; rời mục thì tạm dừng đọc, quay lại đọc tiếp; danh sách chỉ vẽ lại dòng thay đổi.
     2.23 - Quét tài liệu đọc được tờ số, số văn bản, ngày tháng viết tay (mạng nơ-ron nhỏ trong thư mục so/, chạy trên máy), xét chéo thứ tự giữa các trang, gợi ý chạm để chọn; tên địa danh lấy cách viết gặp nhiều nhất.
     2.22 - Nút Quét tài liệu cạnh nút chụp: đọc chữ in trên máy, lọc số ký hiệu, ngày, trích yếu, tác giả của từng trang, màn soát có ảnh, xuất mục lục Word theo file mẫu. Dữ liệu ở kho IndexedDB riêng 'scanvb_ml'. Đọc PDF từ ngoài bằng pdf.js nhúng sẵn (thư mục pdfjs/).
@@ -215,6 +216,9 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 .doc input[type=checkbox]{width:22px;height:22px}
 .doc .ac{display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .doc.open .ac{display:grid}
+.sheet.trs{display:flex;flex-direction:column;max-height:86vh;max-height:86dvh}
+#trList{overflow:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+#trList .doc{display:block}#trList .doc:has(input:checked){background:rgba(37,99,235,.1)}
 .doc .ac button{min-height:32px;font-size:12.5px;padding:3px}
 .chips button{min-height:32px;font-size:13px}
 #nav{padding:4px 6px calc(4px + var(--sab))}
@@ -226,6 +230,8 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 .badge{font-size:10px;min-width:16px;height:16px;line-height:16px;top:0}
 .bar{bottom:calc(56px + var(--sab))!important}
 .bar .in button{min-height:40px;font-size:14px}
+#barSel{background:rgba(244,248,255,.94);border-top:1px solid var(--line);padding:8px 10px}
+#barSel .in{gap:6px}#barSel button{font-size:13px;padding:4px 6px;white-space:nowrap}
 .rdst{padding:8px 10px;border-radius:10px;background:#e8efff;color:#1e3a8a;margin:0 0 8px}.rdst.warn{background:#fff3cd;color:#7a4b00}.rdst.ok{background:#e3f6e8;color:#14532d}
 .rdcrop{display:block;max-width:100%;max-height:64px;margin:-2px 0 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sheet{min-width:0;overflow-x:hidden}.sheet label.f,.sheet input,.sheet select{min-width:0;max-width:100%}
@@ -359,7 +365,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 </main>
 
 <div class="bar" id="barDraft"><div class="in"><button id="btnPrev">Xem trước</button><button id="btnExport" class="primary" style="flex:2">Tạo PDF</button></div></div>
-<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div><div class="in" style="margin-top:6px"><button id="selName">Đặt tên theo số ký hiệu</button></div></div>
+<div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div><div class="in" style="margin-top:6px"><button id="selName" style="flex:2">Đặt tên theo số ký hiệu</button><button id="selNone" style="flex:1.2">Bỏ chọn (0)</button></div></div>
 <nav id="nav">
   <button class="tab" id="tabHome"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Trang chủ</button>
   <button class="tab" id="tabLib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tập tin</button>
@@ -415,7 +421,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
     <div class="res" id="exInfo"></div>
     <div class="btns"><button id="exZalo" class="primary">Gửi Zalo</button><button id="exShare">Lưu vào Tệp / Chia sẻ</button></div>
     <div class="btns" style="margin-top:8px"><button id="exZip">Nén để gửi</button><button id="exOpen">Mở xem</button><button id="exBack">Sửa tên / tạo lại</button></div>
-    <div class="note">Bản PDF đã được lưu trong “Kho tập tin”. Gửi Zalo: bấm nút, chọn biểu tượng Zalo trong bảng chia sẻ (nếu chưa thấy, kéo hàng ứng dụng sang phải → “Thêm”). Lưu: chọn “Lưu vào Tệp”.</div>
+    <div class="note">File đã tạo nằm trong mục Tập tin. Gửi Zalo: bấm nút, chọn biểu tượng Zalo trong bảng chia sẻ (nếu chưa thấy, kéo hàng ứng dụng sang phải → “Thêm”). Lưu: chọn “Lưu vào Tệp”.</div>
     <div class="btns" style="margin-top:8px"><button id="exNew">Xong — đã lưu vào Kho, làm tài liệu mới</button></div>
   </div>
 </div></div>
@@ -443,7 +449,11 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 </div></div>
 
 <!-- Thùng rác -->
-<div class="ov" id="ovTrash"><div class="sheet"><h3>Thùng rác</h3><div class="note" style="margin-top:0">File đã xóa nằm ở đây 30 ngày rồi tự mất.</div><div id="trList" style="margin-top:8px"></div><div class="empty" id="trEmpty" style="padding:14px">Thùng rác trống.</div><div class="btns"><button id="trClear" class="danger">Dọn sạch</button><button id="trClose">Đóng</button></div></div></div>
+<div class="ov" id="ovTrash"><div class="sheet trs"><h3>Thùng rác</h3><div class="note" style="margin-top:0">File đã xóa nằm ở đây 30 ngày rồi tự mất. Chạm vào file để chọn.</div>
+  <div class="row" id="trHead"><span class="note" id="trInfo" style="margin:0"></span><button id="trAll" class="ghost">Chọn tất cả</button></div>
+  <div id="trList"></div><div class="empty" id="trEmpty" style="padding:14px">Thùng rác trống.</div>
+  <div class="btns" id="trAct"><button id="trBack">Khôi phục</button><button id="trDel" class="danger">Xóa hẳn</button></div>
+  <div class="btns"><button id="trClear" class="danger">Dọn sạch</button><button id="trClose">Đóng</button></div></div></div>
 <!-- Nén để gửi -->
 <div class="ov" id="ovReview"><div class="sheet" style="width:min(98vw,720px);max-height:96vh;display:flex;flex-direction:column"><h3>Soát lỗi trước khi xuất Word</h3><div class="note" id="rvInfo"></div>
   <label class="row" style="margin:4px 0"><span>Chỉ hiện dòng nghi sai</span><span class="switch"><input type="checkbox" id="rvOnly"><i></i></span></label>
@@ -471,17 +481,17 @@ header #btnMenu{min-height:38px;padding:4px 8px}
   <div id="tsOut" style="margin-top:10px;font-size:13px"></div>
   <div class="btns"><button id="tsClose">Đóng</button></div></div></div>
 <!-- Quét tài liệu: nguồn trang, chọn file trong Kho, xuất Word, màn soát -->
-<input id="inMlCam" type="file" accept="image/*" capture="environment" hidden><input id="inMl" type="file" accept="image/*" multiple hidden><input id="inMlPdf" type="file" accept="application/pdf,.pdf" multiple hidden><input id="inMau" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<input id="inMlCam" type="file" accept="image/*" capture="environment" hidden><input id="inMl" type="file" accept="image/*" multiple hidden><input id="inMlPdf" type="file" accept="application/pdf,.pdf" multiple hidden><input id="inMau" type="file" accept=".docx,.doc,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <div class="ov" id="ovMlAdd"><div class="sheet menu"><h3>Thêm trang từ đâu?</h3><button id="maCam" class="primary">Chụp hàng loạt bằng camera trong app</button><button id="maNat">Chụp bằng camera máy (nét nhất)</button><button id="maPick">Chọn ảnh có sẵn</button><button id="maKho">PDF trong Kho của app</button><button id="maPdf">File PDF khác trong máy</button><div class="btns"><button id="maNo" style="justify-content:center">Đóng</button></div></div></div>
 <div class="ov" id="ovMlKho"><div class="sheet menu"><h3>Chọn PDF trong Kho</h3><div id="mkList" style="max-height:55vh;overflow:auto"></div><div class="btns"><button id="mkNo" style="justify-content:center">Đóng</button></div></div></div>
 <div class="ov" id="ovMlOut"><div class="sheet"><h3>Xuất mục lục Word</h3><div class="note" id="moI" style="font-size:13px"></div><div class="rdst warn mow" id="moW"></div>
   <label class="f">Tên file<input type="text" id="moTen" autocomplete="off"></label>
   <div class="mo2"><label class="f">Năm<input type="text" id="moNam" inputmode="numeric" autocomplete="off"></label><label class="f">Số, ký hiệu hồ sơ (nếu có)<input type="text" id="moHs" autocomplete="off"></label></div>
-  <div class="note" id="moMau" style="font-size:13px;overflow-wrap:anywhere"></div><div class="btns" style="margin-top:6px"><button id="moPick">Chọn file Word mẫu</button><button id="moBo">Bỏ mẫu</button></div>
-  <div class="note">App chỉ đọc file mẫu và điền vào bản sao. Mẫu có sẵn dữ liệu cũng được, các dòng cũ sẽ được thay.</div>
+  <div class="note" style="margin-bottom:0">Mẫu Word</div><div class="seg" id="moSeg" style="margin-top:4px"><button data-v="0">Mẫu mục lục có sẵn</button><button data-v="1">File mẫu riêng (.docx)</button></div>
+  <div class="note" id="moMau" style="font-size:13px;overflow-wrap:anywhere"></div><button id="moPick" class="ghost" style="padding-left:0">Chọn file mẫu khác</button>
   <div class="btns"><button id="moNo">Đóng</button><button id="moYes" class="primary">Xuất Word</button></div></div></div>
 <div class="editor" id="ovMl" style="z-index:48">
-  <div class="top" style="justify-content:space-between"><button id="mlX">Đóng</button><b id="mlNo"></b><button id="mlAllP">Cả trang</button></div>
+  <div class="top" style="justify-content:space-between"><button id="mlX">Đóng</button><b id="mlNo"></b><span style="display:flex;gap:6px"><button id="mlXoayP" aria-label="Xoay ảnh sang phải rồi đọc lại">Xoay</button><button id="mlAllP">Cả trang</button></span></div>
   <div class="mlbody"><div id="mlStage"><img id="mlImg" alt="Ảnh trang đang soát"></div>
   <div id="mlP">
     <div id="mlF">
@@ -493,7 +503,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
       <label>Ghi chú<input id="ml_ghi" type="text" autocomplete="off"></label>
     </div>
     <div class="row" id="mlTiepR"><label for="mlTiep">Là trang tiếp theo của văn bản ngay trên</label><span class="switch"><input type="checkbox" id="mlTiep"><i></i></span></div>
-    <button id="mlDel" class="ghost danger" style="margin-top:6px;padding-left:0">Xóa trang này</button>
+    <div class="row"><button id="mlLai" class="ghost" style="padding-left:0">Đọc lại trang này</button><button id="mlDel" class="ghost danger">Xóa trang này</button></div>
   </div></div>
   <div class="foot"><button id="mlPrev" style="flex:.6">Trước</button><button id="mlNext" class="primary">Đúng, sang tiếp</button></div>
 </div>
@@ -526,7 +536,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.25';
+const VERSION = '2.26';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -542,6 +552,7 @@ let busyN=0;
 async function busy(t){ busyN++; $('#busyT').textContent=t||'Đang xử lý…'; $('#busy').classList.add('show'); await sleep(30); }
 function busyText(t){ $('#busyT').textContent=t; return sleep(10); }
 function unbusy(){ busyN=Math.max(0,busyN-1); if(!busyN) $('#busy').classList.remove('show'); }
+window.addEventListener('unhandledrejection',e=>{ console.warn('lỗi',e.reason); if(busyN){ busyN=0; $('#busy').classList.remove('show'); toast('Có lỗi: '+loiLuu(e.reason)+'. Hãy thử lại.',5000); } else if(e.reason&&e.reason.name==='QuotaExceededError') toast('Không lưu được: '+loiLuu(e.reason)+'.',6000); });
 function ask(title,msg){ return new Promise(res=>{ $('#askT').textContent=title; $('#askM').textContent=msg; const o=$('#ovAsk'); o.classList.add('show');
   const done=v=>{o.classList.remove('show');$('#askYes').onclick=$('#askNo').onclick=null;res(v)}; $('#askYes').onclick=()=>done(true); $('#askNo').onclick=()=>done(false); }); }
 const ICON = {
@@ -556,21 +567,26 @@ const ICON = {
 let db=null;
 function openDB(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error('no idb')); const r=indexedDB.open('scanvb',2);
   r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('pages')) d.createObjectStore('pages',{keyPath:'id'}); if(!d.objectStoreNames.contains('docs')) d.createObjectStore('docs',{keyPath:'id'}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
-const dbOp = (mode,fn,store='pages') => new Promise((res,rej)=>{ if(!db) return res(); try{ const t=db.transaction(store,mode); const out=fn(t.objectStore(store)); t.oncomplete=()=>res(out&&out.result); t.onerror=()=>rej(t.error); }catch(e){ res(); } });
-const dbPut = rec => dbOp('readwrite',s=>s.put(rec));
-const dbDel = id => dbOp('readwrite',s=>s.delete(id));
-const dbClear = () => dbOp('readwrite',s=>s.clear());
+const dbTx = (mode,fn,store) => new Promise((res,rej)=>{ const t=db.transaction(store,mode); const out=fn(t.objectStore(store)); t.oncomplete=()=>res(out&&out.result); t.onerror=t.onabort=()=>rej(t.error||new Error('không ghi được')); });
+/* iPhone hay ngắt kết nối kho khi app nằm nền lâu: mở lại một lần rồi ghi tiếp. Vẫn lỗi thì báo ra, không coi như đã lưu */
+async function dbOp(mode,fn,store='pages'){ if(!db) db=await openDB(); try{ return await dbTx(mode,fn,store); }catch(e){ if(e&&(e.name==='QuotaExceededError'||e.name==='DataError')) throw e; try{ db.close(); }catch(x){} db=null; db=await openDB(); return dbTx(mode,fn,store); } }
+const loiLuu = e => e&&e.name==='QuotaExceededError'?'bộ nhớ dành cho app đã đầy. Hãy dọn Thùng rác hoặc sao lưu rồi xóa bớt file cũ':(e&&e.message||String(e));
+let pgLoi=false; const pgOp = p => p.catch(e=>{ if(!pgLoi) toast('Không lưu tạm được trang đang làm: '+loiLuu(e)+'. Hãy tạo PDF trước khi đóng app.',7000); pgLoi=true; });   // trang vẫn dùng được trong lần mở này
+const dbPut = rec => pgOp(dbOp('readwrite',s=>s.put(rec)));
+const dbDel = id => pgOp(dbOp('readwrite',s=>s.delete(id)));
+const dbClear = () => pgOp(dbOp('readwrite',s=>s.clear()));
 const docPut = rec => dbOp('readwrite',s=>s.put(rec),'docs');
-const docDel = id => dbOp('readwrite',s=>s.delete(id),'docs');
-const docAll = () => new Promise(res=>{ if(!db) return res([]); try{ const q=db.transaction('docs').objectStore('docs').getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }catch(e){res([]);} });
-const dbAll = () => new Promise(res=>{ if(!db) return res([]); try{ const r=db.transaction('pages').objectStore('pages').getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]); }catch(e){res([]);} });
+const docDel = (...ids) => dbOp('readwrite',s=>{ for(const i of ids) s.delete(i); },'docs');   // nhiều file: một lần ghi, được hết hoặc không mất file nào
+const docAdd = async d => { await docPut(d); docs.push(d); };   // ghi xong mới hiện trong Kho
+const docTai = (st,ten) => dbOp('readonly',s=>s.getAll(),st).then(x=>x||[]).catch(e=>{ console.warn(ten,e); setTimeout(()=>toast(`Chưa mở được ${ten}. Hãy đóng hẳn app rồi mở lại, file chưa mất.`,8000),500); return []; });
+const docAll = () => docTai('docs','Kho tập tin'), dbAll = () => docTai('pages','các trang đang làm');
 
 /* ---------- Trạng thái ---------- */
 let pages=[];
 let settings={ mode:'color', enhance:true, sharp:1, quality:'mid', loai:'Quyết định', capMode:'batch', frame:'rect', camDetect:false, layer:0 };
 try{ Object.assign(settings, JSON.parse(localStorage.getItem('scanvb_settings')||'{}')); }catch(e){}
 const saveSettings=()=>{ try{localStorage.setItem('scanvb_settings',JSON.stringify(settings));}catch(e){} };
-const saveOrder=()=>{ try{localStorage.setItem('scanvb_order',JSON.stringify(pages.map(p=>p.id)));}catch(e){} };
+const saveOrder=()=>{ if(!pages.length) draftDocId=null; /* hết trang là tài liệu mới: không ghi đè file PDF đã tạo trước đó */ try{localStorage.setItem('scanvb_order',JSON.stringify(pages.map(p=>p.id)));}catch(e){} };
 const FULL = () => [[0,0],[1,0],[1,1],[0,1]];
 
 /* ---------- Đọc ảnh ---------- */
@@ -1056,15 +1072,17 @@ async function makePDF(){
   settings.layer=+$('#fLay').value; settings.quality=$('#fQ').value; settings.loai=$('#fLoai').value; saveSettings(); const q=QUAL[settings.quality]; $('#ovExport').classList.remove('show'); await busy('Đang tạo PDF…');
   try{ const items=await pagesToItems(pages,q,+$('#fLay').value===1);
     await busyText('Đang ghi tệp PDF…'); const name=sanitizeName($('#fTen').value).replace(/\.pdf$/i,'');
-    if(pdfURL) URL.revokeObjectURL(pdfURL); pdfBlob=buildPDF(items,name); pdfName=name+'.pdf'; pdfURL=URL.createObjectURL(pdfBlob); await saveDoc(name,pdfBlob,pages.length,pages[0].thumb);
-    const low=pages.map((p,i)=>[i+1,pageDpi(p)]).filter(x=>x[1]<170); $('#exInfo').textContent=`Đã tạo: ${pdfName} — ${pages.length} trang, ${(pdfBlob.size/1048576).toFixed(2)} MB`+(low.length?`. Lưu ý: trang ${low.map(x=>x[0]).join(', ')} có độ phân giải thấp (~${Math.min(...low.map(x=>x[1]))} dpi), chữ có thể mờ. Nên chụp lại bằng “Camera máy”.`:''); $('#exForm').style.display='none'; $('#exDone').style.display='';
+    if(pdfURL) URL.revokeObjectURL(pdfURL); pdfBlob=buildPDF(items,name); pdfName=name+'.pdf'; pdfURL=URL.createObjectURL(pdfBlob); let loi=''; try{ await saveDoc(name,pdfBlob,pages.length,pages[0].thumb); }catch(e){ loi=loiLuu(e); }
+    const low=pages.map((p,i)=>[i+1,pageDpi(p)]).filter(x=>x[1]<170); $('#exInfo').textContent=(loi?`CHƯA lưu được vào Kho: ${loi}. Hãy bấm “Lưu vào Tệp / Chia sẻ” ngay để giữ file. `:'')+`Đã tạo: ${pdfName}, ${pages.length} trang, ${(pdfBlob.size/1048576).toFixed(2)} MB`+(low.length?`. Lưu ý: trang ${low.map(x=>x[0]).join(', ')} có độ phân giải thấp (~${Math.min(...low.map(x=>x[1]))} dpi), chữ có thể mờ. Nên chụp lại bằng “Camera máy”.`:''); $('#exForm').style.display='none'; $('#exDone').style.display='';
   }catch(e){ toast('Lỗi tạo PDF: '+e.message,5000); }
   unbusy(); $('#ovExport').classList.add('show');
 }
 function sharePDF(zalo){ if(!pdfBlob) return; return shareFiles([new File([pdfBlob],pdfName,{type:'application/pdf'})],zalo); }
 async function shareFiles(files,zalo){
-  try{ if(navigator.canShare&&navigator.canShare({files})){ await navigator.share({files,title:files.length>1?files.length+' file PDF':files[0].name}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
-  for(const f of files){ const u=URL.createObjectURL(f); const a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),30000); } toast(zalo?'Máy này không hỗ trợ chia sẻ file trực tiếp. File đã được tải về, hãy gửi từ Zalo bằng nút đính kèm file.':'Đã gửi lệnh tải về. Nếu chưa thấy, bấm “Mở xem”.',6000);
+  // trả về false khi người dùng đóng bảng chia sẻ. Chuẩn bị file lâu thì Safari đòi một lần bấm mới, nên hỏi rồi mở lại
+  let co=false; try{ co=!!(navigator.canShare&&navigator.canShare({files})); }catch(e){}
+  for(let i=0;co&&i<2;i++){ try{ await navigator.share({files,title:files.length>1?files.length+' file PDF':files[0].name}); return true; }catch(e){ if(e&&e.name==='AbortError') return false; if(!e||e.name!=='NotAllowedError'||i) break; if(!await ask('File đã sẵn sàng','Bấm “Đồng ý” để mở bảng chia sẻ, chọn nơi lưu hoặc gửi.')) return false; } }
+  for(const f of files){ const u=URL.createObjectURL(f); const a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),30000); } toast(zalo?'Máy này không hỗ trợ chia sẻ file trực tiếp. File đã được tải về, hãy gửi từ Zalo bằng nút đính kèm file.':'Đã tải file về máy, xem trong mục Tải về.',6000); return true;
 }
 
 /* ---------- Gán sự kiện ---------- */
@@ -1213,7 +1231,9 @@ $('#fTen').addEventListener('input',()=>{ nameDirty=true; });
 $('#btnMenu').onclick=()=>{ syncCap(); $('#mnTrash').textContent='Thùng rác'+(trash.length?` (${trash.length})`:''); $('#mnInfo').textContent='Phiên bản '+VERSION+'. Để cập nhật bản mới, bấm “Làm mới / cập nhật phần mềm”: chỉ xóa bộ nhớ đệm của phần mềm, các file trong Kho và trang đang làm vẫn còn. Không xóa “dữ liệu trang web” của Safari vì sẽ mất Kho.'; $('#ovMenu').classList.add('show'); };
 $('#mnClose').onclick=()=>$('#ovMenu').classList.remove('show');
 $('#mnClear').onclick=async()=>{ $('#ovMenu').classList.remove('show'); if(!pages.length) return toast('Chưa có trang nào'); if(!await ask('Xóa các trang đang làm?','Chỉ xóa các trang chưa tạo PDF. Các file trong Kho không bị ảnh hưởng.')) return; pages=[]; draftDocId=null; await dbClear(); saveOrder(); render(); };
-async function refreshApp(){ try{ const rs=await navigator.serviceWorker.getRegistrations(); for(const r of rs) await r.unregister(); for(const k of await caches.keys()) await caches.delete(k); }catch(e){} location.reload(); }
+async function refreshApp(){   // mất mạng mà xóa bộ nhớ đệm thì app không mở lại được: thử mạng trước (HEAD để service worker không trả bản đã lưu). Giữ bộ đọc chữ (scanvb-ocr) để khỏi tải lại
+  await busy('Đang kiểm tra bản mới…'); try{ const r=await fetch('index.html',{method:'HEAD',cache:'no-store'}); if(!r.ok) throw 0; }catch(e){ unbusy(); return toast('Không có mạng nên chưa cập nhật được. App vẫn dùng bình thường, hãy thử lại khi có mạng.',5000); }
+  try{ const rs=await navigator.serviceWorker.getRegistrations(); for(const r of rs) await r.unregister(); for(const k of await caches.keys()) if(k!=='scanvb-ocr') await caches.delete(k); }catch(e){} location.reload(); }
 $('#mnRefresh').onclick=refreshApp;
 $('#edTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTab(b.dataset.v); });
 $('#edAuto').onclick=()=>{ ed.w.corners=detectCorners(ed.rotated); drawCrop(); };
@@ -1242,9 +1262,9 @@ const plain=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'
 function uniqueName(name,exceptId){ let n=name,i=2; const has=x=>docs.some(d=>d.name.toLowerCase()===x.toLowerCase()&&d.id!==exceptId); while(has(n)) n=`${name} (${i++})`; return n; }
 async function saveDoc(name,blob,count,thumb){
   let d=draftDocId&&docs.find(x=>x.id===draftDocId);
-  if(d){ Object.assign(d,{name:uniqueName(name,d.id),blob,pages:count,size:blob.size,thumb,created:Date.now()}); }
-  else { d={id:uid(),name:uniqueName(name),created:Date.now(),blob,pages:count,size:blob.size,thumb}; docs.push(d); draftDocId=d.id; }
-  pdfName=d.name+'.pdf'; await docPut(d);
+  const n={name:uniqueName(name,d&&d.id),blob,pages:count,size:blob.size,thumb,created:Date.now()};
+  if(d){ await docPut({...d,...n}); Object.assign(d,n); } else { d={id:uid(),...n}; await docAdd(d); draftDocId=d.id; }
+  pdfName=d.name+'.pdf';
 }
 function nextSuggestions(exceptId){
   const list=docs.filter(d=>d.id!==exceptId), out=[]; let best=null;
@@ -1280,8 +1300,8 @@ function fillHo(){ const f=$('#fHo'), cur=f.value, L=hoList(); const sig=L.join(
   f.textContent=''; const add=(v,t)=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; f.appendChild(o); };
   add('','Tất cả hồ sơ'); for(const h of L) add(h,'Hồ sơ: '+h+' ('+docs.filter(d=>d.ho===h).length+')'); if(L.length) add('\u0000','Chưa gắn hồ sơ'); f.value=[...f.options].some(o=>o.value===cur)?cur:''; f.style.display=L.length?'':'none'; }
 function renderLib(){
-  const bar=((view==='lib'||view==='home')&&sel.size); $('#barSel').style.display=bar?'':'none'; $('#selMerge').style.display=sel.size>=2?'':'none'; $('#barDraft').style.display=view==='draft'?'':'none';
   for(const id of [...sel]) if(!docs.some(d=>d.id===id)) sel.delete(id);
+  const bar=((view==='lib'||view==='home')&&sel.size); $('#selNone').textContent=`Bỏ chọn (${sel.size})`; $('#barSel').style.display=bar?'':'none'; $('#selMerge').style.display=sel.size>=2?'':'none'; $('#barDraft').style.display=view==='draft'?'':'none';
   if(openDocId===undefined&&docs.length) openDocId=docs.slice().sort((a,b)=>b.created-a.created)[0].id;
   renderBackupBanner();
   if(view==='home') return renderHome();
@@ -1345,14 +1365,25 @@ let trash=[]; const TRASH_DAYS=30;
 async function delDocs(ids){ if(!ids.length) return; if(!await ask('Chuyển vào Thùng rác?',ids.length===1?`File này nằm trong Thùng rác ${TRASH_DAYS} ngày, khôi phục được ở Cài đặt > Thùng rác.`:`${ids.length} file nằm trong Thùng rác ${TRASH_DAYS} ngày, khôi phục được ở Cài đặt > Thùng rác.`)) return;
   for(const id of ids){ const d=docs.find(x=>x.id===id); if(!d) continue; d.deleted=Date.now(); await docPut(d); trash.push(d); docs=docs.filter(x=>x.id!==id); sel.delete(id); if(id===draftDocId) draftDocId=null; } renderLib(); toast(`Đã chuyển ${ids.length} file vào Thùng rác (giữ ${TRASH_DAYS} ngày)`,3500); }
 function trashLeft(d){ return Math.max(0,TRASH_DAYS-Math.floor((Date.now()-d.deleted)/864e5)); }
-function renderTrash(){ const box=$('#trList'); box.textContent=''; $('#trEmpty').style.display=trash.length?'none':''; $('#trClear').style.display=trash.length?'':'none';
-  trash.slice().sort((a,b)=>b.deleted-a.deleted).forEach(d=>{ const el=document.createElement('div'); el.className='doc'; el.style.cursor='default'; el.innerHTML='<div class="hd" style="grid-template-columns:44px 1fr"><img class="th" alt=""><div><div class="nm"></div><div class="mt"></div></div></div><div class="ac" style="display:grid;grid-template-columns:1fr 1fr"><button class="rs">Khôi phục</button><button class="dl danger">Xóa hẳn</button></div>';
+const trSel=new Set();
+function renderTrash(){ const box=$('#trList'), n0=trash.length; box.textContent=''; for(const id of [...trSel]) if(!trash.some(d=>d.id===id)) trSel.delete(id);
+  $('#trEmpty').style.display=n0?'none':''; $('#trClear').style.display=$('#trHead').style.display=n0?'':'none'; $('#trInfo').textContent=n0?`${n0} file · ${fmtSize(trash.reduce((a,d)=>a+(d.size||0),0))}`:'';
+  trash.slice().sort((a,b)=>b.deleted-a.deleted).forEach(d=>{ const el=document.createElement('label'); el.className='doc'; el.innerHTML='<div class="hd"><img class="th" alt=""><div><div class="nm"></div><div class="mt"></div></div><input type="checkbox"></div>';
     el.querySelector('.th').src=d.thumb||''; el.querySelector('.nm').textContent=d.name; el.querySelector('.mt').textContent=`${d.pages} trang · ${fmtSize(d.size)} · tự xóa sau ${trashLeft(d)} ngày`;
-    el.querySelector('.rs').onclick=async()=>{ delete d.deleted; d.name=uniqueName(d.name,d.id); await docPut(d); trash=trash.filter(x=>x!==d); docs.push(d); renderTrash(); renderLib(); toast('Đã khôi phục “'+d.name+'” vào Kho',3000); };
-    el.querySelector('.dl').onclick=async()=>{ if(!await ask('Xóa hẳn?','File này sẽ mất vĩnh viễn, không khôi phục được.')) return; await docDel(d.id); trash=trash.filter(x=>x!==d); renderTrash(); };
-    box.appendChild(el); }); }
-$('#trClear').onclick=async()=>{ if(!await ask('Dọn sạch Thùng rác?',`${trash.length} file sẽ mất vĩnh viễn, không khôi phục được.`)) return; for(const d of trash) await docDel(d.id); trash=[]; renderTrash(); };
-$('#mnTrash').onclick=()=>{ $('#ovMenu').classList.remove('show'); renderTrash(); $('#ovTrash').classList.add('show'); };
+    const cb=el.querySelector('input'); cb.checked=trSel.has(d.id); cb.onchange=()=>{ cb.checked?trSel.add(d.id):trSel.delete(d.id); trSync(); }; box.appendChild(el); });
+  trSync(); }
+function trSync(){ const n=trSel.size; $('#trAll').textContent=n&&n===trash.length?'Bỏ chọn tất cả':'Chọn tất cả'; $('#trDel').textContent=`Xóa hẳn (${n})`; $('#trBack').textContent=`Khôi phục (${n})`; $('#trAct').style.display=n?'':'none'; }
+async function trashDel(list,title){   // xóa hẳn nhiều file, hỏi một lần
+  if(!list.length||!await ask(title,`${list.length===1?`“${list[0].name}”`:list.length+' file'} sẽ mất vĩnh viễn, không khôi phục được.`)) return;
+  try{ await docDel(...list.map(d=>d.id)); }catch(e){ return toast('Không xóa được: '+loiLuu(e),5000); }
+  trash=trash.filter(d=>!list.includes(d)); renderTrash(); toast(`Đã xóa hẳn ${list.length} file`,2500); }
+$('#trAll').onclick=()=>{ if(trSel.size===trash.length) trSel.clear(); else trash.forEach(d=>trSel.add(d.id)); renderTrash(); };
+$('#trDel').onclick=()=>trashDel(trash.filter(d=>trSel.has(d.id)),`Xóa hẳn ${trSel.size} file?`);
+$('#trClear').onclick=()=>trashDel(trash.slice(),'Dọn sạch Thùng rác?');
+$('#trBack').onclick=async()=>{ const L=trash.filter(d=>trSel.has(d.id)); let n=0;
+  try{ for(const d of L){ const x={...d,name:uniqueName(d.name,d.id)}; delete x.deleted; await docAdd(x); trash=trash.filter(y=>y!==d); n++; } }catch(e){ toast('Không khôi phục được: '+loiLuu(e),5000); }
+  renderTrash(); renderLib(); if(n) toast(n===1?`Đã khôi phục “${docs[docs.length-1].name}” vào Kho`:`Đã khôi phục ${n} file vào Kho`,3000); };
+$('#mnTrash').onclick=()=>{ $('#ovMenu').classList.remove('show'); trSel.clear(); renderTrash(); $('#ovTrash').classList.add('show'); };
 $('#trClose').onclick=()=>$('#ovTrash').classList.remove('show');
 
 /* --- sao lưu / khôi phục: file .zip (không nén), mở được bằng Windows --- */
@@ -1380,27 +1411,31 @@ function readZip(buf){
 }
 const dataUrlBytes=du=>{ const b=atob(du.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };
 async function backupAll(){
-  if(!docs.length) return toast('Kho đang trống, chưa có gì để sao lưu'); await busy('Đang gói file sao lưu…'); 
+  if(!docs.length&&!mlRows.length) return toast('Kho đang trống, chưa có gì để sao lưu'); await busy('Đang gói file sao lưu…'); 
   try{ const files=[], meta=[], used=new Set();
     for(const d of docs){ let base=sanitizeName(d.name), f=base, i=2; while(used.has(f.toLowerCase())) f=`${base} (${i++})`; used.add(f.toLowerCase());
       files.push({name:f+'.pdf',data:new Uint8Array(await d.blob.arrayBuffer())}); const m={file:f+'.pdf',name:d.name,created:d.created,pages:d.pages,ho:d.ho||''}; 
       if(d.thumb){ m.thumb='.thumbs/'+f+'.jpg'; files.push({name:m.thumb,data:dataUrlBytes(d.thumb)}); } meta.push(m); }
-    files.push({name:'scanvb-meta.json',data:new TextEncoder().encode(JSON.stringify({app:'scan-vb',version:VERSION,docs:meta}))});
+    const mr=[]; for(const r of mlRows){ const {blob,...m}=r; m.file=`quet-tai-lieu/${String(mr.length+1).padStart(3,'0')}.jpg`; files.push({name:m.file,data:new Uint8Array(await blob.arrayBuffer())}); mr.push(m); }   // danh sách đang soát ở mục Quét tài liệu
+    if(mlMau) files.push({name:'quet-tai-lieu/mau.docx',data:new Uint8Array(mlMau.buf.slice(0))});
+    files.push({name:'scanvb-meta.json',data:new TextEncoder().encode(JSON.stringify({app:'scan-vb',version:VERSION,docs:meta,ml:mr,mau:mlMau?mlMau.ten:''}))});
     const z=buildZip(files), t=new Date(), z2=v=>String(v).padStart(2,'0'); const name=`ScanVB_saoluu_${t.getFullYear()}-${z2(t.getMonth()+1)}-${z2(t.getDate())}.zip`;
-    unbusy(); localStorage.setItem('scanvb_lastBackup',String(Date.now())); renderLib();
-    await shareFiles([new File([z],name,{type:'application/zip'})],false); toast('Đã tạo file sao lưu: '+name,4000);
+    unbusy(); if(!await shareFiles([new File([z],name,{type:'application/zip'})],false)) return toast('Chưa lưu file sao lưu. Bấm Sao lưu lại rồi chọn “Lưu vào Tệp”.',4000);
+    localStorage.setItem('scanvb_lastBackup',String(Date.now())); renderLib(); toast('Đã sao lưu: '+name,4000);
   }catch(e){ unbusy(); toast('Lỗi sao lưu: '+e.message,5000); }
 }
 async function restoreFrom(file){
-  await busy('Đang đọc file sao lưu…'); let add=0,skip=0;
+  await busy('Đang đọc file sao lưu…'); let add=0,skip=0,trg=0;
   try{ const ents=readZip(await file.arrayBuffer()), by=new Map(ents.map(x=>[x.name,x.data])), mj=by.get('scanvb-meta.json'); let list=[];
-    if(mj){ list=JSON.parse(new TextDecoder().decode(mj)).docs||[]; } else { list=ents.filter(x=>/\.pdf$/i.test(x.name)).map(x=>({file:x.name,name:x.name.replace(/\.pdf$/i,''),created:Date.now(),pages:0})); }
+    let mj2={}; if(mj){ mj2=JSON.parse(new TextDecoder().decode(mj)); list=mj2.docs||[]; } else { list=ents.filter(x=>/\.pdf$/i.test(x.name)).map(x=>({file:x.name,name:x.name.replace(/\.pdf$/i,''),created:Date.now(),pages:0})); }
     for(const m of list){ const data=by.get(m.file); if(!data) continue; if(docs.some(d=>d.name===m.name&&d.size===data.length)){ skip++; continue; }
       let thumb=''; if(m.thumb&&by.get(m.thumb)){ const b=by.get(m.thumb); let s=''; for(let i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); thumb='data:image/jpeg;base64,'+btoa(s); }
-      const d={id:uid(),name:uniqueName(m.name),created:m.created||Date.now(),blob:new Blob([data.slice()],{type:'application/pdf'}),pages:m.pages||0,size:data.length,thumb}; if(m.ho) d.ho=m.ho; docs.push(d); await docPut(d); add++; }
-    toast(`Đã khôi phục ${add} file${skip?`, bỏ qua ${skip} file đã có`:''}`,4500);
-  }catch(e){ toast('Không khôi phục được: '+e.message,6000); }
-  unbusy(); setView('lib');
+      const d={id:uid(),name:uniqueName(m.name),created:m.created||Date.now(),blob:new Blob([data.slice()],{type:'application/pdf'}),pages:m.pages||0,size:data.length,thumb}; if(m.ho) d.ho=m.ho; await docAdd(d); add++; }
+    for(const m of mj2.ml||[]){ const data=by.get(m.file); if(!data||mlRows.some(r=>r.id===m.id)) continue; const r={...m,blob:new Blob([data.slice()],{type:'image/jpeg'}),ord:(mlRows.length?mlRows[mlRows.length-1].ord:0)+1}; delete r.file; mlRows.push(r); await mlPut(r); trg++; }
+    if(mj2.mau&&!mlMau&&by.get('quet-tai-lieu/mau.docx')){ mlMau={ten:mj2.mau,buf:by.get('quet-tai-lieu/mau.docx').slice().buffer}; await mlTx('kv','readwrite',s=>s.put({k:'mau',...mlMau})); }
+    toast(`Đã khôi phục ${add} file${skip?`, bỏ qua ${skip} file đã có`:''}${trg?`, ${trg} trang Quét tài liệu`:''}`,4500);
+  }catch(e){ toast((add?`Mới khôi phục được ${add} file, dừng vì: `:'Không khôi phục được: ')+loiLuu(e),6000); }
+  unbusy(); mlRender(); setView('lib');
 }
 async function storeInfo(){ try{ const e=await navigator.storage.estimate(); return `Đã dùng ${fmtSize(e.usage)} / ${fmtSize(e.quota)} bộ nhớ trình duyệt.`; }catch(x){ return ''; } }
 
@@ -1417,7 +1452,7 @@ $('#segCap').addEventListener('click',e=>{ const b=e.target.closest('button'); i
 $('#qLib').addEventListener('input',renderLib); $('#fHo').addEventListener('change',renderLib); $('#sortLib').addEventListener('change',renderLib);
 $('#selAll').onclick=()=>{ const q=plain($('#qLib').value.trim()); const fh=$('#fHo').value; const vis=docs.filter(d=>(!q||plain(d.name).includes(q))&&(!fh||(fh==='\u0000'?!d.ho:d.ho===fh))); const all=vis.every(d=>sel.has(d.id)); vis.forEach(d=>all?sel.delete(d.id):sel.add(d.id)); renderLib(); };
 const selFiles=()=>docs.filter(d=>sel.has(d.id)).map(toFile);
-$('#selZalo').onclick=()=>shareFiles(selFiles(),true); $('#selShare').onclick=()=>shareFiles(selFiles(),false); $('#selDel').onclick=()=>delDocs([...sel]);
+$('#selNone').onclick=()=>{ sel.clear(); renderLib(); }; $('#selZalo').onclick=()=>shareFiles(selFiles(),true); $('#selShare').onclick=()=>shareFiles(selFiles(),false); $('#selDel').onclick=()=>delDocs([...sel]);
 $('#dcClose').onclick=()=>$('#ovDoc').classList.remove('show');
 $('#dcShare').onclick=()=>{ $('#ovDoc').classList.remove('show'); shareFiles([toFile(curDoc)],false); };
 $('#dcRename').onclick=()=>{ $('#ovDoc').classList.remove('show'); renameDoc(curDoc); };
@@ -1517,7 +1552,7 @@ async function camTickDetect(v){
   const up=()=>{ cam.drag=-1; }; ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',up);
 })();
 $('#camReset').onclick=()=>{ cam.manual=null; cam.prev=null; cam.stable=0; };
-$('#camNative').onclick=()=>{ closeCam(); setTimeout(()=>$('#inCam').click(),100); };
+$('#camNative').onclick=()=>{ const m=cam.ml, xong=camWait(); closeCam(); if(m) xong.then(()=>{ if(cam.list.length) camSangMl(); }); setTimeout(()=>$(m?'#inMlCam':'#inCam').click(),100); };
 async function camShoot(auto){
   if(cam.busy||cam.paused) return; const v=$('#camV'); if(!v.videoWidth) return; cam.busy=true;
   try{ const s=Math.min(1,MAXSIDE/Math.max(v.videoWidth,v.videoHeight)); const grab=()=>{ const c=mk(v.videoWidth*s,v.videoHeight*s); c.getContext('2d').drawImage(v,0,0,c.width,c.height); return c; };
@@ -1572,7 +1607,7 @@ $('#zpLevel').addEventListener('click',e=>{ const b=e.target.closest('button'); 
 const zpFile=()=>new File([zp.blob],zp.name+'.pdf',{type:'application/pdf'});
 $('#zpZalo').onclick=()=>zp.blob&&shareFiles([zpFile()],true); $('#zpShare').onclick=()=>zp.blob&&shareFiles([zpFile()],false);
 $('#zpOpen').onclick=()=>{ if(!zp.blob) return; const u=URL.createObjectURL(zp.blob); const w=window.open(u,'_blank'); if(!w) location.href=u; setTimeout(()=>URL.revokeObjectURL(u),120000); };
-$('#zpSave').onclick=async()=>{ if(!zp.blob) return; const its=await docItems({blob:zp.blob}); const nm=uniqueName(zp.name), d={id:uid(),name:nm,created:Date.now(),blob:zp.blob,pages:its.length,size:zp.blob.size,thumb:zp.doc.thumb}; docs.push(d); await docPut(d); renderLib(); toast(`Đã lưu “${nm}” vào Kho`,3000); };
+$('#zpSave').onclick=async()=>{ if(!zp.blob) return; const its=await docItems({blob:zp.blob}); const nm=uniqueName(zp.name), d={id:uid(),name:nm,created:Date.now(),blob:zp.blob,pages:its.length,size:zp.blob.size,thumb:zp.doc.thumb}; await docAdd(d); renderLib(); toast(`Đã lưu “${nm}” vào Kho`,3000); };
 $('#zpClose').onclick=()=>{ $('#ovZip').classList.remove('show'); zp.blob=null; };
 /* ---------- PDF -> Word (.docx), OCR chạy trên máy ---------- */
 const xe=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
@@ -1663,13 +1698,15 @@ function docxXML(pagesEls,hl){
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>';
   return {xml,low,total,avg:total?sum/total:0};
 }
-function buildDocx(xml){ const E=new TextEncoder();
-  return new Blob([buildZip([
-    {name:'[Content_Types].xml',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>')},
-    {name:'_rels/.rels',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
-    {name:'word/_rels/document.xml.rels',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
-    {name:'word/styles.xml',data:E.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
-    {name:'word/document.xml',data:E.encode(xml)}])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
+/* Khung file .docx: F = {tên tệp: xml}, them = các phần ngoài document, styles: [loại quan hệ, ContentType, tên tệp trong word/] */
+function docxGoc(F,them=[]){ const E=new TextEncoder(), XM='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', RL='http://schemas.openxmlformats.org/officeDocument/2006/relationships', OD='application/vnd.openxmlformats-officedocument.wordprocessingml.', PH=[['styles',OD+'styles+xml','styles.xml'],...them,['settings',OD+'settings+xml','settings.xml']];
+  const all={'[Content_Types].xml':`${XM}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${OD}document.main+xml"/>${PH.map(p=>`<Override PartName="/word/${p[2]}" ContentType="${p[1]}"/>`).join('')}</Types>`,
+    '_rels/.rels':`${XM}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels':`${XM}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${PH.map((p,i)=>`<Relationship Id="rId${i+1}" Type="${RL}/${p[0]}" Target="${p[2]}"/>`).join('')}</Relationships>`,
+    'word/styles.xml':XM+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
+    'word/settings.xml':XM+'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>',...F};
+  return new Blob([buildZip(Object.entries(all).map(([name,x])=>({name,data:E.encode(x)})))],{type:OD+'document'}); }
+const buildDocx=xml=>docxGoc({'word/document.xml':xml});
 const wFlag=w=>!w.edited&&(w.force||w.confidence<(/\d/.test(w.text)?95:84));
 function lineCrop(c,b){ const x0=Math.max(0,b.x0-12), y0=Math.max(0,b.y0-3), w=Math.min(c.width-x0,b.x1-b.x0+24), h=Math.min(c.height-y0,b.y1-b.y0+6), k=Math.min(1,1000/w), t=mk(w*k,h*k); t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,t.width,t.height); const u=t.toDataURL('image/jpeg',0.72); t.width=1; return u; }
 let rvRes=null;
@@ -1733,7 +1770,7 @@ $('#pmMergeIn').onclick=()=>{ const box=$('#pickList'); box.textContent=''; cons
   list.forEach(d=>{ const b=document.createElement('button'); b.textContent=`${d.name} (${d.pages} trang)`; b.onclick=async()=>{ $('#ovPick').classList.remove('show'); await busy('Đang đọc file…'); try{ const its=await docItems(d); for(const it of its) it.th=await itemThumb(it); pm.items.push(...its); pm.dirty=true; renderPM(); toast(`Đã ghép ${its.length} trang từ “${d.name}”`,3000); }catch(e){ toast(e.message,5000); } unbusy(); }; box.appendChild(b); });
   $('#ovPick').classList.add('show'); };
 $('#pickClose').onclick=()=>$('#ovPick').classList.remove('show');
-async function makeDocFrom(items,name){ const nm=uniqueName(sanitizeName(name)); const blob=buildPDF(items.map(({jpeg,w,h,bw})=>({jpeg,w,h,bw})),nm); const d={id:uid(),name:nm,created:Date.now(),blob,pages:items.length,size:blob.size,thumb:items[0].th||''}; docs.push(d); await docPut(d); return d; }
+async function makeDocFrom(items,name){ const nm=uniqueName(sanitizeName(name)); const blob=buildPDF(items.map(({jpeg,w,h,bw})=>({jpeg,w,h,bw})),nm); const d={id:uid(),name:nm,created:Date.now(),blob,pages:items.length,size:blob.size,thumb:items[0].th||''}; await docAdd(d); return d; }
 $('#pmSplit').onclick=async()=>{ const sel2=pm.items.filter(x=>x.sel); if(!sel2.length) return; await busy('Đang tách…'); try{ const d=await makeDocFrom(sel2,pm.doc.name+'_tách'); sel2.forEach(x=>x.sel=false); renderPM(); renderLib(); toast(`Đã tạo file “${d.name}” (${d.pages} trang). File gốc giữ nguyên, muốn bỏ các trang đó khỏi file gốc thì xóa rồi Lưu.`,6000); }catch(e){ toast('Lỗi: '+e.message,5000); } unbusy(); };
 $('#pmCancel').onclick=async()=>{ if(pm.dirty&&!await ask('Bỏ thay đổi?','Các thay đổi chưa lưu sẽ mất.')) return; $('#ovPM').classList.remove('show'); pm.items=[]; };
 $('#pmSave').onclick=async()=>{ if(!pm.dirty){ $('#ovPM').classList.remove('show'); pm.items=[]; return; } await busy('Đang ghi lại file PDF…'); try{ const d=pm.doc, blob=buildPDF(pm.items.map(({jpeg,w,h,bw})=>({jpeg,w,h,bw})),d.name); Object.assign(d,{blob,pages:pm.items.length,size:blob.size,thumb:pm.items[0].th||d.thumb}); await docPut(d); renderLib();
@@ -1961,17 +1998,18 @@ const mlKy=k=>k.replace(/^\/[OQ0][UO0]?[ĐD]+(?=[-\/])/,'/QĐ').replace(/(?<=[-\
 /* ---------- Dữ liệu: kho riêng 'scanvb_ml', không đụng Kho PDF ('scanvb') ----------
    rows: một trang quét. f = các ô (to, num, ky, d, m, y, tri, tg, ghi); bad = {ô: lý do cần soát} (hiện màu đỏ); tay = ô người dùng đã sửa, máy không ghi đè;
    box = vùng trên ảnh ứng với từng ô (tỉ lệ 0–1); vung = vùng tờ giấy trên ảnh khi chụp lẫn thứ khác (null: cả ảnh; chưa có: đọc bằng bản trước 2.25); st = wait | done | err; tiep = trang tiếp theo của văn bản ngay trên. kv: 'mau' = file Word mẫu. */
-let mlDb=null, mlRows=[], mlMau=null, mlAt=-1;
+let mlDb=null, mlRows=[], mlMau=null, mlRieng=false, mlAt=-1;   // mlRieng: xuất bằng file mẫu riêng (kv 'mauRieng'), mặc định dùng mlMauSan
 const ml={run:false,stop:false};
 const ML_O=['to','num','ky','d','m','y','tri','tg','ghi'], ML_TEN={to:'Tờ số',num:'Số',ky:'Ký hiệu',d:'Ngày',m:'Tháng',y:'Năm',tri:'Tên loại và trích yếu',tg:'Tác giả',ghi:'Ghi chú'};
 function mlOpenDb(){ return new Promise((ok,no)=>{ const r=indexedDB.open('scanvb_ml',1); r.onupgradeneeded=()=>{ r.result.createObjectStore('rows',{keyPath:'id'}); r.result.createObjectStore('kv',{keyPath:'k'}); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
-const mlTx=(st,mode,fn)=>new Promise((ok,no)=>{ if(!mlDb) return ok(); const t=mlDb.transaction(st,mode), q=fn(t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('không ghi được')); });
+const mlTx=async(st,mode,fn)=>{ if(!mlDb) return; try{ return await mlTx1(st,mode,fn); }catch(e){ if(e&&e.name==='QuotaExceededError') throw e; try{ mlDb.close(); }catch(x){} mlDb=await mlOpenDb(); return mlTx1(st,mode,fn); } };   // iPhone ngắt kết nối kho khi app nằm nền: mở lại rồi ghi tiếp
+const mlTx1=(st,mode,fn)=>new Promise((ok,no)=>{ const t=mlDb.transaction(st,mode), q=fn(t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('không ghi được')); });
 let mlLoi=false;
-const mlPut=async r=>{ try{ await mlTx('rows','readwrite',s=>s.put(r)); }catch(e){ if(!mlLoi) toast('Không lưu được phần đang soát: '+(e&&e.message||e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; } };
+const mlPut=async r=>{ try{ await mlTx('rows','readwrite',s=>s.put(r)); }catch(e){ if(!mlLoi) toast('Không lưu được phần đang soát: '+loiLuu(e)+'. Hãy xuất Word trước khi đóng app.',8000); mlLoi=true; } };
 const mlSave=r=>{ clearTimeout(r._t); const t=setTimeout(()=>mlPut(mlClean(r)),350); Object.defineProperty(r,'_t',{value:t,configurable:true,enumerable:false,writable:true}); };
 const mlClean=r=>({...r});
 async function mlInit(){
-  try{ mlDb=await mlOpenDb(); mlRows=(await mlTx('rows','readonly',s=>s.getAll())||[]).sort((a,b)=>a.ord-b.ord); const m=await mlTx('kv','readonly',s=>s.get('mau')); mlMau=m?{ten:m.ten,buf:m.buf}:null; }catch(e){ console.warn('ml',e); toast('Không mở được dữ liệu Quét tài liệu: '+(e&&e.message||e),6000); }
+  try{ mlDb=await mlOpenDb(); mlRows=(await mlTx('rows','readonly',s=>s.getAll())||[]).sort((a,b)=>a.ord-b.ord); const m=await mlTx('kv','readonly',s=>s.get('mau')); mlMau=m?{ten:m.ten,buf:m.buf}:null; const mr=await mlTx('kv','readonly',s=>s.get('mauRieng')); mlRieng=!!(mlMau&&mr&&mr.v); }catch(e){ console.warn('ml',e); toast('Không mở được dữ liệu Quét tài liệu: '+(e&&e.message||e),6000); }
   for(const r of mlRows) if(r.st==='done'&&(!r.doc||r.vung===undefined)&&!r.tiep&&Object.keys(r.bad).length) r.st='wait';   // trang đọc bằng bản cũ, còn ô đỏ: đọc lại một lần, ô đã gõ tay giữ nguyên
   mlRender();
 }
@@ -2007,7 +2045,7 @@ async function mlRun(){
   try{ let r; while(!ml.stop&&(r=mlRows.find(x=>x.st==='wait'))){
       if(wk&&n%12===0) await dong(); if(!wk) wk=await mo(); n++;   // mở lại bộ đọc định kỳ để không đầy bộ nhớ iPhone
       const xong=mlRows.filter(x=>x.st!=='wait').length; mlBar(`Đang đọc trang ${xong+1}/${mlRows.length}. Có thể soát ngay các trang đã đọc.`,xong/mlRows.length);
-      try{ await doi(mlRead(r,wk)); r.st='done'; }catch(e){ if(e===HUY) break; r.st='err'; ML_O.forEach(o=>{ if(o!=='ghi'&&!r.f[o]) r.bad[o]='máy không đọc được trang này'; }); console.warn('ml read',e); }
+      const lan=r.lan; try{ await doi(mlRead(r,wk)); r.st=r.lan===lan?'done':'wait'; }catch(e){ if(e===HUY) break; r.st='err'; ML_O.forEach(o=>{ if(o!=='ghi'&&!r.f[o]) r.bad[o]='máy không đọc được trang này'; }); console.warn('ml read',e); }
       if(!mlRows.includes(r)) continue; for(const x of mlVote()) if(x!==r) mlBan.add(x); mlBan.delete(r); await mlPut(mlClean(r)); if(n%10===0) await mlXa(); mlRender(); if(mlRows[mlAt]===r) mlFill(); }
   }catch(e){ if(e!==HUY) toast('Không mở được bộ đọc chữ: '+(e&&e.message||e)+'. Lần đầu cần có mạng. Vẫn gõ tay được.',7000); }
   ml.dung=null; soDong(); await dong(); if(lock) try{ await lock.release(); }catch(e){}
@@ -2052,10 +2090,23 @@ async function mlTimLai(cc,wk){
 }
 /* Khung (tỉ lệ 0–1) trên vùng cắt → khung trên ảnh gốc */
 function mlVeGoc(b,v){ if(!b||!v) return b; const P=[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].map(([x,y])=>[(v.x+x*v.w*v.c-y*v.h*v.n)/v.W,(v.y+x*v.w*v.n+y*v.h*v.c)/v.H]), X=P.map(p=>clamp(p[0],0,1)), Y=P.map(p=>clamp(p[1],0,1)); return {x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y)}; }
+/* Trang chụp ngang hoặc ngược: đọc ra rất ít chữ chắc chắn. Khi đó thử ba chiều còn lại, chiều nào ra nhiều chữ hẳn thì xoay ảnh theo chiều đó (trả về độ xoay, 0 là giữ nguyên) */
+const mlSoChu=L=>L.flat().filter(w=>w.confidence>=75&&/\p{L}{3}/u.test(w.text)&&w.bbox.x1-w.bbox.x0>w.bbox.y1-w.bbox.y0).length;   // chữ chạy dọc (Tesseract tự đọc được) vẫn là trang nằm ngang nên không tính
+async function mlHuong(img,wk,n0){
+  if(n0>=12) return 0; const c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); let g=0, m=Math.max(12,n0*3);
+  try{ for(const d of [270,90,180]){ const o=rotCanvas(c,d), k=Math.min(1,1700/o.width), t=mk(o.width*k,o.height*k*0.45), x=t.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(o,0,0,o.width*k,o.height*k); o.width=1;
+    const L=(await headPass(t,wk,'3',null)).lines, n=mlSoChu(L); t.width=1; if(mlQuocHieu(L)[0]) return d; if(n>=m){ m=n+1; g=d; } } }finally{ c.width=1; }
+  return g;
+}
+async function mlXoay(r,d){
+  const c=await decodeBlob(r.blob), o=rotCanvas(c,d), k=150/o.width, t=mk(150,o.height*k); t.getContext('2d').drawImage(o,0,0,t.width,t.height); r.blob=await toBlob(o,'image/jpeg',0.9); r.W=o.width; r.H=o.height; r.thumb=t.toDataURL('image/jpeg',0.7); r.box={}; r.vung=null; r.doc=null; r.xoay=true; c.width=o.width=t.width=1; mlDong.delete(r);
+}
+/* Đọc lại một trang theo yêu cầu; ô đã gõ tay giữ nguyên */
+function mlDocLai(r){ r.lan=(r.lan||0)+1; r.st='wait'; for(const o of ML_O) if(!r.tay[o]&&o!=='ghi') r.f[o]=''; r.bad={}; r.goi={}; r.doc=r.may=null; mlSave(r); mlRender(); mlFill(); mlRun(); }
 async function mlRead(r,wk){
   const {img,url}=await loadImg(r.blob), c=mk(img.naturalWidth,img.naturalHeight); c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
-  const TO=new Error('đọc lại'); let v=null; try{ return await mlRead1(r,wk,c,null,async(r1,cc,P)=>{ const W=cc.width, H=W*img.naturalHeight/img.naturalWidth; let q=mlQuocHieu(r1.lines)[0]; if(!q) q=await mlTimLai(cc,wk); v=mlTimTo(q,W,H,P.box.tg); if(v) throw TO; }); }
-  catch(e){ if(e!==TO) throw e; } return mlRead1(r,wk,mlCatTo(img,v),v);   // chụp cả mặt bàn, lẫn tờ khác: cắt đúng tờ rồi đọc lại
+  const TO=new Error('đọc lại'); let v=null, goc=0; try{ return await mlRead1(r,wk,c,null,async(r1,cc,P)=>{ const W=cc.width, H=W*img.naturalHeight/img.naturalWidth; let q=mlQuocHieu(r1.lines)[0]; if(!q&&!r.xoay){ goc=await mlHuong(img,wk,mlSoChu(r1.lines)); if(goc) throw TO; } if(!q) q=await mlTimLai(cc,wk); v=mlTimTo(q,W,H,P.box.tg); if(v) throw TO; }); }
+  catch(e){ if(e!==TO) throw e; } if(goc){ c.width=1; await mlXoay(r,goc); if(mlRows[mlAt]===r) mlUrl(); return mlRead(r,wk); } return mlRead1(r,wk,mlCatTo(img,v),v);   // chụp cả mặt bàn, lẫn tờ khác: cắt đúng tờ rồi đọc lại
 }
 /* Trang đã cắt theo quốc hiệu: biết chỗ từng cột nên đọc riêng cột cơ quan và cột quốc hiệu, dùng khi lần đọc cả trang trộn hai cột, lẫn chữ tờ khác nên thiếu tác giả, dòng số hoặc dòng ngày */
 async function mlHaiCot(r1,cc,wk,cot){
@@ -2217,12 +2268,20 @@ function wNarrow(doc,tc){ let pr=wKid(tc,'tcPr'); if(!pr){ pr=wEl(doc,'tcPr'); t
 let mlMs=null; const wWidth=s=>{ if(!mlMs) mlMs=mk(8,8).getContext('2d'); mlMs.font='100px "Times New Roman",Times,serif'; return mlMs.measureText(s).width/100*12*20; };   // bề ngang chữ cỡ 12, đơn vị twip
 function wFit(tc,text){ const pr=wKid(tc,'tcPr'), w=pr&&wKid(pr,'tcW'), W=w?+w.getAttributeNS(WN,'w')-70:0; if(!W||W<200) return 0; const max=Math.max(...text.split(/(?<=-)| /).map(wWidth)); return max>W?Math.max(50,Math.floor(W/max*98)):0; }
 function wAfter(p,label,val){ const ts=wAll(p,'t'); if(!ts.length) return; let done=false; const all=ts.map(t=>t.textContent).join(''), i=all.indexOf(':'); ts[0].textContent=all.slice(0,i+1)+' '; ts[0].setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve'); ts.slice(1).forEach(t=>t.textContent=''); (ts[1]||ts[0]).textContent=(ts[1]?'':ts[0].textContent)+val; }
-/* Mẫu dựng sẵn, dùng khi người dùng chưa chọn file mẫu */
-async function mlMauSan(){
-  const C=[['Số TT',650],['Số, ký hiệu văn bản',1250],['Ngày, tháng văn bản',1350],['Tên loại và trích yếu nội dung văn bản',3150],['Tác giả văn bản',1150],['Tờ số/ Trang số',750],['Ghi chú',772]], bd=['top','left','bottom','right','insideH','insideV'].map(x=>`<w:${x} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
-  const P=(t,b)=>`<w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr>${b?'<w:b/>':''}<w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`, tc=(w,t,j)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="${j}"/></w:pPr>${t?`<w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>${t}</w:t></w:r>`:''}</w:p></w:tc>`;
-  const x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="'+WN+'"><w:body>'+P('MỤC LỤC VĂN BẢN, TÀI LIỆU',1)+P('Số, ký hiệu hồ sơ: ',1)+P('Năm: ',0)+`<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${C.map(c=>`<w:gridCol w:w="${c[1]}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${C.map(c=>tc(c[1],c[0],'center')).join('')}</w:tr><w:tr>${C.map((c,i)=>tc(c[1],'',i===3?'left':'center')).join('')}</w:tr></w:tbl><w:p/><w:sectPr><w:pgSz w:w="11907" w:h="16840"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  return await buildDocx(x).arrayBuffer();
+/* Mẫu mặc định (2.26): dựng lại đúng file "Mẫu" người dùng gửi (26/12/2026): 7 cột, tiêu đề lặp lại ở trang sau, cột TT tự đánh số 01, 02…, số trang ở góc dưới phải */
+function mlMauSan(){
+  const bd=['top','left','bottom','right'].map(x=>`<w:${x} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join(''), sz=n=>`<w:sz w:val="${n}"/><w:szCs w:val="${n}"/>`, W='xmlns:w="'+WN+'"', XM='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', E=new TextEncoder(), OD='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  const C=[[678,'Số TT'],[2121,'Số, ký hiệu văn bản',-6],[1305,'Ngày, tháng văn bản',-4],[3310,'Tên loại và trích yếu nội dung văn bản',-12],[1101,'Tác giả|văn bản'],[806,'Tờ số/ Trang số',-16],[747,'Ghi chú',-16]];
+  const P=(t,v,jc,rp,num)=>`<w:p><w:pPr>${num?'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>':''}<w:spacing w:before="${v[0]}" w:after="${v[1]}" w:line="240" w:lineRule="auto"/>${num?'<w:ind w:left="0" w:right="0" w:firstLine="0"/>':''}<w:jc w:val="${jc}"/><w:rPr>${rp}</w:rPr></w:pPr>${t?`<w:r><w:rPr>${rp}</w:rPr><w:t xml:space="preserve">${t}</w:t></w:r>`:''}</w:p>`;
+  const tc=(w,p,giua)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcBorders>${bd}</w:tcBorders>${giua?'<w:vAlign w:val="center"/>':''}</w:tcPr>${p}</w:tc>`;
+  const dau=t=>P(t,[60,60],'center','<w:b/>'+sz(26)), bang=`<w:tbl><w:tblPr><w:tblW w:w="${C.reduce((a,c)=>a+c[0],0)}" w:type="dxa"/><w:tblInd w:w="-931" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${C.map(c=>`<w:gridCol w:w="${c[0]}"/>`).join('')}</w:tblGrid>`
+    +`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${C.map(c=>tc(c[0],c[1].split('|').map(t=>P(t,[0,0],'center','<w:b/>'+(c[2]?`<w:spacing w:val="${c[2]}"/>`:'')+sz(26))).join(''),1)).join('')}</w:tr>`
+    +`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="272" w:hRule="atLeast"/></w:trPr>${C.map((c,i)=>tc(c[0],P('',i===3?[0,160]:[60,60],i===3?'both':'center',sz(24),i===0),i!==3)).join('')}</w:tr></w:tbl>`;
+  const chan='<w:p><w:pPr><w:jc w:val="right"/></w:pPr>'+['<w:fldChar w:fldCharType="begin"/>','<w:instrText xml:space="preserve"> PAGE </w:instrText>','<w:fldChar w:fldCharType="separate"/>','<w:t>1</w:t>','<w:fldChar w:fldCharType="end"/>'].map(x=>`<w:r><w:rPr>${sz(24)}</w:rPr>${x}</w:r>`).join('')+'</w:p>';
+  const F={'word/document.xml':`${XM}<w:document ${W} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${dau('MỤC LỤC VĂN BẢN, TÀI LIỆU')}${dau('Số, ký hiệu hồ sơ: ')}${dau('Năm: ')}${bang}<w:p/><w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="851" w:right="1134" w:bottom="567" w:left="1701" w:header="0" w:footer="284" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+    'word/numbering.xml':`${XM}<w:numbering ${W}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimalZero"/><w:suff w:val="nothing"/><w:lvlText w:val="%1"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="0" w:firstLine="0"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`,
+    'word/footer1.xml':`${XM}<w:ftr ${W}>${chan}</w:ftr>`};
+  return docxGoc(F,[['numbering',OD+'numbering+xml','numbering.xml'],['footer',OD+'footer+xml','footer1.xml']]).arrayBuffer();
 }
 /* rows: văn bản đã sắp. Trả về Blob .docx; file mẫu trong máy không bị sửa vì chỉ đọc bản sao */
 async function mlDocx(rows,buf,nam,hs){
@@ -2254,14 +2313,15 @@ function mlOut(){
   if(nam.length>1) W.push('Lẫn nhiều năm: '+nam.map(x=>x[0]).join(', ')+'.'); if(dv.length>1) W.push('Lẫn nhiều nơi: '+dv.map(x=>x[0]).join(', ')+'.');
   $('#moW').textContent=''; W.forEach(t=>{ const e=document.createElement('div'); e.textContent=t; $('#moW').appendChild(e); }); $('#moW').style.display=W.length?'':'none'; $('#moI').textContent=`${R.length} văn bản, sắp theo tờ số.`; $('#moNam').value=nam.length?nam[0][0]:''; $('#moTen').value=mlTen(R,$('#moNam').value); mlMauUI(); $('#ovMlOut').classList.add('show');
 }
-function mlMauUI(){ $('#moMau').textContent=mlMau?'Đang dùng mẫu: '+mlMau.ten:'Chưa chọn file mẫu: dùng bảng 7 cột dựng sẵn.'; $('#moBo').style.display=mlMau?'':'none'; }
+function mlMauUI(){ const rg=mlRieng&&!!mlMau; document.querySelectorAll('#moSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===rg)); $('#moMau').textContent=rg?'Đang dùng: '+mlMau.ten:'Bảng 7 cột đúng mẫu Mục lục văn bản, tài liệu, số thứ tự 01, 02… tự đánh.'; $('#moPick').style.display=rg?'':'none'; }
+const mlChonMau=async v=>{ mlRieng=v; await mlTx('kv','readwrite',s=>s.put({k:'mauRieng',v})); mlMauUI(); };
 async function mlSetMau(f){
-  try{ const buf=await f.arrayBuffer(); await mlDocx([],buf,'','');  // thử điền trước khi nhận
-    mlMau={ten:f.name,buf}; await mlTx('kv','readwrite',s=>s.put({k:'mau',ten:f.name,buf})); toast('Đã nhận file mẫu. App nhớ cho các lần sau.',3000); }catch(e){ toast('Không dùng được file mẫu này: '+(e&&e.message||e),7000); } mlMauUI();
+  try{ const buf=await f.arrayBuffer(), h=new Uint8Array(buf,0,Math.min(4,buf.byteLength)); if(h[0]===0xD0&&h[1]===0xCF) throw new Error('đây là Word đời cũ (.doc). Mở bằng Word, chọn Lưu thành (Save As) kiểu .docx rồi chọn lại'); await mlDocx([],buf,'','');  // thử điền trước khi nhận
+    mlMau={ten:f.name,buf}; await mlTx('kv','readwrite',s=>s.put({k:'mau',ten:f.name,buf})); await mlChonMau(true); toast('Đã nhận file mẫu. App nhớ cho các lần sau.',3000); }catch(e){ toast('Không dùng được file mẫu này: '+(e&&e.message||e),7000); } mlMauUI();
 }
 async function mlExport(){
   const R=mlSorted(), ten=sanitizeName($('#moTen').value).replace(/\.docx$/i,'')||'Muc luc'; $('#moYes').disabled=true;
-  try{ const b=await mlDocx(R,mlMau?mlMau.buf:await mlMauSan(),$('#moNam').value.trim(),$('#moHs').value.trim()); $('#ovMlOut').classList.remove('show'); await shareFiles([new File([b],ten+'.docx',{type:b.type})],false); }catch(e){ toast('Không xuất được Word: '+(e&&e.message||e),7000); } $('#moYes').disabled=false;
+  try{ const b=await mlDocx(R,mlRieng&&mlMau?mlMau.buf:await mlMauSan(),$('#moNam').value.trim(),$('#moHs').value.trim()); $('#ovMlOut').classList.remove('show'); await shareFiles([new File([b],ten+'.docx',{type:b.type})],false); }catch(e){ toast('Không xuất được Word: '+(e&&e.message||e),7000); } $('#moYes').disabled=false;
 }
 /* ---------- Gán sự kiện ---------- */
 $('#tabMl').onclick=()=>setView('ml');
@@ -2274,13 +2334,15 @@ $('#mkNo').onclick=()=>$('#ovMlKho').classList.remove('show'); $('#mlGo').onclic
 $('#mlClear').onclick=async()=>{ if(!await ask('Xóa danh sách này?','Các trang và chữ đã soát trong mục Quét tài liệu sẽ bị xóa. Hãy xuất Word trước. File trong Kho và file mẫu vẫn còn.')) return; mlTam(); mlRows=[]; mlBan.clear(); await mlTx('rows','readwrite',s=>s.clear()); mlRender(); };
 $('#mlX').onclick=mlClose; $('#mlPrev').onclick=()=>{ if(mlAt>0){ mlSave(mlRows[mlAt]); mlAt--; mlUrl(); mlFill(); mlZoom('dau'); } }; $('#mlNext').onclick=mlNext; $('#mlAllP').onclick=()=>mlZoom(mlCur==='trang'?'dau':'trang');
 $('#mlDel').onclick=async()=>{ const r=mlRows[mlAt]; if(!r||!await ask('Xóa trang này?','Trang bị bỏ khỏi danh sách Quét tài liệu.')) return; clearTimeout(r._t); mlRows.splice(mlAt,1); await mlTx('rows','readwrite',s=>s.delete(r.id)); if(!mlRows.length) return mlClose(); if(mlAt>=mlRows.length) mlAt--; mlUrl(); mlFill(); mlZoom('dau'); };
+$('#mlLai').onclick=()=>{ const r=mlRows[mlAt]; if(!r) return; mlDocLai(r); toast('Đang đọc lại trang này. Ô đã gõ tay được giữ nguyên.',2500); };
+$('#mlXoayP').onclick=async()=>{ const r=mlRows[mlAt]; if(!r) return; await busy('Đang xoay…'); try{ await mlXoay(r,90); mlUrl(); mlDocLai(r); mlZoom('trang'); }catch(e){ toast('Không xoay được: '+(e&&e.message||e),4000); } unbusy(); };
 $('#mlTiep').onchange=e=>{ const r=mlRows[mlAt]; r.tiep=e.target.checked; r.tay.tiep=true; mlMark(); mlSave(r); };
 ML_O.forEach((o,i)=>{ const e=$('#ml_'+o); e.addEventListener('focus',()=>{ mlZoom(o); setTimeout(()=>e.scrollIntoView({block:'nearest'}),250); });
   e.addEventListener('input',()=>{ const r=mlRows[mlAt]; if(!r) return; r.f[o]=e.value.replace(/\n/g,' '); r.tay[o]=true; if(o==='ghi'||e.value.trim()) delete r.bad[o]; else r.bad[o]='còn trống'; mlMark(); mlSave(r); });
   e.addEventListener('keydown',k=>{ if(k.key!=='Enter'||k.isComposing) return; k.preventDefault(); if(i+1<ML_O.length) $('#ml_'+ML_O[i+1]).focus(); else mlNext(); }); });
 $('#ovMl').addEventListener('keydown',k=>{ if(k.key==='PageDown'){ k.preventDefault(); mlNext(); } else if(k.key==='PageUp'){ k.preventDefault(); $('#mlPrev').click(); } });
 $('#mlImg').onload=()=>mlZoom(mlCur); window.addEventListener('resize',()=>{ if(mlAt>=0) mlZoom(mlCur); });
-$('#moNo').onclick=()=>$('#ovMlOut').classList.remove('show'); $('#moYes').onclick=mlExport; $('#moPick').onclick=()=>$('#inMau').click(); $('#moBo').onclick=async()=>{ mlMau=null; await mlTx('kv','readwrite',s=>s.delete('mau')); mlMauUI(); };
+$('#moNo').onclick=()=>$('#ovMlOut').classList.remove('show'); $('#moYes').onclick=mlExport; $('#moPick').onclick=()=>$('#inMau').click(); $('#moSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='1'&&!mlMau) $('#inMau').click(); else mlChonMau(b.dataset.v==='1'); });
 $('#inMau').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) mlSetMau(f); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ if(mlRows[mlAt]) mlPut(mlClean(mlRows[mlAt])); mlXa(); } else if(document.visibilityState==='visible'&&view==='ml') mlRun(); });
 
@@ -2289,7 +2351,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
   try{ db=await openDB(); }catch(e){ db=null; }
   try{ const all=await dbAll(); let order=[]; try{ order=JSON.parse(localStorage.getItem('scanvb_order')||'[]'); }catch(e){}
     const map=new Map(all.map(r=>[r.id,r])); pages=order.map(id=>map.get(id)).filter(Boolean); all.forEach(r=>{ if(!pages.includes(r)) pages.push(r); }); }catch(e){ pages=[]; }
-  { const all=await docAll(), now=Date.now(); docs=[]; trash=[]; for(const d of all){ if(d.deleted){ if(now-d.deleted>TRASH_DAYS*864e5) await docDel(d.id); else trash.push(d); } else docs.push(d); } } try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  { const all=await docAll(), now=Date.now(); docs=[]; trash=[]; for(const d of all){ if(d.deleted){ if(now-d.deleted>TRASH_DAYS*864e5) docDel(d.id).catch(()=>{}); else trash.push(d); } else docs.push(d); } } try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   render(); syncCap(); setView('home'); mlInit(); if(pages.length) toast('Có '+pages.length+' trang đang làm dở. Bấm “Tiếp tục” để làm tiếp.',3500);
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     const had=!!navigator.serviceWorker.controller;
