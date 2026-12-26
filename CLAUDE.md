@@ -42,6 +42,8 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Luồng chính:** camera trong app (`camShoot`), camera máy hoặc chọn ảnh (`addFiles`) → `ingestCanvas` tạo trang → `renderPage` (xoay → `warp` nắn phẳng → `enhance` cân sáng, màu) → `pagesToItems` nén từng trang → `buildPDF` tự ghi PDF → `saveDoc` lưu vào Kho.
 
+**Làm rõ bản quét:** `enhance` có hai nhánh. Màu và Xám dùng `clearInk` (v2.31); Đen trắng và mọi đường vào bộ đọc chữ gọi `renderPage({...p,cu:true},…)` để dùng cách cũ, vì độ đúng của bộ đọc được đo trên cách cũ. Sửa `clearInk` thì xem lại dấu đỏ và mực xanh, dễ bị sậm thành nâu, đen.
+
 **Hai loại dữ liệu**, trong IndexedDB `scanvb`:
 - `pages`: trang đang làm. Giữ ảnh nguồn cùng thông số chỉnh sửa (`corners` tỉ lệ 0–1 theo ảnh đã xoay, `rot`, `mode`, `sharp`…); ảnh kết quả luôn dựng lại từ nguồn, nên chỉnh sửa không làm hỏng ảnh gốc. Thứ tự trang nằm ở localStorage `scanvb_order`.
 - `docs`: file PDF trong Kho (blob, ảnh nhỏ, `ho` = hồ sơ, `deleted` = đang ở Thùng rác, tự xóa sau 30 ngày). Lúc khởi động tách thành hai mảng `docs` và `trash`. Thêm trường mới cho file thì sửa cả `backupAll` và `restoreFrom`, nếu không sao lưu sẽ mất trường đó.

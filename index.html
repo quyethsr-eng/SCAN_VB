@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eaf1fb">
+<meta name="theme-color" content="#e9effe">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Scan VB">
@@ -13,12 +13,13 @@
 <link rel="icon" href="icon-192.png">
 <title>Scan văn bản → PDF</title>
 <!--
-  Scan văn bản → PDF  |  Phiên bản 2.11 (25/12/2026)
+  Scan văn bản → PDF  |  Phiên bản 2.31 (26/12/2026)
   - Chạy hoàn toàn trên máy: ảnh KHÔNG được gửi đi đâu. Không dùng thư viện bên thứ ba, không gọi CDN.
   - PDF do chính phần mềm tự ghi (ảnh JPEG nhúng trực tiếp), không cần thư viện PDF.
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - Khóa localStorage: scanvb_settings, scanvb_order (tiền tố scanvb_).
-  Nhật ký: 2.30 - Quét tài liệu: văn bản về cá nhân mà trích yếu chưa có tên thì tìm tên trong nội dung, ghi thêm “: Ông/Bà …” (nhiều người: “và n người khác”), tô vàng để soát, có nút Bỏ tên.
+  Nhật ký: 2.31 - Làm rõ bản quét Màu và Xám: làm nét hai cỡ nét, kéo mực đen đậm lại theo từng vùng, giữ tông dấu đỏ và mực xanh; giao diện mới sáng xanh – tím, dòng tác giả ở thanh dưới. Bộ đọc chữ và Đen trắng giữ cách xử lý cũ.
+  2.30 - Quét tài liệu: văn bản về cá nhân mà trích yếu chưa có tên thì tìm tên trong nội dung, ghi thêm “: Ông/Bà …” (nhiều người: “và n người khác”), tô vàng để soát, có nút Bỏ tên.
   2.29 - Quét tài liệu: màn Soát nhanh gom mọi chữ nghi sai của các trang, mỗi chữ kèm mẩu ảnh, chạm gợi ý hoặc tự gõ, trả lại được; bỏ dòng tên loại dính vào đầu trích yếu.
   2.28 - Quét tài liệu: sửa lỗi mất ảnh trang khi iPhone ngắt kho dữ liệu (ảnh lưu riêng, dạng ArrayBuffer); bộ đọc bị treo thì tự mở lại; đọc trước trang đang mở; báo rõ trang chờ đọc. Kho và Đang làm: lấy lại blob sau khi ghi.
   2.27 - Quét tài liệu: soát chính tả trích yếu bằng nhiều lần đọc và từ điển cặp từ tiếng Việt (thư mục tudien/, chạy trên máy); chỉ đánh dấu đúng chữ nghi sai, chạm gợi ý để sửa; nhớ chữ người dùng đã sửa để gợi ý ở trang sau; file Word chỉ tô đỏ chữ nghi sai.
@@ -300,30 +301,90 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 #mlCho{margin-top:8px;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1746a2;font-size:14px;line-height:1.35}
 .mow div+div{margin-top:4px}.mo2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 @media(min-width:800px){.mlbody{flex-direction:row}#mlStage,#ovMl.kb #mlStage{height:auto;flex:1.3}#mlP{max-width:520px}}
+/* ===== v2.31: giao diện sáng xanh – tím (theo ảnh mẫu người dùng gửi). Khối này đứng cuối để ghi đè các khối trên ===== */
+:root{--bg1:#e8effe;--bg2:#f4effd;--ink:#111a3a;--muted:#525d7a;--line:#d5dcf0;--glass:rgba(255,255,255,.86);--primary:#2563eb;--primary2:#6a3df0;
+  --grad:linear-gradient(135deg,#1f6ff0,#6a3df0);--card:#fff;--soft:#eef2ff;--sh:0 4px 18px rgba(52,70,140,.10);--navh:calc(72px + max(4px,var(--sab) - 12px))}
+body{background:#eef1fd;color:var(--ink);padding-bottom:calc(var(--navh) + 40px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 50% at 100% 100%,#e3f8ec 0,rgba(227,248,236,0) 70%),radial-gradient(80% 50% at 0 70%,#f6ecfc 0,rgba(246,236,252,0) 70%),linear-gradient(180deg,#e6eefe,#f2effd)}
+header{padding:calc(8px + var(--sat)) 16px 8px;background:rgba(233,239,254,.9);border-bottom:1px solid #dbe2f5}
+.brand{gap:8px}.brand h1{font-size:18px;font-weight:700;letter-spacing:.01em;color:#16205a}
+.vpill{background:var(--grad);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:5px 10px;border-radius:20px}
+header #btnMenu{width:44px;min-height:44px;padding:0;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(52,70,140,.08)}
+main{padding:12px 16px}
+.pgt{font-size:26px;line-height:1.2;font-weight:700;margin:2px 0 12px;letter-spacing:-.01em}
+.card,.doc,.pg,.mlr{background:var(--card);border:1px solid #e1e6f5;box-shadow:var(--sh);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card{border-radius:16px;padding:14px}.card h2{color:#4338ca;font-size:12px;letter-spacing:.03em}
+.card.banner{background:#fff8e6;border-color:#f3d58a}
+button{border-color:#ccd5ee;background:#fff;border-radius:12px;min-height:40px;font-weight:500}
+button.primary{background:var(--grad);box-shadow:0 5px 14px rgba(70,80,235,.28)}
+button.soft{background:linear-gradient(135deg,#edf4ff,#f1ebff);border:1px solid #c6cdf3;color:var(--ink);font-weight:600;font-size:15px;min-height:46px;padding:0 20px;margin-top:4px}
+button.ghost{background:transparent;border-color:transparent;color:#3a49b8}button.danger{color:#c62f36}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(80,90,240,.4);outline-offset:1px}
+.seg{background:#dfe5fb;border-radius:12px;padding:4px;gap:2px}
+.seg button{border-radius:9px;min-height:36px;font-size:13.5px;color:#39436b}
+.seg button.on{background:var(--grad);color:#fff;box-shadow:0 3px 9px rgba(70,80,235,.3)}
+.switch input:checked+i{background:var(--grad)}
+input[type=text],input[type=date],input[type=search],select{border:1px solid #c9d2ea;border-radius:12px}
+input[type=range]{accent-color:#4f46e5}
+.hsearch{background:#fff;border:1px solid #c9d2ea;border-radius:12px;height:46px;padding:0 14px;margin-bottom:16px;box-shadow:0 2px 8px rgba(52,70,140,.06);display:flex}
+.hsearch input[type=search]{height:44px;border:0;font-size:16px}.hsearch:focus-within{border-color:#5b6cf0;box-shadow:0 0 0 3px rgba(80,90,240,.18)}.hsearch input:focus-visible{outline:0}
+.tools4{background:#fff;border:1px solid #e1e6f5;border-radius:16px;box-shadow:var(--sh);padding:16px 6px 14px;gap:16px 2px;margin:0 0 18px}
+.tl{font-size:12px;gap:6px;font-weight:500;background:transparent}
+.tl .ic{width:48px;height:48px;border-radius:15px;background:#eaf1ff;color:#2458d8;border:1px solid #c9dafc;box-shadow:none}
+.tl.main .ic{background:var(--grad);box-shadow:0 5px 14px rgba(70,80,235,.3)}
+.tl.t1 .ic{background:#e6f3ff;border-color:#bcdcfa;color:#1764b5}.tl.t2 .ic{background:#efebff;border-color:#d5cbfb;color:#5b35d5}.tl.t3 .ic{background:#fff1e4;border-color:#fbd6b3;color:#ad500c}
+.tl.t4 .ic{background:#e6f8ee;border-color:#b5e6c9;color:#14733f}.tl.t5 .ic{background:#edf0f7;border-color:#d3daea;color:#414c6b}
+.sec h2{font-size:18px}.sec a{color:#3a49b8;font-weight:600;padding:6px 0;cursor:pointer}
+.empty{padding:22px 18px 24px;text-align:center;color:var(--muted);font-size:14.5px}.empty .ill{width:180px;height:135px;opacity:1;display:block;margin:0 auto 10px}.empty b{display:block;color:var(--ink);font-size:18px}.empty p{margin:6px auto 14px;max-width:290px;line-height:1.45}
+.doc{border-radius:16px;padding:10px 12px;margin-bottom:10px}.doc .hd{grid-template-columns:44px 1fr 30px}.doc .nm{font-size:15px}
+.doc:has(input:checked){border-color:#8c9af5;background:#f3f5ff}
+.doc .ac button{min-height:38px;border-radius:20px;font-size:13px;border:1px solid #c9dafc;background:#eaf2ff;color:#1b4fc0}.doc .ac .vw{background:#efebff;border-color:#d5cbfb;color:#5230c4}.doc .ac .mr{background:#edf0f7;border-color:#d3daea;color:#414c6b}
+.chips button{border-radius:20px;background:#eaf2ff;border-color:#c0d5fb;color:#1b4fc0}
+.pg .ct button{min-height:42px;border-radius:0}.pg .im{background:#e7ecf9}
+.addrow button{min-height:44px}
+/* thanh dưới: mục đang mở có nền xanh – tím quanh biểu tượng, dòng tác giả nằm dưới cùng */
+#nav{flex-wrap:wrap;align-items:flex-end;padding:6px 4px max(4px,calc(var(--sab) - 12px));background:rgba(255,255,255,.93);border-top:1px solid #d9e0f3}
+#nav .tab{flex:1 1 0;min-width:0;min-height:46px;font-size:10.5px;gap:2px;color:#525d7a;border-radius:10px}
+#nav .pi{display:flex;align-items:center;justify-content:center;width:44px;max-width:100%;height:28px;border-radius:14px}
+#nav .tab.on{color:#2350d8}#nav .tab.on .pi{background:var(--grad);color:#fff;box-shadow:0 3px 9px rgba(70,80,235,.3)}
+#nav .tab.cam{flex:0 0 58px;border-radius:50%;border-color:#fff;background:var(--grad);color:#fff;box-shadow:0 7px 18px rgba(70,80,235,.4)}
+#nav .tg{flex:0 0 100%;text-align:center;font-size:11px;line-height:16px;color:#525d7a}
+.bar{bottom:calc(var(--navh) - 1px)!important}.bar .in button{min-height:46px;font-size:15px;border-radius:14px}
+#barSel{background:rgba(247,249,255,.97)}#barSel .in button{min-height:40px;font-size:13px}
+.ov{background:rgba(17,26,58,.45)}.sheet{background:#fbfcff;border-radius:20px;padding:16px}.sheet h3{font-size:18px}
+.editor{background:#e9eefb}.editor .top,.editor .foot,.editor .tools{background:#fff;border-color:#dbe2f5}
+.mlr{border-radius:14px}
+.tl{justify-content:flex-start}
+::placeholder{color:#626d8a;opacity:1}
+#barDraft:has(#btnExport:disabled){display:none!important}   /* chưa có trang thì chưa cần nút Tạo PDF */
+#nav{padding-left:max(4px,calc(50% - 380px));padding-right:max(4px,calc(50% - 380px))}
+@media(max-width:359px){#nav .tab{font-size:9px;letter-spacing:-.02em}#nav .tab.cam{flex-basis:50px;width:50px;height:50px;min-height:50px;margin:-16px 2px 2px}}
+@media(prefers-reduced-transparency:reduce){header,#nav,#barSel{background:#fff}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#dbe7ff"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/><path d="M2.5 12h19" stroke="#4f46e5" stroke-width="2"/></svg>
-    <div><h1>Scan văn bản</h1><small id="ver"></small></div>
+    <h1>SCAN VB</h1><span class="vpill" id="ver"></span>
   </div>
-  <label class="hsearch" id="hdSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="qHome" placeholder="Tìm tài liệu theo tên…" autocomplete="off"></label>
-  <button id="btnMenu" class="ghost" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  <button id="btnMenu" aria-label="Menu, cài đặt"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
 </header>
 
 <main>
+<h2 class="pgt" id="pgTitle">Trang chủ</h2>
 <section class="card banner" id="bkBanner" style="display:none"><div id="bkText"></div><button id="bkNow" class="primary">Sao lưu</button></section>
 <div id="viewHome" style="display:none">
+  <label class="hsearch" id="hdSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="qHome" placeholder="Tìm tài liệu theo tên…" autocomplete="off"></label>
   <section class="tools4">
     <button class="tl main" id="tlScan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M3 12h18"/></svg></span>Quét hàng loạt</button>
-    <button class="tl" id="tlNative"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>Camera máy</button>
-    <button class="tl" id="tlPick"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/></svg></span>Nhập ảnh</button>
-    <button class="tl" id="tlDraft"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg></span>Đang làm<span class="badge" id="tlBadge" style="display:none">0</span></button>
-    <button class="tl" id="tlBackup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Sao lưu</button>
-    <button class="tl" id="tlRestore"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Khôi phục</button>
-    <button class="tl" id="tlUpdate"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span>Cập nhật</button>
-    <button class="tl" id="tlSet"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Cài đặt</button>
+    <button class="tl t1" id="tlNative"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>Camera máy</button>
+    <button class="tl t2" id="tlPick"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/></svg></span>Nhập ảnh</button>
+    <button class="tl t3" id="tlDraft"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg></span>Đang làm<span class="badge" id="tlBadge" style="display:none">0</span></button>
+    <button class="tl t4" id="tlBackup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Sao lưu</button>
+    <button class="tl t1" id="tlRestore"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Khôi phục</button>
+    <button class="tl t2" id="tlUpdate"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span>Cập nhật</button>
+    <button class="tl t5" id="tlSet"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Cài đặt</button>
   </section>
   <section class="card resume" id="resume" style="display:none"><span id="resumeT"></span><button id="resumeGo" class="primary">Tiếp tục</button></section>
   <div class="sec"><h2 id="recT">Gần đây</h2><a id="recAll">Xem tất cả ›</a></div>
@@ -376,12 +437,13 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 <div class="bar" id="barDraft"><div class="in"><button id="btnPrev">Xem trước</button><button id="btnExport" class="primary" style="flex:2">Tạo PDF</button></div></div>
 <div class="bar" id="barSel" style="display:none"><div class="in"><button id="selZalo" class="primary" style="flex:2">Gửi Zalo</button><button id="selShare" style="flex:2">Lưu / Chia sẻ</button><button id="selHo" style="flex:1.4">Hồ sơ</button><button id="selMerge" style="flex:1.4;display:none">Ghép</button><button id="selDel" class="danger" style="flex:1">Xóa</button></div><div class="in" style="margin-top:6px"><button id="selName" style="flex:2">Đặt tên theo số ký hiệu</button><button id="selNone" style="flex:1.2">Bỏ chọn (0)</button></div></div>
 <nav id="nav">
-  <button class="tab" id="tabHome"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Trang chủ</button>
-  <button class="tab" id="tabLib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tập tin</button>
+  <button class="tab" id="tabHome"><span class="pi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span>Trang chủ</button>
+  <button class="tab" id="tabLib"><span class="pi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Tập tin</button>
   <button class="tab cam" id="tabCam" aria-label="Quét hàng loạt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
-  <button class="tab" id="tabMl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>Quét tài liệu<span class="badge" id="mlBadge" style="display:none">0</span></button>
-  <button class="tab" id="tabDraft"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Đang làm<span class="badge" id="badge" style="display:none">0</span></button>
-  <button class="tab" id="tabMore"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Cài đặt</button>
+  <button class="tab" id="tabMl"><span class="pi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></span>Quét tài liệu<span class="badge" id="mlBadge" style="display:none">0</span></button>
+  <button class="tab" id="tabDraft"><span class="pi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg></span>Đang làm<span class="badge" id="badge" style="display:none">0</span></button>
+  <button class="tab" id="tabMore"><span class="pi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Cài đặt</button>
+  <div class="tg">Tác giả: Trần Hữu Quyết</div>
 </nav>
 
 <!-- Trình sửa trang -->
@@ -551,7 +613,7 @@ header #btnMenu{min-height:38px;padding:4px 8px}
 
 <script>
 'use strict';
-const VERSION = '2.30';
+const VERSION = '2.31';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -570,6 +632,8 @@ function unbusy(){ busyN=Math.max(0,busyN-1); if(!busyN) $('#busy').classList.re
 window.addEventListener('unhandledrejection',e=>{ console.warn('lỗi',e.reason); if(busyN){ busyN=0; $('#busy').classList.remove('show'); toast('Có lỗi: '+loiLuu(e.reason)+'. Hãy thử lại.',5000); } else if(e.reason&&e.reason.name==='QuotaExceededError') toast('Không lưu được: '+loiLuu(e.reason)+'.',6000); });
 function ask(title,msg){ return new Promise(res=>{ $('#askT').textContent=title; $('#askM').textContent=msg; const o=$('#ovAsk'); o.classList.add('show');
   const done=v=>{o.classList.remove('show');$('#askYes').onclick=$('#askNo').onclick=null;res(v)}; $('#askYes').onclick=()=>done(true); $('#askNo').onclick=()=>done(false); }); }
+const ILLUS='<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><circle cx="86" cy="80" r="60" fill="#dfeaff"/><circle cx="128" cy="92" r="46" fill="#ffeadb"/><rect x="62" y="22" width="76" height="104" rx="9" fill="#fff" stroke="#3b5a9a" stroke-width="3"/><path d="M76 42h30M76 54h48M76 66h48M76 78h40" stroke="#a9bfec" stroke-width="4" stroke-linecap="round"/><circle cx="112" cy="102" r="12" fill="none" stroke="#e5484d" stroke-width="3"/><path d="M78 108c5-14 11-12 9-4s8-9 13-6" fill="none" stroke="#2f6bf0" stroke-width="3" stroke-linecap="round"/><path d="M40 88h120" stroke="#6a3df0" stroke-width="5" stroke-linecap="round"/><path d="M46 88h108v14H46z" fill="#6a3df0" opacity=".12"/><path d="M160 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffc94d"/><path d="M34 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#4cc3d9"/><circle cx="36" cy="44" r="5" fill="#cfdcfb"/><circle cx="170" cy="112" r="5" fill="#bdeccb"/></svg>';
+function emptyBox(t,sub,nut){ const e=document.createElement('div'); e.className='card empty'; e.innerHTML=ILLUS+'<b></b><p></p>'; e.querySelector('b').textContent=t; e.querySelector('p').textContent=sub; if(nut){ const b=document.createElement('button'); b.className='soft'; b.textContent=nut; b.onclick=startCapture; e.appendChild(b); } return e; }
 const ICON = {
   left:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   right:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
@@ -857,6 +921,48 @@ function sharpen(d,w,h,amt){
   boxPass(Bl,w,h,tmp); boxPass(Bl,w,h,tmp);
   for(let i=0,j=0;j<N;i+=4,j++){ const df=Y[j]-Bl[j]; if(df>-3&&df<3) continue; const a=amt*df; let v=d[i]+a; d[i]=v<0?0:v>255?255:v; v=d[i+1]+a; d[i+1]=v<0?0:v>255?255:v; v=d[i+2]+a; d[i+2]=v<0?0:v>255?255:v; }
 }
+/* v2.31: làm rõ cho Màu và Xám. Chữ chụp bằng điện thoại thường chỉ xám 40–60% và viền nhòe, làm phẳng nền xong vẫn nhạt. Ba bước:
+   (1) chia nền giấy từng kênh màu; (2) làm nét độ sáng ở hai cỡ nét (viền mảnh và thân chữ); (3) kéo điểm đen theo độ đậm mực thật của từng vùng.
+   Điểm đen đo bằng kênh SÁNG NHẤT: mực đen tối ở cả ba kênh, còn dấu đỏ, mực xanh luôn có một kênh sáng nên không bị kéo thành đen. */
+const INK={cell:12, lo:20, hi:140, wp:234, gam:1.1};
+function boxRun(src,out,w,h,r){   // trung bình ô vuông (2r+1), cộng dồn nên thời gian không phụ thuộc r
+  const t=new Uint8Array(w*h), n=2*r+1, m=1/n;
+  for(let y=0;y<h;y++){ const o=y*w; let s=src[o]*(r+1); for(let i=1;i<=r;i++) s+=src[o+Math.min(w-1,i)];
+    for(let x=0;x<w;x++){ t[o+x]=s*m+.5; s+=src[o+(x+r+1<w?x+r+1:w-1)]-src[o+(x>r?x-r:0)]; } }
+  const sm=new Int32Array(w); for(let x=0;x<w;x++){ let s=t[x]*(r+1); for(let i=1;i<=r;i++) s+=t[Math.min(h-1,i)*w+x]; sm[x]=s; }
+  for(let y=0;y<h;y++){ const o=y*w, a=(y+r+1<h?y+r+1:h-1)*w, b=(y>r?y-r:0)*w; for(let x=0;x<w;x++){ out[o+x]=sm[x]*m+.5; sm[x]+=t[a+x]-t[b+x]; } }
+}
+function inkMap(d,w,h){   // bản đồ điểm đen: mỗi ô lấy độ tối của mực trong ô, ô không có mực lấy theo mức chung của trang
+  const C=Math.max(4,Math.round(INK.cell*Math.max(w,h)/2339)), gw=Math.ceil(w/C), gh=Math.ceil(h/C), g=new Uint8Array(gw*gh).fill(255);
+  for(let y=0,i=0;y<h;y++){ const o=(y/C|0)*gw; for(let x=0;x<w;x++,i+=4){ const a=d[i],b=d[i+1],c=d[i+2], v=a>b?(a>c?a:c):(b>c?b:c), k=o+(x/C|0); if(v<g[k]) g[k]=v; } }
+  const hs=new Uint32Array(256); let n=0; for(const v of g) if(v<170){ hs[v]++; n++; }
+  let gl=INK.lo; if(n>12){ let s=0; for(let v=0;v<256;v++){ s+=hs[v]; if(s>=n*.4){ gl=v; break; } } } gl=clamp(gl,INK.lo,INK.hi);
+  const S=new Float32Array(gw*gh), W=new Float32Array(gw*gh);   // trung bình có trọng số quanh mỗi ô, chỉ tính ô có mực
+  const R=3; for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){ let s=gl*2,q=2; for(let yy=Math.max(0,y-R);yy<=Math.min(gh-1,y+R);yy++)for(let xx=Math.max(0,x-R);xx<=Math.min(gw-1,x+R);xx++){ const v=g[yy*gw+xx]; if(v<170){ s+=v; q++; } } S[y*gw+x]=clamp(s/q,INK.lo,INK.hi); }
+  return {S,gw,gh,C};
+}
+function clearInk(d,w,h,sharp,br){
+  const N=w*h, k=Math.max(w,h)/2339;
+  if(sharp){ const Y=new Uint8Array(N), B1=new Uint8Array(N), B2=new Uint8Array(N); for(let i=0,j=0;j<N;i+=4,j++) Y[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+    const r1=Math.max(1,Math.round(1.6*k)), r2=Math.max(2,Math.round(4*k)); boxRun(Y,B1,w,h,r1); boxRun(B1,B1,w,h,r1); boxRun(Y,B2,w,h,r2); boxRun(B2,B2,w,h,r2);
+    const a1=1.1*sharp, a2=.45*sharp;
+    for(let i=0,j=0;j<N;i+=4,j++){ const e1=Y[j]-B1[j], e2=Y[j]-B2[j], m=e2<0?-e2:e2, m1=e1<0?-e1:e1, mm=m>m1?m:m1; if(mm<8) continue;   // hạt nhiễu của giấy: bỏ qua
+      const g=mm>=24?1:(mm-7)/17, a=(a1*e1+a2*e2)*g, q=255-Y[j], x=d[i],y=d[i+1],z=d[i+2], ch=(x>y?(x>z?x:z):(y>z?y:z))-(x<y?(x<z?x:z):(y<z?y:z));
+      // nhân độ đậm mực (255 − màu) thay vì trừ đều ba kênh, để giữ đúng tông; mực màu chỉ tăng nhẹ cho khỏi sậm
+      let f=q<4?1:1-a/q; if(f<0) f=0; const mxF=ch<34?4:ch>90?1.15:4-(ch-34)*2.85/56; if(f>mxF) f=mxF;
+      let v=255-(255-x)*f; d[i]=v<0?0:v; v=255-(255-y)*f; d[i+1]=v<0?0:v; v=255-(255-z)*f; d[i+2]=v<0?0:v; } }
+  const M=inkMap(d,w,h), {S,gw,gh,C}=M, wp=clamp(INK.wp-br,150,255), T=new Uint8Array(1024); for(let i=0;i<1024;i++) T[i]=Math.pow(i/1023,INK.gam)*255+.5;
+  for(let y=0,i=0;y<h;y++){ const fy=clamp((y+.5)/C-.5,0,gh-1), y0=fy|0, y1=Math.min(gh-1,y0+1), ty=fy-y0;
+    for(let x=0;x<w;x++,i+=4){ const a=d[i],b=d[i+1],c=d[i+2]; if(a>=wp&&b>=wp&&c>=wp){ d[i]=d[i+1]=d[i+2]=255; continue; }
+      const fx=clamp((x+.5)/C-.5,0,gw-1), x0=fx|0, x1=x0+1<gw?x0+1:x0, tx=fx-x0, bp=(S[y0*gw+x0]*(1-tx)+S[y0*gw+x1]*tx)*(1-ty)+(S[y1*gw+x0]*(1-tx)+S[y1*gw+x1]*tx)*ty;
+      let r,g,l; const mx=a>b?(a>c?a:c):(b>c?b:c), mn=a<b?(a<c?a:c):(b<c?b:c), ch=mx-mn;
+      if(ch<=34){ const q=1023/(wp-bp); r=(a-bp)*q; g=(b-bp)*q; l=(c-bp)*q; }
+      else { const t=ch>=90?1:(ch-34)/56, bm=bp+(8-bp)*t, bo=bp+(8-bp)*t*.85, qm=1023/(wp-bm), qo=1023/(wp-bo), k=mx>mn?1/ch:0;   // mực màu: kênh sáng giữ nguyên, kênh tối kéo xuống để màu tươi hơn
+        const f=v=>{ const u=(v-mn)*k; return (v-bo)*qo*(1-u)+(v-bm)*qm*u; }; r=f(a); g=f(b); l=f(c); }
+      r=r<0?0:r>1023?1023:r; g=g<0?0:g>1023?1023:g; l=l<0?0:l>1023?1023:l;
+      if(ch<34){ const t=ch<=16?1:(34-ch)/18, e=r*.3+g*.59+l*.11; r+=(e-r)*t; g+=(e-g)*t; l+=(e-l)*t; }   // mực đen ám màu đèn: trả về đen trung tính
+      d[i]=T[r|0]; d[i+1]=T[g|0]; d[i+2]=T[l|0]; } }
+}
 function enhance(c,p){
   const mode=p.mode||'color', flat=!!p.enhance, sharp=p.sharp===undefined?1:p.sharp; if(mode==='color'&&!flat&&!sharp&&!p.bright) return;
   const w=c.width,h=c.height,ctx=c.getContext('2d',{willReadFrequently:true}), id=ctx.getImageData(0,0,w,h), d=id.data, br=p.bright||0;
@@ -868,10 +974,12 @@ function enhance(c,p){
       const r=boxBlur(maxFilt(a,sw,sh,3),sw,sh,2); for(let i=0;i<sw*sh;i++) sd[i*4+ch]=r[i]; }
     sctx.putImageData(sid,0,0); const bgc=mk(w,h), bx=bgc.getContext('2d',{willReadFrequently:true}); bx.imageSmoothingQuality='high'; bx.drawImage(sm,0,0,w,h);
     const B=bx.getImageData(0,0,w,h).data; bgc.width=1;
-    const lo=24, hi=clamp(236-br,150,255), lut=new Uint8Array(256); for(let v=0;v<256;v++) lut[v]=clamp(Math.round(Math.pow(clamp((v-lo)/(hi-lo),0,1),1.12)*255),0,255);
-    for(let i=0;i<d.length;i+=4){ for(let k2=0;k2<3;k2++){ const bv=B[i+k2]<50?50:B[i+k2]; let v=d[i+k2]*255/bv; if(v>255)v=255; d[i+k2]=lut[v|0]; } }
+    const moi=mode!=='bw'&&!p.cu;   // p.cu: cách cũ, dùng cho bộ đọc chữ (đã đo độ đúng trên cách này) và Đen trắng
+    if(moi){ for(let i=0;i<d.length;i+=4) for(let k2=0;k2<3;k2++){ const bv=B[i+k2]<50?50:B[i+k2]; d[i+k2]=d[i+k2]*255/bv; } clearInk(d,w,h,sharp,br); }
+    else { const lo=24, hi=clamp(236-br,150,255), lut=new Uint8Array(256); for(let v=0;v<256;v++) lut[v]=clamp(Math.round(Math.pow(clamp((v-lo)/(hi-lo),0,1),1.12)*255),0,255);
+    for(let i=0;i<d.length;i+=4){ for(let k2=0;k2<3;k2++){ const bv=B[i+k2]<50?50:B[i+k2]; let v=d[i+k2]*255/bv; if(v>255)v=255; d[i+k2]=lut[v|0]; } } if(sharp) sharpen(d,w,h,sharp<=1?sharp:1+(sharp-1)*0.7); }
   } else if(br){ const gain=1+br/100; for(let i=0;i<d.length;i+=4){ d[i]=clamp(d[i]*gain,0,255); d[i+1]=clamp(d[i+1]*gain,0,255); d[i+2]=clamp(d[i+2]*gain,0,255); } }
-  if(sharp) sharpen(d,w,h,sharp<=1?sharp:1+(sharp-1)*0.7);
+  if(sharp&&!flat) sharpen(d,w,h,sharp<=1?sharp:1+(sharp-1)*0.7);
   if(mode==='gray'||mode==='bw'){
     const hist=new Uint32Array(256);
     for(let i=0;i<d.length;i+=4){ const y=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0; d[i]=d[i+1]=d[i+2]=y; hist[y]++; }
@@ -924,7 +1032,7 @@ async function addFiles(files,fromCam){
 /* ---------- Giao diện danh sách trang ---------- */
 function render(){
   const wrap=$('#pagesWrap'); wrap.textContent='';
-  if(!pages.length){ wrap.innerHTML='<div class="card empty"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg><div>Chưa có trang nào.<br>Bấm “Quét hàng loạt” hoặc “Chọn ảnh”.</div></div>'; }
+  if(!pages.length) wrap.appendChild(emptyBox('Chưa có trang nào','Chụp văn bản hoặc chọn ảnh có sẵn, các trang sẽ nằm ở đây chờ tạo PDF.','+  Quét văn bản ngay'));
   else { const g=document.createElement('div'); g.className='grid';
     pages.forEach((p,i)=>{ const d=document.createElement('div'); d.className='pg';
       d.innerHTML='<div class="im"><span class="n"></span><img alt=""></div><div class="ct"></div>';
@@ -1113,7 +1221,7 @@ async function shareFiles(files,zalo){
 }
 
 /* ---------- Gán sự kiện ---------- */
-$('#ver').textContent='Phiên bản '+VERSION+' · chạy trên máy';
+$('#ver').textContent='v'+VERSION;
 $('#btnNative').onclick=()=>$('#inCam').click(); $('#btnPick').onclick=()=>$('#inPick').click(); $('#btnBatch').onclick=()=>openCam();
 $('#inCam').addEventListener('change',e=>{ const f=[...e.target.files]; e.target.value=''; addFiles(f,true); });
 $('#inPick').addEventListener('change',e=>{ const f=[...e.target.files]; e.target.value=''; addFiles(f,false); });
@@ -1244,7 +1352,7 @@ async function autoRead(force){
   ocrBusy=true; const btn=$('#ocrBtn'); btn.disabled=true; let wk=null; const live=()=>pages.length&&pageKey(pages[0])===key&&exPage===p.id, say=(t,c)=>{ if(live()) readNote(t,c); };
   say('Đang đọc số ký hiệu và ngày… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.','');
   try{ wk=await ocrWorker((st,pr)=>{ if(st==='recognizing text') say(`Đang đọc số ký hiệu và ngày ${Math.round(pr*100)}%… Có thể gõ tay hoặc bấm Tạo PDF ngay, không cần chờ.`,''); });
-    const r=await readHead(await renderPage(p,2339),wk);
+    const r=await readHead(await renderPage({...p,cu:true},2339),wk);
     if(live()){ readKey=key; exF.set(r,force); if(force?r.loai:!loaiTouched) $('#fLoai').value=r.loai; suggestName();
       readNote((r.why.length?'Cần soát: '+r.why.join('; ')+'.':'Đã đọc được số và ngày. Hãy so với ảnh cắt bên dưới trước khi lưu.')+(nameDirty?' Tên file giữ như đã gõ; xóa trắng ô tên để dùng tên gợi ý.':''),r.why.length?'warn':'ok');
       const dt=document.createElement('details'); dt.innerHTML='<summary>Xem chữ máy đọc được</summary>'; const pre=document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto'; pre.textContent=r.text.trim().slice(0,1500); dt.appendChild(pre); $('#ocrNote').appendChild(dt); }
@@ -1307,8 +1415,7 @@ function chipsFor(chipSel,inputSel,onPick,exceptId){ const box=$(chipSel); box.t
   sg.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ $(inputSel).value=t; if(onPick) onPick(); }; box.appendChild(b); }); }
 function setView(v){ view=v; $('#viewHome').style.display=v==='home'?'':'none'; $('#viewDraft').style.display=v==='draft'?'':'none'; $('#viewLib').style.display=v==='lib'?'':'none'; $('#viewMl').style.display=v==='ml'?'':'none'; $('#tabMl').classList.toggle('on',v==='ml');
   $('#tabHome').classList.toggle('on',v==='home'); $('#tabLib').classList.toggle('on',v==='lib'); $('#tabDraft').classList.toggle('on',v==='draft');
-  $('#hdSearch').style.display=v==='home'?'flex':'none'; document.querySelector('.brand').style.display=v==='home'?'none':'flex';
-  document.querySelector('.brand h1').textContent=v==='lib'?'Kho tập tin':v==='ml'?'Quét tài liệu':'Trang đang làm'; renderLib(); if(v==='ml'){ mlRender(); mlRun(); } else mlTam(); window.scrollTo(0,0); }
+  $('#pgTitle').textContent=v==='home'?'Trang chủ':v==='lib'?'Kho tập tin':v==='ml'?'Quét tài liệu':'Trang đang làm'; renderLib(); if(v==='ml'){ mlRender(); mlRun(); } else mlTam(); window.scrollTo(0,0); }
 function docRow(d){
   const el=document.createElement('div'); el.className='doc'+(openDocId===d.id?' open':'');
   el.innerHTML='<div class="hd"><img class="th" alt=""><div><div class="nm"></div><div class="mt"></div></div><input type="checkbox" aria-label="Chọn"></div><div class="ac"><button class="zl">Gửi Zalo</button><button class="vw">Xem</button><button class="mr">Thêm…</button></div>';
@@ -1337,7 +1444,7 @@ function renderLib(){
   const q=plain($('#qLib').value.trim()), mode=$('#sortLib').value; fillHo(); const fh=$('#fHo').value; let list=docs.filter(d=>(!q||plain(d.name).includes(q))&&(!fh||(fh==='\u0000'?!d.ho:d.ho===fh)));
   list.sort((a,b)=>mode==='old'?a.created-b.created:mode==='name'?a.name.localeCompare(b.name,'vi',{numeric:true}):b.created-a.created);
   const box=$('#libList'); box.textContent='';
-  if(!list.length){ const e=document.createElement('div'); e.className='card empty'; e.textContent=docs.length?'Không có file nào khớp.':'Kho đang trống. Bấm nút máy ảnh ở giữa để scan văn bản đầu tiên.'; box.appendChild(e); }
+  if(!list.length){ box.appendChild(docs.length?emptyBox('Không có file nào khớp','Thử gõ ít chữ hơn hoặc chọn hồ sơ khác.'):emptyBox('Kho đang trống','Quét văn bản rồi bấm Tạo PDF, file sẽ nằm ở đây.','+  Quét văn bản ngay')); }
   list.forEach(d=>box.appendChild(docRow(d)));
   $('#selAll').textContent=(list.length&&list.every(d=>sel.has(d.id)))?'Bỏ chọn':'Chọn tất cả';
 }
@@ -1348,7 +1455,7 @@ function renderHome(){
   const n=pages.length; $('#resume').style.display=n?'flex':'none'; $('#resumeT').textContent=`Đang làm dở ${n} trang`;
   $('#homeVer').textContent='Phiên bản '+VERSION+' · mọi xử lý chạy trên máy, ảnh không gửi đi đâu';
   const box=$('#recList'); box.textContent='';
-  if(!list.length){ const e=document.createElement('div'); e.className='card empty'; e.textContent=docs.length?'Không có file nào khớp.':'Chưa có tài liệu nào. Bấm nút máy ảnh ở giữa để quét văn bản đầu tiên.'; box.appendChild(e); }
+  if(!list.length){ box.appendChild(docs.length?emptyBox('Không có file nào khớp','Thử gõ ít chữ hơn.'):emptyBox('Chưa có tài liệu nào','Bấm nút máy ảnh ở giữa để quét văn bản đầu tiên.','+  Quét văn bản ngay')); }
   list.forEach(d=>box.appendChild(docRow(d)));
 }
 const toFile=d=>new File([d.blob],d.name+'.pdf',{type:'application/pdf'});
@@ -2219,7 +2326,7 @@ async function mlAddJpeg(blob,W,H,ten){
   mlRows.push(r); await mlDatAnh(r,blob); return r;
 }
 /* ---------- Nạp trang: từ camera/ảnh (đã qua khung cắt), từ PDF trong Kho, từ file PDF ---------- */
-async function mlAddPages(list){ await busy('Đang nạp trang…'); let n=0; try{ for(const p of list){ await busyText(`Đang nạp trang ${++n}/${list.length}…`); const c=await renderPage(p,2339), b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height); c.width=1; } }catch(e){ toast('Lỗi nạp trang '+n+': '+e.message,5000); } unbusy(); mlRender(); mlRun(); }
+async function mlAddPages(list){ await busy('Đang nạp trang…'); let n=0; try{ for(const p of list){ await busyText(`Đang nạp trang ${++n}/${list.length}…`); const c=await renderPage({...p,cu:true},2339), b=await toBlob(c,'image/jpeg',0.82); await mlAddJpeg(b,c.width,c.height); c.width=1; } }catch(e){ toast('Lỗi nạp trang '+n+': '+e.message,5000); } unbusy(); mlRender(); mlRun(); }
 async function mlAddFiles(files){
   files=[...files]; if(!files.length) return; setView('ml'); const anh=files.filter(f=>!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'), pdf=files.filter(f=>!anh.includes(f));
   if(anh.length){ await busy('Đang nạp ảnh…'); const ps=[]; for(let i=0;i<anh.length;i++){ try{ await busyText(`Đang nạp ảnh ${i+1}/${anh.length}…`); const {img,url}=await loadImg(anh[i]), s=Math.min(1,MAXSIDE/Math.max(img.naturalWidth,img.naturalHeight)), c=mk(img.naturalWidth*s,img.naturalHeight*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ps.push(await ingestCanvas(c)); }catch(e){ toast(`Lỗi ảnh ${anh[i].name}: ${e.message}`,5000); } } unbusy(); render(); if(ps.length) await mlAddPages(ps); }

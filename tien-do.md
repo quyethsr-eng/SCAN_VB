@@ -223,3 +223,12 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Đo trên 47 trang thật, Chrome và WebKitGTK như nhau: 6 trang cần tên đều được ghi, 5 tên đúng trọn, 1 tên thiếu chữ cuối (bản scan mờ, để "…"); 41 trang còn lại không bị thêm nhầm. 47 ảnh giả lập chụp điện thoại: đủ 6 trang, 1 tên sai dấu, 1 trang không đếm được số người nên để "…". Phần trích yếu, số, ngày không kém bản 2.29. 5 văn bản giả (xử phạt, nâng lương, nghỉ hưu, kỷ luật, giao dự toán) đúng cả 5.
 - Đã thử giả lập iPhone 13 (Chrome): soát, bỏ tên, trả lại, xuất Word, đọc lại trang cũ, treo bộ đọc, rời mục, camera, mất mạng.
 - CHƯA thử: iPhone thật; văn bản xử phạt, kỷ luật thật (bộ 47 trang không có).
+
+## v2.31 (26/12/2026) — Làm rõ bản quét màu, giao diện mới
+- Người dùng báo scan màu còn mờ. Nguyên nhân thấy trên trang thật: chữ chụp bằng điện thoại chỉ xám 40–60% và nhòe viền; cách cũ chỉ kéo điểm đen cố định (24) và làm nét bán kính nhỏ nên thân chữ vẫn nhạt.
+- `clearInk` (Màu, Xám khi bật Làm phẳng nền): làm nét độ sáng ở hai cỡ nét, bỏ qua hạt nhiễu; `inkMap` đo độ đậm mực từng vùng bằng kênh sáng nhất rồi kéo điểm đen theo vùng. Mực màu nhân theo độ đậm, giữ tông (bản nháp trừ đều ba kênh làm dấu đỏ thành nâu, mực xanh thành đen, đã bỏ).
+- Bộ đọc chữ (`readHead`, Quét tài liệu) và Đen trắng vẫn dùng cách xử lý cũ (`cu:true`) vì số đo độ đúng làm trên cách cũ; muốn đổi thì đo lại 47 trang.
+- Dung lượng (ảnh giả lập, mức 200 dpi): tăng khoảng 10–20% ở trang bình thường, tới 60% ở trang rất nhòe. Thời gian dựng mỗi trang trên Chrome máy tính 0,55–0,9 giây.
+- Giao diện: nền xanh – tím nhạt, thẻ trắng, nút chuyển sắc, tiêu đề lớn, nhãn phiên bản, hình minh họa khi trống; theo phong cách ảnh mẫu người dùng gửi. Thanh dưới có dòng "Tác giả: Trần Hữu Quyết". Không đổi `id`, khóa lưu trữ, dữ liệu. CSS mới là khối v2.31 cuối thẻ style.
+- Đã thử: Chrome giả lập 390×844, 320×568, 1280×800 (thêm trang, đọc số, tạo PDF, Kho, trình sửa); WebKitGTK (thêm trang, dựng ảnh, tạo PDF). Ảnh thử là văn bản giả và 2 trang thật chụp lại giả lập.
+- CHƯA thử: iPhone thật, ảnh chụp gốc thật có dấu đỏ.
