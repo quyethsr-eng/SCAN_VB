@@ -52,7 +52,11 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
 
-**OCR** nạp khi cần, chỉ dùng cho `docToDocx` chuyển PDF sang Word: `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+**OCR** nạp khi cần, dùng ở hai nơi: `themChu` (PDF tìm được chữ) và `docToDocx` chuyển PDF sang Word: `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+
+**PDF tìm được chữ (v2.33):** `it.chu` là luồng chữ ẩn đã nén của một trang, tọa độ theo khung 1000×1000, ghi ngay trước ảnh của trang; `docItems` nhận ra nhờ `/ScanVB /Chu`. Chép trang sang file khác thì dùng `itemGon`, nếu không sẽ mất chữ. `buildPDF` cần `chuNap()` chạy trước khi có `chu`.
+
+**Ghép 2 mặt (v2.33):** `the.m` là hai trang tạm (`tam:true`, không ghi kho) dùng chung trình sửa; trang kết quả có `the:true`, `applyAll` không bật làm phẳng nền cho nó.
 
 **Đã gỡ ở v2.32 theo yêu cầu người dùng:** Quét tài liệu (mục lục Word, đọc chữ số viết tay) và đặt tên file theo số ký hiệu; tên file do người dùng tự ghi. Mã cũ ở commit 396a162. IndexedDB `scanvb_ml` trên máy người dùng còn dữ liệu cũ: đừng tự xóa.
 
