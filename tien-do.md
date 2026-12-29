@@ -247,3 +247,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Ghép 2 mặt: chụp, chọn ảnh hoặc lấy từ trang đang làm; cắt viền bằng trình sửa có sẵn; ba cỡ (thẻ thật 85,6 mm, phóng to 1,5, nửa trang). Kết quả là một ảnh A4 300 dpi trong Đang làm (`the:true`), không làm phẳng nền để giữ màu thẻ. Nút trên Trang chủ thay ô "Đang làm" (thanh dưới đã có).
 - Đã thử: Chrome giả lập iPhone với văn bản giả, thẻ giả (tìm chữ, vị trí chữ, ảnh không đổi, ghép, nén, đổi thứ tự, bỏ qua, mất mạng, file cũ trong Kho); đọc chữ trong file ra đúng bằng pdftotext, pypdf, pdf.js. WebKitGTK (nhân Safari): tạo PDF có chữ, ghép hai mặt. 2 trang trên máy tính mất khoảng 8 giây.
 - CHƯA thử: iPhone thật (thời gian đọc, tìm chữ trong Tệp), văn bản thật, thẻ thật.
+
+## v2.34 (29/12/2026) — Xếp lại màn chụp, nút kính trong suốt
+- Người dùng gửi ảnh màn hình iPhone (2.33): muốn nút nhỏ lại, trong suốt, chữ rõ, bố cục đẹp; thông báo và nút Xem / Xóa đang đè lên khung quét.
+- Hình camera nay nằm giữa dòng nhắc và hàng nút (`--tren`, `--duoi`; `camRect` tính theo vị trí thẻ video), không gì đè lên khung quét. Hàng dưới có năm nút: Xem lại, Xóa, Chụp, Camera máy, Xong. Thông báo Chụp lại / Hoàn tác có chỗ riêng phía trên hàng nút.
+- Ảnh màn hình cho biết camera trong app trên iPhone của người dùng nhận 3024×4032 (đủ 12 MP), không phải mức thấp như từng suy đoán.
+- Đã thử: Chrome giả lập 390×844, 430×873, 320×568 trên nền tối và giấy trắng; các ca chụp, xóa, hoàn tác, chụp lại, tạo PDF như v2.32. CHƯA thử: iPhone thật.
