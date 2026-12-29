@@ -232,3 +232,11 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Giao diện: nền xanh – tím nhạt, thẻ trắng, nút chuyển sắc, tiêu đề lớn, nhãn phiên bản, hình minh họa khi trống; theo phong cách ảnh mẫu người dùng gửi. Thanh dưới có dòng "Tác giả: Trần Hữu Quyết". Không đổi `id`, khóa lưu trữ, dữ liệu. CSS mới là khối v2.31 cuối thẻ style.
 - Đã thử: Chrome giả lập 390×844, 320×568, 1280×800 (thêm trang, đọc số, tạo PDF, Kho, trình sửa); WebKitGTK (thêm trang, dựng ảnh, tạo PDF). Ảnh thử là văn bản giả và 2 trang thật chụp lại giả lập.
 - CHƯA thử: iPhone thật, ảnh chụp gốc thật có dấu đỏ.
+
+## v2.32 (29/12/2026) — Xóa, chụp lại ngay trên màn chụp; tự ghi tên file; gỡ Quét tài liệu
+- Người dùng yêu cầu: bỏ đặt tên theo văn bản khi tạo PDF; xóa được ảnh lỗi ngay trên màn chụp hàng loạt; bỏ Quét tài liệu; nút phía dưới lớn hơn.
+- Màn chụp: trước đây chỉ có nút mũi tên quay lại, khó hiểu và chỉ xóa được ảnh cuối. Nay có nút thùng rác "Xóa ảnh cuối" và màn "Xem / Xóa" (`xem…`, `#camXem`): xem từng ảnh, xóa, chụp lại, chỉnh sửa. Xóa có Hoàn tác 6 giây (`camXoa`, `xoaCho`, `xoaHan`). Chụp lại (`cam.thay`) chỉ thay ảnh cũ khi ảnh mới xử lý xong, giữ đúng thứ tự, và không tự chụp. Bấm xóa lúc ảnh vừa chụp còn đang xử lý thì chờ xong mới xóa, tránh xóa nhầm ảnh trước đó.
+- Tên file: ô tên để trống cho người dùng ghi; bỏ trống thì `Scan_ngày_giờ`. Gỡ bộ đọc số ký hiệu (`readHead`, `parseVB`) và nút "Đặt tên theo số ký hiệu" trong Kho. Nút gợi ý số kế tiếp theo tên file gần nhất vẫn còn.
+- Gỡ Quét tài liệu cùng thư mục `so/`, `tudien/`, `pdfjs/`; index.html từ 382 KB còn khoảng 214 KB. Dữ liệu cũ ở IndexedDB `scanvb_ml` trên máy người dùng KHÔNG bị xóa nhưng app không mở và không sao lưu nữa. Muốn lấy lại chức năng: mã ở commit 396a162 (v2.31).
+- Đã thử: Chrome giả lập 390×844 với camera giả (chụp, xóa cuối, xóa giữa, hoàn tác, chụp lại, chụp rồi xóa ngay, tạo PDF 4 trang đúng thứ tự, đổi tên, sao lưu, khôi phục file sao lưu bản cũ, Chuyển Word), bố cục 320×568 và 1280×800. WebKitGTK (nhân Safari) với hình camera giả: chụp, xóa, hoàn tác, chụp lại, tải lại rồi tạo PDF.
+- CHƯA thử: iPhone thật.

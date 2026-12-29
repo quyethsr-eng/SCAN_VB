@@ -6,7 +6,7 @@ App web tiếng Việt "Scan văn bản → PDF", dùng chủ yếu trên iPhone
 
 ## Ràng buộc
 
-- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài chỉ có tesseract.js trong `ocr/` và pdf.js trong `pdfjs/`; bộ đọc chữ số viết tay trong `so/` là mạng tự huấn luyện; từ điển cặp từ trong `tudien/` lấy từ langdata của Tesseract; nguồn, phiên bản, SHA-256 ghi ở `NGUON.md` của từng thư mục, đổi tệp thì cập nhật theo.
+- Mọi xử lý chạy trên máy: không máy chủ, không CDN, không gửi ảnh ra ngoài. Thư viện ngoài chỉ có tesseract.js trong `ocr/`; nguồn, phiên bản, SHA-256 ghi ở `ocr/NGUON.md`, đổi tệp thì cập nhật theo.
 - Repo công khai: không commit ảnh văn bản thật hay dữ liệu hồ sơ. Ảnh thử phải là ảnh giả tự tạo.
 - Giữ màu gốc (con dấu đỏ, chữ ký xanh); không tự ép xám hoặc đen trắng.
 
@@ -32,7 +32,7 @@ GitHub Pages phục vụ các tệp ở gốc repo, nhánh `main`. Mỗi bản m
 2. `CACHE` (và chú thích) trong `sw.js`. Service worker trả bản trong bộ nhớ đệm trước, tải bản mới ngầm, nên quên đổi thì iPhone vẫn chạy bản cũ.
 3. Thêm một mục cuối `tien-do.md`.
 
-Tệp trong `ocr/`, `pdfjs/`, `so/` và `tudien/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
+Tệp trong `ocr/` nằm ở cache riêng `scanvb-ocr`, không bị xóa khi đổi `CACHE`. Thay tệp OCR thì phải đổi cả tên `OCRC`.
 
 Hướng dẫn người dùng cập nhật bằng Cài đặt > "Làm mới / cập nhật phần mềm". Không bảo họ xóa dữ liệu trang web của Safari vì sẽ mất toàn bộ Kho.
 
@@ -42,29 +42,21 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Luồng chính:** camera trong app (`camShoot`), camera máy hoặc chọn ảnh (`addFiles`) → `ingestCanvas` tạo trang → `renderPage` (xoay → `warp` nắn phẳng → `enhance` cân sáng, màu) → `pagesToItems` nén từng trang → `buildPDF` tự ghi PDF → `saveDoc` lưu vào Kho.
 
-**Làm rõ bản quét:** `enhance` có hai nhánh. Màu và Xám dùng `clearInk` (v2.31); Đen trắng và mọi đường vào bộ đọc chữ gọi `renderPage({...p,cu:true},…)` để dùng cách cũ, vì độ đúng của bộ đọc được đo trên cách cũ. Sửa `clearInk` thì xem lại dấu đỏ và mực xanh, dễ bị sậm thành nâu, đen.
+**Làm rõ bản quét:** `enhance` có hai nhánh. Màu và Xám dùng `clearInk` (v2.31); Đen trắng dùng cách cũ. Sửa `clearInk` thì xem lại dấu đỏ và mực xanh, dễ bị sậm thành nâu, đen.
 
 **Hai loại dữ liệu**, trong IndexedDB `scanvb`:
 - `pages`: trang đang làm. Giữ ảnh nguồn cùng thông số chỉnh sửa (`corners` tỉ lệ 0–1 theo ảnh đã xoay, `rot`, `mode`, `sharp`…); ảnh kết quả luôn dựng lại từ nguồn, nên chỉnh sửa không làm hỏng ảnh gốc. Thứ tự trang nằm ở localStorage `scanvb_order`.
 - `docs`: file PDF trong Kho (blob, ảnh nhỏ, `ho` = hồ sơ, `deleted` = đang ở Thùng rác, tự xóa sau 30 ngày). Lúc khởi động tách thành hai mảng `docs` và `trash`. Thêm trường mới cho file thì sửa cả `backupAll` và `restoreFrom`, nếu không sao lưu sẽ mất trường đó.
 
-**Ghi dữ liệu:** `dbOp`/`mlTx` tự mở lại kho một lần khi iPhone ngắt kết nối, vẫn lỗi thì ném ra; đừng nuốt lỗi khi ghi `docs`. Trên Safari, blob lấy từ kho hỏng sau khi nối lại kho rồi ghi đè dòng của nó, nên ghi `pages`, `docs` phải qua `dbGhi` (lấy lại blob sau khi ghi). Lỗi này không hiện trên Chrome; thử bằng WebKitGTK. Thêm file vào Kho bằng `docAdd` (ghi xong mới hiện). `draftDocId` cho biết trang đang làm đã tạo ra file nào để tạo lại thì thay file đó; `saveOrder` xóa nó khi hết trang, nếu không tài liệu mới sẽ ghi đè file cũ.
+**Ghi dữ liệu:** `dbOp` tự mở lại kho một lần khi iPhone ngắt kết nối, vẫn lỗi thì ném ra; đừng nuốt lỗi khi ghi `docs`. Trên Safari, blob lấy từ kho hỏng sau khi nối lại kho rồi ghi đè dòng của nó, nên ghi `pages`, `docs` phải qua `dbGhi` (lấy lại blob sau khi ghi). Lỗi này không hiện trên Chrome; thử bằng WebKitGTK. Thêm file vào Kho bằng `docAdd` (ghi xong mới hiện). `draftDocId` cho biết trang đang làm đã tạo ra file nào để tạo lại thì thay file đó; `saveOrder` xóa nó khi hết trang, nếu không tài liệu mới sẽ ghi đè file cũ.
 
 **`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
 
-**OCR** nạp khi cần, dùng ở hai nơi: `readHead` → `parseVB` gợi ý loại/số/ngày từ nửa trên trang đầu (đọc hai lần, chữ số chỉ điền khi hai lần giống nhau, chữ viết tay thì để trống); `docToDocx` chuyển PDF sang Word, trong đó `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
+**OCR** nạp khi cần, chỉ dùng cho `docToDocx` chuyển PDF sang Word: `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
 
-**Quét tài liệu** (khối cuối phần script, tiền tố `ml`): mỗi trang là một dòng, `mlRead` = `readHead` + `mlParse` (tách tên loại, trích yếu, ký hiệu, tác giả) → màn soát `mlOpen` → `mlDocx` điền vào bản sao file Word mẫu. Dữ liệu ở IndexedDB riêng `scanvb_ml` (`rows`, `kv` giữ file mẫu riêng, chữ đã nhớ và ảnh từng trang ở khóa `anh:<id>` dạng ArrayBuffer; đọc, ghi ảnh qua `mlAnh`, `mlDatAnh`, không để blob trong `rows`); Sao lưu gói cả hai vào `quet-tai-lieu/` trong file .zip. Mẫu Word mặc định do `mlMauSan` dựng đúng theo mẫu người dùng gửi; `mlRieng` = đang dùng file mẫu riêng. Số, ngày, tháng luôn tô đỏ để so với ảnh vì bộ đọc từng trả chữ số viết tay sai với điểm cao; đừng bỏ bước này. `mlVote` so ký hiệu cơ quan và tác giả giữa các trang, không gán sẵn tên xã trong mã.
+**Đã gỡ ở v2.32 theo yêu cầu người dùng:** Quét tài liệu (mục lục Word, đọc chữ số viết tay) và đặt tên file theo số ký hiệu; tên file do người dùng tự ghi. Mã cũ ở commit 396a162. IndexedDB `scanvb_ml` trên máy người dùng còn dữ liệu cũ: đừng tự xóa.
 
-**Ảnh chụp lẫn thứ khác:** `mlRead` đọc lần đầu, `mlQuocHieu` tìm dòng quốc hiệu, `mlTimTo` suy ra vùng tờ giấy (tỉ lệ đo từ trang thật; trang đã gọn trả null và không đọc lại), `mlCatTo` cắt và xoay một bản tạm để `mlRead1` đọc. Khung `r.box` đổi về tọa độ ảnh gốc bằng `mlVeGoc`; `r.vung` là vùng tờ giấy cho màn soát. Không cắt ảnh lưu trong kho. Trang chụp ngang, ngược: `mlHuong` thử ba chiều khi đọc ra quá ít chữ, `mlXoay` xoay luôn ảnh lưu (chỉ xoay, không cắt).
-
-**Chữ số viết tay** (khối "ĐỌC CHỮ SỐ VIẾT TAY"): `soVung` tìm dòng Số, dòng ngày, góc tờ số từ tọa độ chữ máy đọc → `soCat` cắt ảnh cao 64, chữ in cỡ 27 → `soRun` chạy mạng trong `so/` ở Web Worker (`soMoHinh`, `soTinh` được chép nguyên văn sang worker, không dùng biến ngoài) → `soBeam` cho nhiều cách đọc → `mlSoVote` xét chéo thứ tự tăng dần giữa các trang (`soChuoi`). Chỉ điền khi xác suất từ 0,5; các cách đọc khác thành nút gợi ý. `mlVote` chạy lại sau mỗi trang đọc xong và mỗi lần người dùng xác nhận; không bao giờ đổi ô có `r.tay`.
-
-**Soát chính tả trích yếu** (khối giữa `/*TD*/` và `/*/TD*/`): `mlSoatTri` đọc thêm vùng trích yếu ở hai cỡ chữ → `tdSoat` so các lần đọc bằng từ điển cặp từ → `r.nt` (chữ nghi sai và gợi ý), `r.sua` (chỗ đã tự sửa). `tdBo` được chép nguyên văn sang worker (`tdMo`) nên không dùng biến ngoài tham số. Tên riêng và số chỉ gợi ý, đừng cho từ điển tự thay. `bad.tri === ML_CHU` nghĩa là chỉ vài chữ nghi sai: ô viền vàng, Word chỉ tô đỏ các chữ đó. `td.hoc` là chữ người dùng đã sửa, có trong sao lưu. Màn Soát nhanh (`mlNh…`, `#ovMlN`) gom `r.nt` của mọi trang, cắt mẩu ảnh theo `nt[].b`; chỉ học khi đóng màn. Sửa phần đọc thì đo cả Chrome lẫn WebKitGTK, kết quả hai nhân khác nhau.
-
-**Tên cá nhân sau trích yếu** (khối giữa `/*TN*/` và `/*/TN*/`): `tnDoc` ghi thêm “: Ông …” vào `r.f.tri` và một mục `r.nt` có `ten:true`. Văn bản tập thể (`TN_TAPTHE`) không ghi; tên thiếu, đếm không chắc thì để “…”, không đoán. Tên không đưa vào `td.hoc` (`mlBoTen`). Họ và mẫu câu trong mã là chung, không ghi tên người thật.
-
-**Đừng làm khựng màn hình:** tính toán nặng phải ở worker. `mlRun` chỉ chạy khi đang ở mục Quét tài liệu; `setView` sang mục khác hoặc `openCam` gọi `mlTam` để đóng các worker ngay, quay lại thì đọc tiếp. `mlRender` chỉ vẽ lại dòng đổi; `mlBan`/`mlXa` gom việc ghi vì mỗi dòng kèm cả ảnh trang.
+**Xóa, chụp lại trên màn chụp:** `camXoa` bỏ trang khỏi danh sách ngay nhưng dòng trong kho chờ `xoaHan` (6 giây, đóng camera hoặc rời app) để còn Hoàn tác. `camLai` đặt `cam.thay`; `camDat` chỉ thay ảnh cũ khi ảnh mới xong. Khi `cam.thay` có giá trị thì không tự chụp.
 
 **Bộ nhớ trên iPhone:** canvas lớn được giải phóng bằng cách đặt `c.width=1` ngay sau khi dùng; giữ thói quen này khi thêm bước xử lý ảnh.
 
