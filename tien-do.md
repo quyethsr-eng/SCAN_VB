@@ -266,3 +266,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Xuất Excel: STT, tên file, ngày quét (kiểu ngày thật), số trang, hồ sơ; theo đúng bộ lọc đang xem, có chọn file thì chỉ xuất file đã chọn.
 - Đã thử: Chrome giả lập 390×844, 320×568 với camera giả và văn bản giả (chụp nhanh rồi đổi văn bản, chụp lại, xóa, hoàn tác, camera máy, tách, gộp, tạo lại, trang đang làm của bản cũ, ghép, sao lưu, khôi phục, tìm, Excel mở bằng openpyxl và LibreOffice). WebKitGTK (nhân Safari): tách, gộp, ngắt kho, tạo 2 PDF có chữ, tải lại, tìm.
 - CHƯA thử: iPhone thật; Excel trên iPhone và Microsoft Excel; tìm trên văn bản thật.
+
+## v2.37 (30/12/2026) — Bảng Cài đặt làm lại
+- Người dùng gửi ảnh màn hình iPhone (2.36): các nút Thùng rác, Thử độ nét… đơn điệu, muốn bố cục hiện đại, dễ thao tác.
+- `#ovMenu` nay là bảng trượt từ dưới lên, tiêu đề và nút đóng luôn ở trên, chạm ra ngoài thì đóng. Ba nhóm: Chụp và quét, Dữ liệu (dung lượng, ngày sao lưu gần nhất, Sao lưu, Khôi phục, Thùng rác có số file), Công cụ. Câu giải thích đổi theo lựa chọn đang bật (`syncCap`).
+- Giữ nguyên `id` các nút, cài đặt và dữ liệu. CSS dùng lớp `.cd`; lớp `.menu` vẫn dùng cho các hộp khác.
+- Đã thử: Chrome giả lập 430×873, 390×760, 320×568, 1280×800: mở từng nút, lưu lựa chọn, hỏi trước khi xóa; chạy lại các ca chụp, tạo PDF. CHƯA thử: iPhone thật.

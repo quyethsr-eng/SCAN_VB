@@ -19,7 +19,8 @@
   - Lưu trong máy: IndexedDB 'scanvb' (kho 'pages' = trang đang làm dở, kho 'docs' = các bản PDF đã scan).
   - IndexedDB 'scanvb_tim' (2.36): chữ rút sẵn từ PDF để tìm nhanh, xóa đi thì app tự dựng lại.
   - Khóa localStorage: scanvb_settings, scanvb_order, scanvb_ten, scanvb_lastBackup (tiền tố scanvb_).
-  Nhật ký: 2.36 - Chụp cả xấp, tách nhiều file: nút Văn bản mới trên màn chụp, Tách / Gộp lên trong Đang làm, tạo mỗi văn bản một PDF. Tìm trong Kho theo cả nội dung (file đã đọc chữ), đọc chữ hàng loạt. Xuất danh sách Kho ra Excel.
+  Nhật ký: 2.37 - Bảng Cài đặt làm lại: chia nhóm Chụp và quét, Dữ liệu, Công cụ; nút có biểu tượng màu, thanh dung lượng, ngày sao lưu gần nhất, số trang đang làm; giải thích ngắn theo lựa chọn đang bật.
+  2.36 - Chụp cả xấp, tách nhiều file: nút Văn bản mới trên màn chụp, Tách / Gộp lên trong Đang làm, tạo mỗi văn bản một PDF. Tìm trong Kho theo cả nội dung (file đã đọc chữ), đọc chữ hàng loạt. Xuất danh sách Kho ra Excel.
   2.35 - Màn Đang làm gọn lại: Xem trước, Tạo PDF nằm trong dải mỏng nền đặc sát thanh dưới, không đè lên nút của trang; Màu sắc, Rõ chữ, Phẳng nền thu về hai hàng; bốn nút thêm trang xếp một hàng.
   2.34 - Màn chụp xếp lại: năm nút tròn kính trong suốt có nhãn ở một hàng dưới, không nút hay thông báo nào đè lên khung quét.
   2.33 - PDF tìm được chữ: lớp chữ ẩn trên ảnh, bật khi Tạo PDF hoặc làm cho file có sẵn trong Kho. Ghép 2 mặt CCCD, thẻ, giấy tờ vào một trang A4.
@@ -370,6 +371,26 @@ input[type=range]{accent-color:#4f46e5}
 .tenvb{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;margin-top:10px}.tenvb img{width:40px;height:54px;object-fit:contain;background:#e7ecf9;border-radius:4px}.tenvb b{font-size:13px;font-weight:600}.tenvb input{margin-top:2px}
 .doc .tk{font-size:12.5px;line-height:1.4;color:#39436b;margin-top:3px;overflow-wrap:anywhere}.tk mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .timg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}.timg button{flex:none}
+/* ===== v2.37: bảng Cài đặt chia nhóm. Dùng lớp .cd riêng, không dùng .menu ===== */
+#ovMenu .sheet{margin:auto auto 0;width:min(100vw,600px);max-height:calc(100dvh - 12px - var(--sat));border-radius:24px 24px 0 0;padding:0 14px calc(14px + var(--sab));background:#f1f4fe;overscroll-behavior:contain}
+@media(min-width:620px){#ovMenu .sheet{margin:auto;border-radius:24px;max-height:94vh}}
+#ovMenu.show .sheet{animation:cdLen .22s ease-out}@keyframes cdLen{from{transform:translateY(40px);opacity:.3}}@media(prefers-reduced-motion:reduce){#ovMenu.show .sheet{animation:none}}
+.cdh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -14px;padding:12px 14px 8px;background:#f1f4fe}.cdh h3{margin:0!important;font-size:21px!important;font-weight:700}
+.cdh button{margin-left:auto;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:0;background:#dfe5fb;color:#39436b}.cdh button svg{width:20px;height:20px}
+.cd h4{margin:10px 4px 6px;font-size:13px;font-weight:700;color:#4338ca}
+.cg{background:#fff;border:1px solid #e1e6f5;border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.ci{position:relative;flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff}.ci svg{width:21px;height:21px}
+.ci.xd{background:linear-gradient(135deg,#3b8cff,#1f5fe0)}.ci.ti{background:linear-gradient(135deg,#9a6bff,#6a3df0)}.ci.lu{background:linear-gradient(135deg,#22b48a,#0b8465)}.ci.ca{background:linear-gradient(135deg,#ff9d4d,#e26a13)}.ci.do{background:linear-gradient(135deg,#f0666c,#c62f36)}
+.cr{display:grid;grid-template-columns:36px 1fr auto;align-items:center;column-gap:10px;row-gap:2px;padding:9px 12px}.cr+.cr,.cn+.cn{border-top:1px solid #e9edf9}
+.cr>b{font-size:14.5px;font-weight:600;line-height:1.2}.cr .seg{width:172px;padding:3px;border-radius:11px}.cr .seg button{min-height:34px;padding:2px 3px;font-size:13px;border-radius:8px;white-space:nowrap}
+.cr small{grid-column:2/4}.cr small,.cn small,.cs small{font-size:12.5px;line-height:1.35;color:#525d7a;font-weight:400}
+.cs{padding:12px 14px 4px}.cs>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#525d7a}.cs b{font-size:15px;color:var(--ink)}
+.cv{height:8px;border-radius:8px;background:#e3e8fa;overflow:hidden;margin:7px 0 6px}.cv i{display:block;height:100%;width:0;border-radius:8px;background:var(--grad)}
+.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 12px 12px}.c3 button{flex-direction:column;gap:6px;min-height:78px;padding:8px 2px;border-radius:14px;border:1px solid #dfe5f8;background:#f7f9ff;font-size:13.5px;font-weight:600;box-shadow:none}
+.c3 em{position:absolute;top:-9px;right:-17px;min-width:20px;height:20px;padding:0 5px;border:2px solid #f7f9ff;box-sizing:content-box;border-radius:12px;background:#c62f36;color:#fff;font:700 12px/20px inherit;font-style:normal;font-size:12px;line-height:20px;text-align:center}.c3 em:empty{display:none}
+.cn{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:58px;padding:8px 12px;border:0;border-radius:0;background:#fff;text-align:left;box-shadow:none}.cn:active{background:#eef2ff}.ct2{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ct2 b{font-size:14.5px;font-weight:600;line-height:1.25}.cn .chv{flex:none;width:18px;height:18px;color:#7a86a8}.cn.danger b{color:#c62f36}.cn:disabled{opacity:1}.cn:disabled .ci{background:#aab3cc}.cn:disabled b{color:#6a7492}.cn:disabled .chv{visibility:hidden}
+.cf{display:flex;gap:8px;align-items:flex-start;padding:10px 6px 0;font-size:12.5px;line-height:1.4;color:#525d7a}.cf svg{flex:none;width:18px;height:18px;color:#0b8465}
+@media(max-width:359px){.cr{padding:8px 9px;column-gap:7px}.cr .seg{width:150px}.cr .seg button{font-size:12px;letter-spacing:-.02em}.cr>b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -501,13 +522,27 @@ input[type=range]{accent-color:#4f46e5}
   <button id="dcDocx">Chuyển sang Word (.docx) bằng OCR</button><button id="dcChu">Làm PDF tìm được chữ</button><button id="dcZip">Nén để gửi (giảm dung lượng)</button><button id="dcPages">Quản lý trang (thêm, xóa, sắp xếp, tách)</button><button id="dcShare">Lưu vào Tệp / Chia sẻ</button><button id="dcRename">Đổi tên</button><button id="dcDel" class="danger">Xóa khỏi Kho</button>
   <div class="btns"><button id="dcClose">Đóng</button></div></div></div>
 <!-- Menu -->
-<div class="ov" id="ovMenu"><div class="sheet menu">
-  <h3>Menu</h3>
-  <div class="note">Mọi xử lý chạy ngay trên máy của bạn. Ảnh không được tải lên mạng.</div>
-  <div class="note" style="margin-top:0">Nút máy ảnh ở giữa thanh dưới sẽ mở:</div><div class="seg" id="segCap" style="margin-top:6px"><button data-v="batch">Quét hàng loạt</button><button data-v="native">Camera máy</button></div><div class="note" style="margin-top:10px">Khung quét mặc định:</div><div class="seg" id="segFrame" style="margin-top:6px"><button data-v="rect">Vuông góc</button><button data-v="auto">Tự dò viền</button></div><div class="note">“Vuông góc”: khung chữ nhật cố định, chụp xong chỉnh lại bằng nút Cắt viền (có nút Tự dò viền). Áp dụng cho ảnh chụp bằng camera máy và ảnh chọn từ thư viện.</div><div class="note" style="margin-top:10px">Khung trên camera trong app:</div><div class="seg" id="segCamD" style="margin-top:6px"><button data-v="0">Cố định (mượt)</button><button data-v="1">Tự dò (thử)</button></div><div class="note">“Quét hàng loạt” chụp liên tiếp nhiều trang, có khung dò viền trực tiếp (độ phân giải tuỳ máy). “Camera máy” cho ảnh nét nhất, mỗi lần một trang.</div><button id="mnTrash">Thùng rác</button><button id="mnTest">Thử độ nét camera</button><button id="mnBackup">Sao lưu Kho (file .zip)</button><button id="mnRestore">Khôi phục từ file sao lưu</button><input type="file" id="inRestore" accept=".zip,application/zip" hidden><button id="mnClear" class="danger">Xóa các trang đang làm</button><div class="note" id="mnStore"></div>
-  <button id="mnRefresh">Làm mới / cập nhật phần mềm</button>
-  <div class="note" id="mnInfo"></div>
-  <div class="btns"><button id="mnClose">Đóng</button></div>
+<div class="ov" id="ovMenu"><div class="sheet cd" role="dialog" aria-label="Cài đặt">
+  <div class="cdh"><h3>Cài đặt</h3><span class="vpill" id="mnVer"></span><button id="mnClose" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h4>Chụp và quét</h4>
+  <div class="cg">
+    <div class="cr"><span class="ci xd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Nút máy ảnh</b><div class="seg" id="segCap"><button data-v="batch">Quét loạt</button><button data-v="native">Camera máy</button></div><small id="hCap"></small></div>
+    <div class="cr"><span class="ci ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></svg></span><b>Khung cắt</b><div class="seg" id="segFrame"><button data-v="rect">Vuông góc</button><button data-v="auto">Dò viền</button></div><small id="hFrame"></small></div>
+    <div class="cr"><span class="ci lu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M3 12h18"/></svg></span><b>Khung khi quét</b><div class="seg" id="segCamD"><button data-v="0">Cố định</button><button data-v="1">Tự dò</button></div><small id="hCamD"></small></div>
+  </div>
+  <h4>Dữ liệu</h4>
+  <div class="cg">
+    <div class="cs"><div><b id="mnKho"></b><span id="mnStore"></span></div><div class="cv"><i id="mnBarI"></i></div><small id="mnLast"></small></div>
+    <div class="c3"><button id="mnBackup"><span class="ci xd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Sao lưu</button><button id="mnRestore"><span class="ci lu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>Khôi phục</button><button id="mnTrash"><span class="ci ca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><em id="mnTrN"></em></span>Thùng rác</button></div>
+    <input type="file" id="inRestore" accept=".zip,application/zip" hidden>
+  </div>
+  <h4>Công cụ</h4>
+  <div class="cg">
+    <button id="mnRefresh" class="cn"><span class="ci xd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span class="ct2"><b>Làm mới / cập nhật phần mềm</b><small id="mnRefreshS">Kho và trang đang làm vẫn giữ nguyên</small></span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="mnTest" class="cn"><span class="ci ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></span><span class="ct2"><b>Thử độ nét camera</b><small id="mnTestS">So camera trong app với camera máy</small></span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="mnClear" class="cn danger"><span class="ci do"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9.5 12l5 5M14.5 12l-5 5"/></svg></span><span class="ct2"><b>Xóa các trang đang làm</b><small id="mnClearS"></small></span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="cf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Ảnh xử lý ngay trên máy, không tải lên mạng. Đừng xóa “dữ liệu trang web” trong Safari vì sẽ mất Kho.</span></div>
 </div></div>
 
 <!-- Thùng rác -->
@@ -582,7 +617,7 @@ input[type=range]{accent-color:#4f46e5}
 
 <script>
 'use strict';
-const VERSION = '2.36';
+const VERSION = '2.37';
 const MAXSIDE = 4096;           // cạnh dài tối đa của ảnh nguồn lưu trong máy
 const QUAL = { low:{long:1754,jq:0.70}, mid:{long:2339,jq:0.80}, high:{long:2923,jq:0.84}, max:{long:3508,jq:0.88} };   // jq = mức JPEG cao nhất; mỗi trang được tự hạ thấp thêm nếu mắt không phân biệt được (encodeFit)
 
@@ -1283,7 +1318,8 @@ $('#fLay').addEventListener('change',()=>{ $('#fLayN').style.display=+$('#fLay')
 /* ---------- OCR chạy trên máy (tesseract.js nhúng sẵn trong thư mục ocr/, không gọi mạng ngoài): chỉ còn dùng cho Chuyển sang Word ---------- */
 function loadScript(src){ return new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=()=>no(new Error('Không tải được '+src)); document.head.appendChild(e); }); }
 function simdOK(){ try{ return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); }catch(e){ return false; } }
-$('#btnMenu').onclick=()=>{ syncCap(); $('#mnTrash').textContent='Thùng rác'+(trash.length?` (${trash.length})`:''); $('#mnInfo').textContent='Phiên bản '+VERSION+'. Để cập nhật bản mới, bấm “Làm mới / cập nhật phần mềm”: chỉ xóa bộ nhớ đệm của phần mềm, các file trong Kho và trang đang làm vẫn còn. Không xóa “dữ liệu trang web” của Safari vì sẽ mất Kho.'; $('#ovMenu').classList.add('show'); };
+$('#btnMenu').onclick=()=>{ syncCap(); const n=trash.length, m=pages.length, t=+localStorage.getItem('scanvb_lastBackup')||0; $('#mnTrN').textContent=n||''; $('#mnTrash').setAttribute('aria-label',n?`Thùng rác, ${n} file`:'Thùng rác'); $('#mnVer').textContent='v'+VERSION; $('#mnKho').textContent=docs.length+' file trong Kho'; $('#mnLast').textContent=t?'Sao lưu gần nhất: '+new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):'Chưa sao lưu lần nào'; $('#mnClearS').textContent=m?`${m} trang chưa tạo PDF. File trong Kho không đổi`:'Chưa có trang nào đang làm'; $('#mnClear').disabled=!m; $('#ovMenu').classList.add('show'); $('#ovMenu .sheet').scrollTop=0; };
+$('#ovMenu').addEventListener('click',e=>{ if(e.target.id==='ovMenu') $('#ovMenu').classList.remove('show'); });
 $('#mnClose').onclick=()=>$('#ovMenu').classList.remove('show');
 $('#mnClear').onclick=async()=>{ $('#ovMenu').classList.remove('show'); if(!pages.length) return toast('Chưa có trang nào'); if(!await ask('Xóa các trang đang làm?','Chỉ xóa các trang chưa tạo PDF. Các file trong Kho không bị ảnh hưởng.')) return; pages=[]; await dbClear(); saveOrder(); render(); };
 async function refreshApp(){   // mất mạng mà xóa bộ nhớ đệm thì app không mở lại được: thử mạng trước (HEAD để service worker không trả bản đã lưu). Giữ bộ đọc chữ (scanvb-ocr) để khỏi tải lại
@@ -1508,7 +1544,8 @@ async function restoreFrom(file){
   }catch(e){ toast((add?`Mới khôi phục được ${add} file, dừng vì: `:'Không khôi phục được: ')+loiLuu(e),6000); }
   unbusy(); setView('lib');
 }
-async function storeInfo(){ try{ const e=await navigator.storage.estimate(); return `Đã dùng ${fmtSize(e.usage)} / ${fmtSize(e.quota)} bộ nhớ trình duyệt.`; }catch(x){ return ''; } }
+function gonSize(n){ return n>=1073741824?(n/1073741824).toLocaleString('vi-VN',{maximumFractionDigits:1})+' GB':(n/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB'; }
+async function storeInfo(){ let u=0,q=0; try{ const e=await navigator.storage.estimate(); u=e.usage||0; q=e.quota||0; }catch(x){} $('#mnStore').textContent=q?`${gonSize(u)} / ${gonSize(q)}`:''; $('#mnBarI').style.width=q?Math.max(2,Math.min(100,u/q*100))+'%':'0'; }
 
 $('#tabHome').onclick=()=>setView('home'); $('#tabLib').onclick=()=>setView('lib'); $('#tabDraft').onclick=()=>setView('draft');
 function startCapture(){ if(settings.capMode==='native') $('#inCam').click(); else openCam(); }
@@ -1516,7 +1553,10 @@ $('#tabCam').onclick=startCapture; $('#tabMore').onclick=()=>$('#btnMenu').oncli
 $('#qHome').addEventListener('input',renderLib); $('#recAll').onclick=()=>setView('lib'); $('#resumeGo').onclick=()=>setView('draft');
 $('#tlScan').onclick=()=>openCam(); $('#tlNative').onclick=()=>$('#inCam').click(); $('#tlPick').onclick=()=>$('#inPick').click(); $('#tlThe').onclick=$('#btnThe').onclick=theMo;
 $('#tlBackup').onclick=backupAll; $('#tlRestore').onclick=()=>$('#inRestore').click(); $('#tlUpdate').onclick=refreshApp; $('#tlSet').onclick=()=>$('#btnMenu').onclick();
-function syncCap(){ document.querySelectorAll('#segCap button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.capMode)); document.querySelectorAll('#segFrame button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.frame)); document.querySelectorAll('#segCamD button').forEach(b=>b.classList.toggle('on',b.dataset.v===(settings.camDetect?'1':'0'))); }
+function syncCap(){ document.querySelectorAll('#segCap button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.capMode)); document.querySelectorAll('#segFrame button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.frame)); document.querySelectorAll('#segCamD button').forEach(b=>b.classList.toggle('on',b.dataset.v===(settings.camDetect?'1':'0')));
+  $('#hCap').textContent=settings.capMode==='native'?'Ảnh nét nhất, mỗi lần chụp một trang.':'Chụp liên tiếp nhiều trang ngay trong app.';
+  $('#hFrame').textContent=settings.frame==='auto'?'Tự tìm mép giấy ở ảnh camera máy, ảnh thư viện.':'Khung chữ nhật cố định, chỉnh lại sau khi chụp.';
+  $('#hCamD').textContent=settings.camDetect?'Khung chạy theo mép giấy khi quét loạt, đang thử nghiệm.':'Khung đứng yên khi quét loạt, hình mượt.'; }
 $('#segFrame').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.frame=b.dataset.v; saveSettings(); syncCap(); });
 $('#segCamD').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.camDetect=b.dataset.v==='1'; saveSettings(); syncCap(); });
 $('#segCap').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings.capMode=b.dataset.v; saveSettings(); syncCap(); toast(settings.capMode==='batch'?'Nút giữa: Quét hàng loạt':'Nút giữa: Camera máy',2000); });
@@ -1530,7 +1570,7 @@ $('#dcRename').onclick=()=>{ $('#ovDoc').classList.remove('show'); renameDoc(cur
 $('#dcDel').onclick=()=>{ $('#ovDoc').classList.remove('show'); delDocs([curDoc.id]); };
 $('#bkNow').onclick=backupAll; $('#mnBackup').onclick=()=>{ $('#ovMenu').classList.remove('show'); backupAll(); };
 $('#mnRestore').onclick=()=>$('#inRestore').click(); $('#inRestore').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; $('#ovMenu').classList.remove('show'); if(f) restoreFrom(f); });
-const _menu=$('#btnMenu').onclick; $('#btnMenu').onclick=async()=>{ _menu(); $('#mnStore').textContent=await storeInfo(); };
+const _menu=$('#btnMenu').onclick; $('#btnMenu').onclick=async()=>{ _menu(); await storeInfo(); };
 
 /* ================= CAMERA TRỰC TIẾP (v2.1) ================= */
 const cam={stream:null,timer:0,prev:null,stable:0,armed:true,list:[],shots:0,busy:false,lastMove:0,paused:false};
