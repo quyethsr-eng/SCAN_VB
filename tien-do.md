@@ -259,3 +259,10 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Nguyên nhân khoảng trống dưới hai nút: `.bar` cộng `--sab` ở đáy dù đã nằm trên thanh dưới. Nay `#barDraft` là dải mỏng nền đặc sát thanh dưới, nút cao 40.
 - Màu, Rõ chữ, Phẳng nền còn hai hàng (cao khoảng 100 thay cho khoảng 207 điểm). Bốn nút thêm trang một hàng; dòng hướng dẫn ẩn khi đã có trang. Không đổi `id`, dữ liệu.
 - Đã thử: Chrome giả lập 430×932, 390×844 (có `--sab` 34), 320×568, 1280×800. Thử kích thước máy có tai thỏ thì phải đặt `--sab`, nếu không sẽ không thấy lỗi trên. CHƯA thử: iPhone thật.
+
+## v2.36 (30/12/2026) — Chụp cả xấp tách nhiều file, tìm theo nội dung, xuất Excel
+- Người dùng chọn ba ý nâng cấp. Màn chụp: nút "Văn bản mới" ở hàng dưới (thay chỗ "Camera máy", nút này chuyển lên cạnh nút đóng). Đang làm: chia theo văn bản, có "Tách", "Gộp lên trên", mũi tên ở mép chuyển trang sang văn bản bên cạnh. Hộp Tạo PDF có ô tên cho từng văn bản; bỏ trống thì `Scan_ngày_giờ_01`…
+- Tìm trong Kho và Trang chủ theo cả nội dung file đã đọc chữ: không phân biệt dấu, khớp từ đầu chữ, hiện số trang và đoạn chữ. Dưới kết quả có nút đọc chữ hàng loạt cho file chưa đọc, dừng được giữa chừng.
+- Xuất Excel: STT, tên file, ngày quét (kiểu ngày thật), số trang, hồ sơ; theo đúng bộ lọc đang xem, có chọn file thì chỉ xuất file đã chọn.
+- Đã thử: Chrome giả lập 390×844, 320×568 với camera giả và văn bản giả (chụp nhanh rồi đổi văn bản, chụp lại, xóa, hoàn tác, camera máy, tách, gộp, tạo lại, trang đang làm của bản cũ, ghép, sao lưu, khôi phục, tìm, Excel mở bằng openpyxl và LibreOffice). WebKitGTK (nhân Safari): tách, gộp, ngắt kho, tạo 2 PDF có chữ, tải lại, tìm.
+- CHƯA thử: iPhone thật; Excel trên iPhone và Microsoft Excel; tìm trên văn bản thật.

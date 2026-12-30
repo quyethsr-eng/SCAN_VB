@@ -48,13 +48,17 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 - `pages`: trang đang làm. Giữ ảnh nguồn cùng thông số chỉnh sửa (`corners` tỉ lệ 0–1 theo ảnh đã xoay, `rot`, `mode`, `sharp`…); ảnh kết quả luôn dựng lại từ nguồn, nên chỉnh sửa không làm hỏng ảnh gốc. Thứ tự trang nằm ở localStorage `scanvb_order`.
 - `docs`: file PDF trong Kho (blob, ảnh nhỏ, `ho` = hồ sơ, `deleted` = đang ở Thùng rác, tự xóa sau 30 ngày). Lúc khởi động tách thành hai mảng `docs` và `trash`. Thêm trường mới cho file thì sửa cả `backupAll` và `restoreFrom`, nếu không sao lưu sẽ mất trường đó.
 
-**Ghi dữ liệu:** `dbOp` tự mở lại kho một lần khi iPhone ngắt kết nối, vẫn lỗi thì ném ra; đừng nuốt lỗi khi ghi `docs`. Trên Safari, blob lấy từ kho hỏng sau khi nối lại kho rồi ghi đè dòng của nó, nên ghi `pages`, `docs` phải qua `dbGhi` (lấy lại blob sau khi ghi). Lỗi này không hiện trên Chrome; thử bằng WebKitGTK. Thêm file vào Kho bằng `docAdd` (ghi xong mới hiện). `draftDocId` cho biết trang đang làm đã tạo ra file nào để tạo lại thì thay file đó; `saveOrder` xóa nó khi hết trang, nếu không tài liệu mới sẽ ghi đè file cũ.
+**Ghi dữ liệu:** `dbOp` tự mở lại kho một lần khi iPhone ngắt kết nối, vẫn lỗi thì ném ra; đừng nuốt lỗi khi ghi `docs`. Trên Safari, blob lấy từ kho hỏng sau khi nối lại kho rồi ghi đè dòng của nó, nên ghi `pages`, `docs` phải qua `dbGhi` (lấy lại blob sau khi ghi). Lỗi này không hiện trên Chrome; thử bằng WebKitGTK. Thêm file vào Kho bằng `docAdd` (ghi xong mới hiện). `vbDoc` (mã văn bản → id file) cho biết văn bản đang làm đã tạo ra file nào để tạo lại thì thay file đó; `saveOrder` xóa nó khi hết trang, nếu không tài liệu mới sẽ ghi đè file cũ.
 
 **`buildPDF` và `docItems` phải khớp nhau.** `docItems` đọc lại ảnh từng trang bằng biểu thức chính quy so đúng chuỗi từ điển ảnh mà `buildPDF` ghi ra; Quản lý trang, ghép/tách, Nén để gửi và Chuyển Word đều dựa vào nó. Đổi định dạng ghi thì các file cũ trong Kho của người dùng vẫn phải đọc được. PDF nén tách lớp (`layerPage`) và PDF từ ngoài không đọc lại được, app chủ ý báo lỗi.
 
 **OCR** nạp khi cần, dùng ở hai nơi: `themChu` (PDF tìm được chữ) và `docToDocx` chuyển PDF sang Word: `pageToParas` tự dựng dòng, đoạn, bảng hai cột từ tọa độ chữ (không dùng đoạn của Tesseract), qua màn Soát lỗi rồi `docxXML`/`buildDocx` tự ghi .docx. Số hiệu, ngày, người ký luôn tô vàng để người dùng đối chiếu, không tự đoán.
 
 **PDF tìm được chữ (v2.33):** `it.chu` là luồng chữ ẩn đã nén của một trang, tọa độ theo khung 1000×1000, ghi ngay trước ảnh của trang; `docItems` nhận ra nhờ `/ScanVB /Chu`. Chép trang sang file khác thì dùng `itemGon`, nếu không sẽ mất chữ. `buildPDF` cần `chuNap()` chạy trước khi có `chu`.
+
+**Nhiều văn bản (v2.36):** `p.vb` là mã văn bản của trang (thiếu = `''`); `vbNhom()` gom các trang liền nhau cùng mã. Các trang cùng mã phải luôn đứng liền nhau: thêm trang bằng `vbChen`, đổi mã bằng `vbDoi`. `vbCho` là văn bản vừa mở chưa có trang; màn chụp chốt mã lúc bấm (`cam.cho`), không lấy lúc xử lý xong. Tên ghi sẵn ở `vbTen` (localStorage `scanvb_ten`).
+
+**Tìm theo nội dung (v2.36):** `docChu` lấy chữ từ lớp chữ ẩn của PDF, lưu tạm ở IndexedDB riêng `scanvb_tim` (dựng lại được, không sao lưu); cỡ file đổi thì rút lại, thay đổi có thể giữ nguyên cỡ (đổi thứ tự trang) phải gọi `timBo`. Lọc Kho luôn qua `libLoc` để danh sách, Chọn tất cả và Xuất Excel khớp nhau. `buildXlsx` tự ghi .xlsx.
 
 **Ghép 2 mặt (v2.33):** `the.m` là hai trang tạm (`tam:true`, không ghi kho) dùng chung trình sửa; trang kết quả có `the:true`, `applyAll` không bật làm phẳng nền cho nó.
 
