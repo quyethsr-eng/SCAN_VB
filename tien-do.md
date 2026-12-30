@@ -253,3 +253,9 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Hình camera nay nằm giữa dòng nhắc và hàng nút (`--tren`, `--duoi`; `camRect` tính theo vị trí thẻ video), không gì đè lên khung quét. Hàng dưới có năm nút: Xem lại, Xóa, Chụp, Camera máy, Xong. Thông báo Chụp lại / Hoàn tác có chỗ riêng phía trên hàng nút.
 - Ảnh màn hình cho biết camera trong app trên iPhone của người dùng nhận 3024×4032 (đủ 12 MP), không phải mức thấp như từng suy đoán.
 - Đã thử: Chrome giả lập 390×844, 430×873, 320×568 trên nền tối và giấy trắng; các ca chụp, xóa, hoàn tác, chụp lại, tạo PDF như v2.32. CHƯA thử: iPhone thật.
+
+## v2.35 (30/12/2026) — Màn Đang làm gọn lại
+- Người dùng gửi ảnh màn hình iPhone (2.34): nút Xem trước, Tạo PDF to và che nút của trang; khối Màu sắc quá to.
+- Nguyên nhân khoảng trống dưới hai nút: `.bar` cộng `--sab` ở đáy dù đã nằm trên thanh dưới. Nay `#barDraft` là dải mỏng nền đặc sát thanh dưới, nút cao 40.
+- Màu, Rõ chữ, Phẳng nền còn hai hàng (cao khoảng 100 thay cho khoảng 207 điểm). Bốn nút thêm trang một hàng; dòng hướng dẫn ẩn khi đã có trang. Không đổi `id`, dữ liệu.
+- Đã thử: Chrome giả lập 430×932, 390×844 (có `--sab` 34), 320×568, 1280×800. Thử kích thước máy có tai thỏ thì phải đặt `--sab`, nếu không sẽ không thấy lỗi trên. CHƯA thử: iPhone thật.
