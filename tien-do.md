@@ -272,3 +272,12 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - `#ovMenu` nay là bảng trượt từ dưới lên, tiêu đề và nút đóng luôn ở trên, chạm ra ngoài thì đóng. Ba nhóm: Chụp và quét, Dữ liệu (dung lượng, ngày sao lưu gần nhất, Sao lưu, Khôi phục, Thùng rác có số file), Công cụ. Câu giải thích đổi theo lựa chọn đang bật (`syncCap`).
 - Giữ nguyên `id` các nút, cài đặt và dữ liệu. CSS dùng lớp `.cd`; lớp `.menu` vẫn dùng cho các hộp khác.
 - Đã thử: Chrome giả lập 430×873, 390×760, 320×568, 1280×800: mở từng nút, lưu lựa chọn, hỏi trước khi xóa; chạy lại các ca chụp, tạo PDF. CHƯA thử: iPhone thật.
+
+## v2.38 (01/01/2027) — Gói hồ sơ: đặt tên nhanh, soát trang, đánh số tờ, xuất trọn bộ
+- Người dùng chọn gói này trong danh sách 12 ý; gói giao diện (kéo thả trang, vuốt file, chế độ tối, đồng bộ bảng) là bản sau.
+- Đặt tên nhanh (`dt…`): chỉ hiện khi có từ hai văn bản. Phần đầu do người dùng gõ, máy thêm số, nối tiếp số lớn nhất cùng phần đầu trong Kho; tên đã tự gõ thì giữ (`tenMay` nhớ tên nào do máy điền). Gợi ý số kế tiếp nay tăng số ở đuôi tên (`HS01_003` → `HS01_004`).
+- Soát trước khi tạo (`soat…`, `#ovSoat`): gom trang mờ, thiếu sáng, trắng, giống nhau; không có thì đi thẳng. Không tự xóa. Trang đã giữ (`p.giu`) không hỏi lại. So giống nhau trên ảnh nhỏ, chỉ với 12 trang đứng trước. Văn bản cùng mẫu in sẵn, chỉ khác tên người vẫn bị nhắc là giống.
+- Đánh số tờ: số là chữ nằm trên ảnh (`it.so`, `/SoTo`), ảnh và chữ ẩn không đổi, bỏ hoặc đánh lại được. Kiểm mọi file đọc được rồi mới ghi. File có `to` = [đầu, cuối], có trong sao lưu; Excel thêm cột "Tờ số" ở cuối khi có file đã đánh số.
+- Xuất trọn bộ: .zip gồm PDF và "Danh sách hồ sơ.xlsx".
+- Đã thử: Chrome giả lập 390×844, 320×568 với văn bản giả (soát, chụp lại, đặt tên, tạo lại, đánh số, nén, ghép, bỏ số, zip, Excel mở bằng openpyxl, sao lưu, khôi phục, tìm chữ). 24 ảnh chụp giả lập: nhận đủ 7 cặp chụp lặp, chỉ nhắc nhầm 3 cặp cùng mẫu in sẵn. WebKitGTK (nhân Safari): soát, tạo, ngắt kho rồi đánh số, xuất zip, tải lại.
+- CHƯA thử: iPhone thật; văn bản thật; Microsoft Excel.

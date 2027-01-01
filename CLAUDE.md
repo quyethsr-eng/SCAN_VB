@@ -60,6 +60,8 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Tìm theo nội dung (v2.36):** `docChu` lấy chữ từ lớp chữ ẩn của PDF, lưu tạm ở IndexedDB riêng `scanvb_tim` (dựng lại được, không sao lưu); cỡ file đổi thì rút lại, thay đổi có thể giữ nguyên cỡ (đổi thứ tự trang) phải gọi `timBo`. Lọc Kho luôn qua `libLoc` để danh sách, Chọn tất cả và Xuất Excel khớp nhau. `buildXlsx` tự ghi .xlsx.
 
+**Gói hồ sơ (v2.38):** số tờ là chữ vẽ trên ảnh: `it.so` = {n, v}, ghi `/SoTo /SoVt` trong từ điển trang; `docItems` đọc lại, `itemGon` phải giữ. File đổi trang thì tính lại `d.to` bằng `soCua`. Màn soát (`soatTim`) chạy trong `openExport` và chỉ nhắc, không tự xóa; `p.giu` = đã xem. `tenMay` phân biệt tên máy điền với tên người dùng gõ, đừng ghi đè tên tự gõ. `buildZip` nhận `{name, blob, crc}` để không giữ cả bộ trong bộ nhớ. Hộp mới dùng lớp `.sheet.cd` (bảng trượt từ dưới lên), hàng nút cuối dùng `.cdf`.
+
 **Ghép 2 mặt (v2.33):** `the.m` là hai trang tạm (`tam:true`, không ghi kho) dùng chung trình sửa; trang kết quả có `the:true`, `applyAll` không bật làm phẳng nền cho nó.
 
 **Đã gỡ ở v2.32 theo yêu cầu người dùng:** Quét tài liệu (mục lục Word, đọc chữ số viết tay) và đặt tên file theo số ký hiệu; tên file do người dùng tự ghi. Mã cũ ở commit 396a162. IndexedDB `scanvb_ml` trên máy người dùng còn dữ liệu cũ: đừng tự xóa.
