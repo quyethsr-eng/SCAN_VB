@@ -62,6 +62,10 @@ Toàn bộ CSS, HTML và JS nằm trong `index.html`, chia khối bằng chú th
 
 **Gói hồ sơ (v2.38):** số tờ là chữ vẽ trên ảnh: `it.so` = {n, v}, ghi `/SoTo /SoVt` trong từ điển trang; `docItems` đọc lại, `itemGon` phải giữ. File đổi trang thì tính lại `d.to` bằng `soCua`. Màn soát (`soatTim`) chạy trong `openExport` và chỉ nhắc, không tự xóa; `p.giu` = đã xem. `tenMay` phân biệt tên máy điền với tên người dùng gõ, đừng ghi đè tên tự gõ. `buildZip` nhận `{name, blob, crc}` để không giữ cả bộ trong bộ nhớ. Hộp mới dùng lớp `.sheet.cd` (bảng trượt từ dưới lên), hàng nút cuối dùng `.cdf`.
 
+**Chế độ tối (v2.39):** `toiVe()` ở `<head>` gắn lớp `.toi` cho `<html>`. Màu nền, viền, chữ là biến `--b…`, `--l…`, `--t…` (tên theo mã màu bản sáng) khai ở `:root` và `html.toi` trong khối CSS v2.39; thêm màu mới phải khai cả hai, đừng viết mã màu thẳng. Màn chụp luôn nền tối, không dùng các biến này.
+
+**Kéo thả, vuốt (v2.39):** `xepMo(nhom, xong)` là màn sắp xếp dùng chung; `vuot(el, d)` bọc mỗi dòng file, nên dòng trong danh sách là `.vu > .doc`.
+
 **Ghép 2 mặt (v2.33):** `the.m` là hai trang tạm (`tam:true`, không ghi kho) dùng chung trình sửa; trang kết quả có `the:true`, `applyAll` không bật làm phẳng nền cho nó.
 
 **Đã gỡ ở v2.32 theo yêu cầu người dùng:** Quét tài liệu (mục lục Word, đọc chữ số viết tay) và đặt tên file theo số ký hiệu; tên file do người dùng tự ghi. Mã cũ ở commit 396a162. IndexedDB `scanvb_ml` trên máy người dùng còn dữ liệu cũ: đừng tự xóa.

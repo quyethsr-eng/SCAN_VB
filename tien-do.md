@@ -281,3 +281,11 @@ CHƯA thử: iPhone/Safari thật (camera, Lưu vào Tệp, thêm vào Màn hìn
 - Xuất trọn bộ: .zip gồm PDF và "Danh sách hồ sơ.xlsx".
 - Đã thử: Chrome giả lập 390×844, 320×568 với văn bản giả (soát, chụp lại, đặt tên, tạo lại, đánh số, nén, ghép, bỏ số, zip, Excel mở bằng openpyxl, sao lưu, khôi phục, tìm chữ). 24 ảnh chụp giả lập: nhận đủ 7 cặp chụp lặp, chỉ nhắc nhầm 3 cặp cùng mẫu in sẵn. WebKitGTK (nhân Safari): soát, tạo, ngắt kho rồi đánh số, xuất zip, tải lại.
 - CHƯA thử: iPhone thật; văn bản thật; Microsoft Excel.
+
+## v2.39 (01/01/2027) — Gói giao diện: kéo thả trang, vuốt file, chế độ tối, đồng bộ bảng
+- Sắp xếp trang (`xep…`, `#ovXep`): giữ 0,23 giây rồi kéo; trượt ngay là cuộn. Kéo được sang văn bản khác, tự cuộn khi sát mép, chỉ đổi khi bấm Xong. Dùng chung cho Quản lý trang của file.
+- Vuốt trên file (`vuot`): trái = Thùng rác (vẫn hỏi), phải = gửi Zalo; chỉ nhận ngón tay, chừa mép trái cho cử chỉ quay lại của Safari. Dòng mách hiện tới khi vuốt lần đầu (`settings.daVuot`).
+- Chế độ tối: Cài đặt > Giao diện > Nền (Tự động, Sáng, Tối). Màu trong CSS chuyển thành biến; đã so 311 phần tử, bản sáng giữ nguyên màu.
+- Thùng rác và Thử độ nét dùng bảng `.cd`, giữ nguyên `id`.
+- Đã thử: Chrome giả lập 390×844, 320×568 bằng cử chỉ chạm (kéo, vuốt, hủy, tự cuộn, tải lại), chạy lại toàn bộ ca của v2.38. WebKitGTK (nhân Safari): kéo sang văn bản khác, ngắt kho, tải lại, nền tối.
+- CHƯA thử: iPhone thật, nhất là cảm giác giữ và kéo, vuốt phải mở bảng chia sẻ (Safari có thể đòi bấm Đồng ý), màu thanh trạng thái khi nền tối.
